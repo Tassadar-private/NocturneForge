@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Brak dostępu{% endblock %}
+{% block content %}
+{% comment %}Odmowa dostępu (middleware dostępu). Celowo bez szczegółów, co jest na zablokowanej stronie.{% endcomment %}
+<section class="odmowa" aria-labelledby="h-odmowa">
+  <h1 id="h-odmowa">Brak dostępu</h1>
+  <p>Ta część panelu nie jest dla Ciebie udostępniona.</p>
+  <p><a class="przycisk" href="{% url 'wspolne:index' %}">Wróć na start</a></p>
+</section>
+{% endblock %}

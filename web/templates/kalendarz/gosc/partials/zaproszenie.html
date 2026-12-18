@@ -1,0 +1,6 @@
+{% comment %}Zaproszenie na wydarzenie (okno albo strona). Kontekst: form (ZaproszenieForm), tytul, w_dialogu.
+TODO(backend): zapis propozycji + powiadomienie właściciela (bez publikowania danych zapraszającego).{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<p class="drobne">Zaproszenie trafi tylko do mnie. Kontakt zwrotny posłuży wyłącznie do odpowiedzi.</p>
+{% url 'kalendarz:zaproszenie' as akcja_zaproszenia %}
+{% include "wspolne/partials/formularz.html" with akcja=akcja_zaproszenia przycisk="Wyślij zaproszenie" form_id="zaproszenie-form" %}

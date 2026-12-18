@@ -1,0 +1,12 @@
+{% comment %}Wiersz pozycji. Kontekst: p (Pozycja), typy, statusy, priorytety{% endcomment %}
+<li>
+  <span class="lista__glowne">
+    <a href="{% url 'biblioteka:pozycja' p.id %}" hx-get="{% url 'biblioteka:pozycja' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>{{ p.tytul }}</strong></a><br>
+    <small>{{ typy|get_item:p.typ }} · {{ p.tworca }} · {{ p.rok }}{% if p.typ == 'serial' and p.nowe_odcinki %} · <strong>{{ p.nowe_odcinki }} nowe odc.</strong>{% endif %}</small>
+  </span>
+  <span class="lista__meta">
+    {% if p.postep_procent is not None and p.status == 'w_trakcie' %}<progress max="100" value="{{ p.postep_procent }}" aria-label="Postęp {{ p.postep_procent }}%"></progress>{% endif %}
+    {% if p.ocena %}<span title="ocena">★ {{ p.ocena }}/10</span>{% endif %}
+    <span class="etykieta etykieta--{% if p.status == 'ukonczone' %}zrobione{% elif p.status == 'w_trakcie' %}w_trakcie{% elif p.status == 'porzucone' %}szary{% else %}planowany{% endif %}">{{ statusy|get_item:p.status }}</span>
+  </span>
+</li>

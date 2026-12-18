@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Planowanie">
+  <ul>
+    <li><a href="{% url 'planowanie:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'planowanie:cele' %}"{% if v == 'cele' %} aria-current="page"{% endif %}>Cele</a></li>
+    <li><a href="{% url 'planowanie:tydzien' %}"{% if v == 'tydzien' %} aria-current="page"{% endif %}>Plan tygodnia</a></li>
+    <li><a href="{% url 'planowanie:dzis' %}"{% if v == 'dzis' %} aria-current="page"{% endif %}>Dziś</a></li>
+    <li><a href="{% url 'planowanie:inbox' %}"{% if v == 'inbox' %} aria-current="page"{% endif %}>Inbox</a></li>
+    <li><a href="{% url 'planowanie:zadania' %}"{% if v == 'zadania' %} aria-current="page"{% endif %}>Zadania</a></li>
+    <li><a href="{% url 'planowanie:kiedys' %}"{% if v == 'kiedys' %} aria-current="page"{% endif %}>Kiedyś / może</a></li>
+    <li><a href="{% url 'planowanie:przeglad' %}"{% if v == 'przeglad' %} aria-current="page"{% endif %}>Przegląd tygodnia</a></li>
+    <li><a href="{% url 'planowanie:kariera' %}"{% if v == 'kariera' or v == 'cel_zawodowy' or v == 'dokumenty' or v == 'oferty' or v == 'oferta' or v == 'aplikuj' or v == 'rekrutacje' or v == 'rekrutacja' %} aria-current="page"{% endif %}>Kariera</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

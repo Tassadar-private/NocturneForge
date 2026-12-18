@@ -1,0 +1,14 @@
+{% comment %}
+Po zapisie ruchu: Ma dokumenty? → archiwum; Poniżej minimum? → Dodać do listy zakupów?; koniec z opcją cofnij.
+Kontekst: przedmiot, pozostanie, ponizej_po, korekta
+{% endcomment %}
+<section class="karta" aria-label="Po zapisie">
+  <ul>
+    <li>Ruch zapisany w historii{% if korekta %} jako korekta (nie liczy się do statystyk){% endif %}. Pozostanie: {{ pozostanie|liczba:2 }} {{ przedmiot.jednostka }}</li>
+    {% if przedmiot.ma_dokumenty %}<li>Ma dokumenty: paragon zostaje w archiwum dokumentów.</li>{% endif %}
+  </ul>
+  {% if ponizej_po %}
+    {% include "magazyn/partials/dodaj_do_listy.html" %}
+  {% endif %}
+  <button type="button" class="przycisk przycisk--drugorzedny przycisk--maly" disabled aria-disabled="true">Cofnij (niedostępne bez backendu)</button>
+</section>

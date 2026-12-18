@@ -1,0 +1,10 @@
+{% comment %}
+Nagłówek okna dialogowego. Kontekst: tytul, w_dialogu (bool).
+Id nf-dialog-title wiąże nagłówek z <dialog aria-labelledby>.
+{% endcomment %}
+<header class="dialog__naglowek">
+  <h2 id="nf-dialog-title">{{ tytul }}</h2>
+  {% if w_dialogu %}
+    <button type="button" class="przycisk przycisk--ikona" data-nf-zamknij aria-label="Zamknij okno">✕</button>
+  {% endif %}
+</header>

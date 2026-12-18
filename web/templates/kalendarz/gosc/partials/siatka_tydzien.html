@@ -1,0 +1,29 @@
+{% comment %}Fragment gościa: tydzień zajęty / wolny. Kontekst: dni [{data, nazwa, dzis, bloki}], nr_tygodnia{% endcomment %}
+<section id="kal-siatka" class="kal" aria-label="Tydzień {{ nr_tygodnia }}">
+  {% include "kalendarz/gosc/partials/nawigacja.html" %}
+  <ol class="kal-tydzien">
+    {% for dzien in dni %}
+      <li class="kal-dzien{% if dzien.dzis %} kal-dzien--dzis{% endif %}">
+        <div class="kal-dzien__naglowek">
+          <h3 class="kal-dzien__tytul">
+            <span class="kal-dzien__nazwa">{{ dzien.nazwa }}</span>
+            <time datetime="{{ dzien.data|date:'Y-m-d' }}">{{ dzien.data|date:"d.m" }}</time>
+            {% if dzien.dzis %}<span class="etykieta etykieta--ok">dziś</span>{% endif %}
+          </h3>
+          {% if dzien.data >= dzis %}
+            <a class="przycisk przycisk--ikona przycisk--maly" href="{% url 'kalendarz:zaproszenie' %}?dzien={{ dzien.data|date:'Y-m-d' }}"
+               hx-get="{% url 'kalendarz:zaproszenie' %}?dzien={{ dzien.data|date:'Y-m-d' }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"
+               aria-label="Zaproś mnie: {{ dzien.nazwa }} {{ dzien.data|date:'d.m' }}">+</a>
+          {% endif %}
+        </div>
+        <ul class="kal-lista">
+          {% for b in dzien.bloki %}
+            {% include "kalendarz/gosc/partials/blok.html" %}
+          {% empty %}
+            <li class="kal-puste">Wolne</li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

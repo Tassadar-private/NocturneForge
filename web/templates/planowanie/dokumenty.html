@@ -1,0 +1,12 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Dokumenty kariery{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): planowanie.mock.get_career_documents(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:kariera' %}">Kariera</a></li><li aria-current="page">Dokumenty</li></ol></nav>
+<h1>Dokumenty: CV PL / EN, portfolio, GitHub, LinkedIn</h1>
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th scope="col">Dokument</th><th scope="col">Typ</th><th scope="col">Plik / link</th><th scope="col">Aktualizacja</th></tr></thead>
+  <tbody>{% for d in dokumenty %}<tr><td>{{ d.nazwa }}</td><td>{{ d.typ }}</td><td class="mono">{{ d.link }}</td><td>{{ d.aktualizacja|date:"d.m.Y" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="drobne">Wersje CV z historią wysyłek: <a href="{% url 'praca:cv' %}">Praca → Wersje CV</a>.</p>
+{% endblock %}

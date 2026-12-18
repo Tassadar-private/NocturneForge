@@ -1,0 +1,20 @@
+{% comment %}
+Jedna pozycja wydarzenia w siatce. Kontekst: e (Wydarzenie), kategorie, dlugie (bool), konflikty (set id)
+Kliknięcie otwiera szczegóły w oknie dialogowym (bez JS: osobna strona).
+{% endcomment %}
+{% with kat=kategorie|get_item:e.kategoria_id %}
+<li class="kal-wyd kat--{{ kat.kolor|default:'szary' }}{% if e.status == 'wstepne' %} kal-wyd--wstepne{% endif %}{% if e.id in konflikty %} kal-wyd--konflikt{% endif %}{% if dlugie %} kal-wyd--dlugie{% endif %}">
+  <a href="{% url 'kalendarz:wydarzenie' e.id %}" hx-get="{% url 'kalendarz:wydarzenie' e.id %}"
+     hx-target="#nf-dialog-body" hx-swap="innerHTML">
+    <span class="kal-wyd__czas">
+      {% if e.caly_dzien %}cały dzień{% elif dlugie %}{{ e.start|date:"d.m H:i" }} – {{ e.koniec|date:"d.m H:i" }}{% else %}{{ e.start|date:"H:i" }}–{{ e.koniec|date:"H:i" }}{% endif %}
+    </span>
+    <span class="kal-wyd__tytul">{{ e.tytul }}</span>
+  </a>
+  <span class="kal-wyd__znaczniki">
+    {% if e.cykliczne %}<span title="Wydarzenie cykliczne" aria-label="cykliczne">↻</span>{% endif %}
+    {% if e.status == 'wstepne' %}<span class="etykieta etykieta--wstepne">wstępne</span>{% endif %}
+    {% if e.id in konflikty %}<span class="etykieta etykieta--blad">konflikt</span>{% endif %}
+  </span>
+</li>
+{% endwith %}

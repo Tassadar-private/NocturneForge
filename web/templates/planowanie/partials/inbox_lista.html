@@ -1,0 +1,10 @@
+{% comment %}Fragment: lista inboxu. Kontekst: inbox [PozycjaInbox]{% endcomment %}
+<ul id="inbox-lista" class="lista karta">
+  {% for p in inbox %}
+    <li>
+      <span class="lista__glowne">{{ p.tekst }}<br><small>{{ p.dodano|date:"d.m.Y H:i" }} · {{ p.zrodlo }}</small></span>
+      <a class="przycisk przycisk--maly" href="{% url 'planowanie:inbox_priorytet' p.id %}"
+         hx-get="{% url 'planowanie:inbox_priorytet' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Priorytet?<span class="sr-only"> {{ p.tekst }}</span></a>
+    </li>
+  {% empty %}<li class="puste">Inbox pusty.</li>{% endfor %}
+</ul>

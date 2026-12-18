@@ -1,0 +1,23 @@
+{% comment %}
+Wynik POST bez backendu. Kontekst: komunikat, podsumowanie [(etykieta, wartość)],
+po_zapisie (opcjonalny partial), wroc_url.
+{% endcomment %}
+<section class="wynik-zapisu" role="status" aria-live="polite">
+  <p class="komunikat komunikat--warning"><strong>{{ komunikat }}</strong></p>
+  {% if uwaga_zapisu %}<p class="komunikat komunikat--info">{{ uwaga_zapisu }}</p>{% endif %}
+  {% if podsumowanie %}
+    <details open>
+      <summary>Dane, które zostałyby zapisane</summary>
+      <dl class="lista-def">
+        {% for etykieta, wartosc in podsumowanie %}
+          <div><dt>{{ etykieta }}</dt><dd>{{ wartosc }}</dd></div>
+        {% endfor %}
+      </dl>
+    </details>
+  {% endif %}
+  {% if po_zapisie %}{% include po_zapisie %}{% endif %}
+  <p class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{{ wroc_url }}">Wróć do formularza</a>
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Zamknij</button>{% endif %}
+  </p>
+</section>

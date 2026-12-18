@@ -1,0 +1,37 @@
+{% comment %}Fragment: wyniki wyszukiwania z wyborem do akcji. Kontekst: wyniki [Wydarzenie], szukano, form, kategorie{% endcomment %}
+<section id="wyniki" aria-live="polite" aria-label="Wyniki wyszukiwania">
+  {% if form.errors %}
+    <p class="komunikat komunikat--error">Popraw kryteria wyszukiwania.</p>
+  {% elif szukano %}
+    <p class="tekst-2">Znaleziono: {{ wyniki|length }}</p>
+    {% if wyniki %}
+    <form method="get" action="">
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th scope="col"><span class="sr-only">Zaznacz</span></th><th scope="col">Wydarzenie</th><th scope="col">Kiedy</th><th scope="col">Kategoria</th><th scope="col">Miejsce</th></tr></thead>
+          <tbody>
+            {% for e in wyniki %}
+              <tr>
+                <td><input type="checkbox" name="ids" value="{{ e.id }}" id="w-{{ e.id }}" aria-label="Zaznacz: {{ e.tytul }} {{ e.start|date:'d.m.Y' }}"></td>
+                <td><a href="{% url 'kalendarz:wydarzenie' e.id %}" hx-get="{% url 'kalendarz:wydarzenie' e.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ e.tytul }}</a>{% if e.cykliczne %} ↻{% endif %}</td>
+                <td>{% if e.caly_dzien %}{{ e.start|date:"d.m.Y" }}{% else %}{{ e.start|date:"d.m.Y H:i" }}{% endif %}</td>
+                <td>{% with k=kategorie|get_item:e.kategoria_id %}{{ k.nazwa }}{% endwith %}</td>
+                <td>{{ e.miejsce|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="akcje">
+        <button class="przycisk" type="submit" formaction="{% url 'kalendarz:akcja' 'edytuj' %}">Edytuj zaznaczone</button>
+        <button class="przycisk przycisk--drugorzedny" type="submit" formaction="{% url 'kalendarz:akcja' 'przesun' %}">Przesuń zaznaczone</button>
+        <button class="przycisk przycisk--niebezpieczny" type="submit" formaction="{% url 'kalendarz:akcja' 'usun' %}">Usuń zaznaczone</button>
+      </div>
+    </form>
+    {% else %}
+      <p class="puste">Nic nie znaleziono.</p>
+    {% endif %}
+  {% else %}
+    <p class="tekst-2">Wpisz tekst albo wybierz zakres dat lub kategorię.</p>
+  {% endif %}
+</section>

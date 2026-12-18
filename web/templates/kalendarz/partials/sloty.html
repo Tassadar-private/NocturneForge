@@ -1,0 +1,23 @@
+{% comment %}Fragment: wolne terminy. Kontekst: sloty [WolnyTermin], szukano, form, czas_trwania (min){% endcomment %}
+<section id="sloty" aria-live="polite" aria-label="Wolne terminy">
+  {% if form.errors %}
+    <div class="komunikat komunikat--error">Popraw zakres: {% for pole in form %}{% for b in pole.errors %}{{ pole.label }}: {{ b }} {% endfor %}{% endfor %}</div>
+  {% elif szukano %}
+    {% regroup sloty by start.date as dni %}
+    {% for dzien in dni %}
+      <h2>{{ dzien.grouper|date:"l, d.m.Y" }}</h2>
+      <ul class="lista karta">
+        {% for s in dzien.list %}
+          <li>
+            <span class="lista__glowne">{{ s.start|date:"H:i" }} – {{ s.koniec|date:"H:i" }} <small>({{ s.minuty }} min wolnego)</small></span>
+            <a class="przycisk przycisk--maly" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkugodzinne' %}?start={{ s.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ s.start|dodaj_minuty:czas_trwania|date:'Y-m-d\TH:i' }}">Wybierz {{ s.start|date:"H:i" }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% empty %}
+      <p class="puste">Brak wolnych terminów w tym zakresie.</p>
+    {% endfor %}
+  {% else %}
+    <p class="tekst-2">Ustaw zakres i kliknij „Sprawdź”.</p>
+  {% endif %}
+</section>

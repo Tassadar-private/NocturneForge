@@ -1,0 +1,24 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Zakup kolejnych mieszkań{% endblock %}
+{% block content %}
+{% comment %}
+Skrypty: szukanie ofert → analiza opłacalności → Opłaca się? → oględziny → zakup / odrzucone.
+Kontekst: wiersze [{o: Oferta, a: AnalizaOferty}], statusy, wybrany_status
+TODO(backend): get_offers(status), analyze_offer(...)
+{% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Zakup kolejnych</h1>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'nieruchomosc:kalkulator' %}">Kalkulator opłacalności</a>
+</div>
+<p class="tekst-2">Oferty zbiera agent „szukanie ofert” (portale, filtry, alert o nowych).</p>
+<form class="pasek-narzedzi" method="get" action="{% url 'nieruchomosc:oferty' %}">
+  <label for="f-status">Status</label>
+  <select id="f-status" name="status" style="max-width:14rem" hx-get="{% url 'nieruchomosc:oferty' %}" hx-trigger="change"
+          hx-target="#oferty-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    {% for k, n in statusy.items %}<option value="{{ k }}"{% if wybrany_status == k %} selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "nieruchomosc/partials/oferty_lista.html" %}
+{% endblock %}

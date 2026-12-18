@@ -1,0 +1,16 @@
+{% extends "praca/base.html" %}
+{% block title %}Wersje CV{% endblock %}
+{% block content %}
+{% comment %}Wersje CV: plik, data, pod jaki typ stanowiska → wysłane CV. TODO(backend): praca.mock.get_cv_versions(), get_applications(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Wersje CV</h1>
+  <a class="przycisk" href="{% url 'praca:formularz' 'cv' %}" hx-get="{% url 'praca:formularz' 'cv' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Wersja CV</a>
+</div>
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th scope="col">Wersja</th><th scope="col">Plik</th><th scope="col">Typ stanowiska</th><th scope="col">Język</th><th scope="col">Data</th><th scope="col">Wysłano do</th></tr></thead>
+  <tbody>{% for c in wersje %}
+    <tr><td>{{ c.nazwa }}</td><td class="mono">{{ c.plik }}</td><td>{{ c.typ_stanowiska }}</td><td>{{ c.jezyk }}</td><td>{{ c.data|date:"d.m.Y" }}</td>
+      <td>{% for a in uzycia|get_item:c.id %}<a href="{% url 'praca:aplikacja' a.id %}">{{ a.firma }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

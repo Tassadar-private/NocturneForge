@@ -1,0 +1,35 @@
+{% extends "praca/base.html" %}
+{% block title %}{{ a.stanowisko }} — {{ a.firma }}{% endblock %}
+{% block content %}
+{% comment %}Karta aplikacji (5 sekcji). TODO(backend): praca.mock.get_application(id), get_cv_version(id), net_from_gross(...), get_market_ranges(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'praca:aplikacje' %}">Aplikacje</a></li><li aria-current="page">{{ a.stanowisko }}</li></ol></nav>
+<h1>{{ a.stanowisko }} <small class="tekst-2">{{ a.firma }}</small></h1>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="s-cv"><h2 id="s-cv">Wysłane CV</h2>
+    <dl class="lista-def">
+      <div><dt>Wersja</dt><dd>{{ cv.nazwa }} <span class="mono">({{ cv.plik }})</span></dd></div>
+      <div><dt>List motywacyjny</dt><dd>{{ a.list_motywacyjny|default:"brak" }}</dd></div>
+      <div><dt>Data</dt><dd>{{ a.data|date:"d.m.Y" }}</dd></div>
+    </dl></section>
+  <section class="karta" aria-labelledby="s-firma"><h2 id="s-firma">Firma i kontakt</h2>
+    <dl class="lista-def">
+      <div><dt>Firma</dt><dd>{{ a.firma }}</dd></div>
+      <div><dt>Rekruter</dt><dd>{% if a.rekruter %}{{ a.rekruter|osoba_skrot }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Mail</dt><dd>{% if a.rekruter.email %}{{ a.rekruter.email|maskuj:12 }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Telefon</dt><dd>{{ a.rekruter.telefon|maskuj }}</dd></div>
+    </dl></section>
+  <section class="karta" aria-labelledby="s-ogl"><h2 id="s-ogl">Kopia ogłoszenia</h2>
+    <p>{{ a.ogloszenie_tresc }}</p>
+    <p class="drobne">{% if a.ogloszenie_link %}<a href="{{ a.ogloszenie_link }}" rel="noopener noreferrer">link</a> · {% endif %}zrzut: {{ a.ogloszenie_zrzut|default:"brak" }}</p></section>
+  <section class="karta" aria-labelledby="s-kasa"><h2 id="s-kasa">Pieniądze w tej ofercie</h2>
+    <dl class="lista-def">
+      <div><dt>Widełki z ogłoszenia</dt><dd>{{ a.widelki_od|pln:0 }} – {{ a.widelki_do|pln:0 }} ({{ formy|get_item:a.umowa }})</dd></div>
+      <div><dt>Kwota, którą podałem</dt><dd>{{ a.podana_kwota|pln:0 }}{% if netto_podanej %} <small>(≈ {{ netto_podanej|pln:0 }} na rękę, uproszczone)</small>{% endif %}</dd></div>
+    </dl>
+    <p class="drobne">Trafia do zbioru <a href="{% url 'praca:celowanie' %}">widełek rynkowych</a>.</p></section>
+</div>
+<section class="sekcja karta" aria-labelledby="s-hist"><h2 id="s-hist">Status i historia</h2>
+  <p><span class="etykieta">{{ statusy|get_item:a.status }}</span></p>
+  <ol>{% for e in a.historia %}<li><time datetime="{{ e.data|date:'Y-m-d' }}">{{ e.data|date:"d.m.Y" }}</time> — {{ e.nazwa }}{% if e.notatka %}: <small>{{ e.notatka }}</small>{% endif %}</li>{% endfor %}</ol>
+</section>
+{% endblock %}

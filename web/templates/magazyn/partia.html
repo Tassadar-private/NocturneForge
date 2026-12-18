@@ -1,0 +1,10 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Nowa partia: {{ przedmiot.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: przedmiot, form (PartiaForm). TODO(backend): save_batch(przedmiot_id, cleaned_data){% endcomment %}
+{% url 'magazyn:dodaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Dodawanie" sekcja_url=u biezaca="Nowa partia" %}
+<h1>Nowa partia: {{ przedmiot.nazwa }}</h1>
+{% include "magazyn/partials/kroki_dodawania.html" with krok="partia" %}
+<p class="tekst-2">Obecnie: {{ przedmiot.ilosc|liczba:2 }} {{ przedmiot.jednostka }} · {{ przedmiot.lokalizacja }}</p>
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz partię" %}
+{% endblock %}

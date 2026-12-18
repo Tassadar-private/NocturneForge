@@ -1,0 +1,6 @@
+{% comment %}Fragment: decyzja po pomiarze. Kontekst: decyzja (Decyzja: krok, tytul, opis, poziom){% endcomment %}
+<div class="komunikat {% if decyzja.poziom == 'blad' %}komunikat--error{% elif decyzja.poziom == 'uwaga' %}komunikat--warning{% else %}komunikat--success{% endif %}" role="status">
+  <p class="bez-marginesu"><strong>{{ decyzja.tytul }}</strong></p>
+  <p class="bez-marginesu">{{ decyzja.opis }}</p>
+  <p class="bez-marginesu"><a href="{% url 'projekty:krok' decyzja.krok %}">Przejdź do kroku: {{ decyzja.tytul }} →</a></p>
+</div>

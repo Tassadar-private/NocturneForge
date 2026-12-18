@@ -1,0 +1,20 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Rozliczenie: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w, koszty [PozycjaKosztow], suma_plan, suma_fakt, rozliczone, form. TODO(backend): get_trip_costs(id) → FINANSE{% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<h2>Rozliczenie faktycznych kosztów</h2>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Kategoria</th><th scope="col" class="liczba">Plan</th><th scope="col" class="liczba">Faktycznie</th><th scope="col" class="liczba">Różnica</th></tr></thead>
+    <tbody>{% for k in koszty %}
+      <tr><td>{{ k.kategoria }}</td><td class="liczba">{{ k.plan|pln }}</td>
+        <td class="liczba">{% if k.faktycznie is not None %}{{ k.faktycznie|pln }}{% else %}—{% endif %}</td>
+        <td class="liczba">{% if k.faktycznie is not None %}<span class="{% if k.roznica > 0 %}blad{% else %}ok{% endif %}">{{ k.roznica|pln }}</span>{% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody>
+    <tfoot><tr><th scope="row">Razem</th><td class="liczba">{{ suma_plan|pln }}</td><td class="liczba">{% if suma_fakt %}{{ suma_fakt|pln }}{% else %}—{% endif %}</td><td></td></tr></tfoot>
+  </table>
+</div>
+{% if not rozliczone %}<p class="komunikat komunikat--info">Wpisz faktyczne koszty po powrocie. Transakcje trafią do <a href="{% url 'finanse:index' %}">Finansów</a>.</p>{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="form-rozliczenie" przycisk="Rozlicz" %}
+{% endblock %}

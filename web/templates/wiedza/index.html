@@ -1,0 +1,30 @@
+{% extends "wiedza/base.html" %}
+{% block title %}Wiedza{% endblock %}
+{% block content %}
+{% comment %}PROGRAM NAUKI IT. Kontekst: sciezki [Sciezka], certyfikaty [Certyfikat], statusy
+TODO(backend): wiedza.mock.get_paths(), get_certificates(){% endcomment %}
+<div class="naglowek-strony"><h1>Program nauki IT</h1><p>Ścieżki, certyfikaty, praktyka i wiedza z pracy.</p></div>
+<section class="sekcja" aria-labelledby="h-sciezki">
+  <h2 id="h-sciezki">Ścieżki</h2>
+  <ul class="siatka" style="list-style:none;padding:0">
+    {% for s in sciezki %}
+      <li class="karta karta--link"><a href="{% url 'wiedza:sciezka' s.slug %}">{{ s.nazwa }}</a>
+        <p>{{ s.opis }}</p>
+        <div class="postep"><progress max="100" value="{{ s.postep }}" aria-label="Postęp ścieżki {{ s.nazwa }}"></progress><span>{{ s.postep }}%</span></div></li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="sekcja" aria-labelledby="h-cert">
+  <h2 id="h-cert">Certyfikaty i kursy</h2>
+  <ul class="lista karta">{% for c in certyfikaty %}{% include "wiedza/partials/cert_pozycja.html" %}{% endfor %}</ul>
+</section>
+<section class="sekcja" aria-labelledby="h-inne">
+  <h2 id="h-inne">Praktyka</h2>
+  <div class="siatka">
+    <div class="karta karta--link"><a href="{% url 'wiedza:homelab' %}">Projekty i homelab</a><p>VPS jako poligon</p></div>
+    <div class="karta karta--link"><a href="{% url 'wiedza:platformy' %}">Platformy ćwiczeń</a><p>CTF, wargames, laby</p></div>
+    <div class="karta karta--link"><a href="{% url 'wiedza:runbooki' %}">Wiedza z pracy</a><p>Incydent → runbook</p></div>
+    <div class="karta karta--link"><a href="{% url 'wiedza:umiejetnosci' %}">Mapa umiejętności</a><p>Poziom 1–5, dowody</p></div>
+  </div>
+</section>
+{% endblock %}

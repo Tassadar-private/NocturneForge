@@ -1,0 +1,1 @@
+{% comment %}Przedział ceny. Kontekst: p (cena_od, cena_do).{% endcomment %}{% if p.cena_od is None and p.cena_do is None %}—{% elif p.cena_od == p.cena_do or p.cena_do is None %}{{ p.cena_od|pln:0 }}{% elif p.cena_od is None %}do {{ p.cena_do|pln:0 }}{% else %}{{ p.cena_od|pln:0 }} – {{ p.cena_do|pln:0 }}{% endif %}

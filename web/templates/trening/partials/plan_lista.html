@@ -1,0 +1,23 @@
+{% comment %}Fragment: plan tygodnia z filtrem rodzaju. Kontekst: plan, typ, typy, dni{% endcomment %}
+{% url 'trening:plan' as baza %}
+<div id="plan-lista">
+  <div class="pasek-narzedzi" role="group" aria-label="Filtr rodzaju">
+    <a class="przycisk przycisk--maly{% if typ %} przycisk--drugorzedny{% endif %}" href="{{ baza }}" hx-get="{{ baza }}"
+       hx-target="#plan-lista" hx-swap="outerHTML" hx-push-url="true"{% if not typ %} aria-current="true"{% endif %}>Wszystko</a>
+    {% for k, nazwa in typy.items %}{% if k != "wolne" %}
+      <a class="przycisk przycisk--maly{% if typ != k %} przycisk--drugorzedny{% endif %}" href="{{ baza }}?typ={{ k }}" hx-get="{{ baza }}?typ={{ k }}"
+         hx-target="#plan-lista" hx-swap="outerHTML" hx-push-url="true"{% if typ == k %} aria-current="true"{% endif %}>{{ nazwa }}</a>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="siatka">
+    {% for d in plan %}
+      <article class="karta" aria-labelledby="pd-{{ d.dzien }}">
+        <h2 id="pd-{{ d.dzien }}" class="bez-marginesu">{{ d.nazwa_dnia|capfirst }}</h2>
+        <p><span class="etykieta">{{ typy|get_item:d.typ }}</span> {{ d.nazwa }}{% if d.typ != "wolne" %}, {{ d.godzina }}{% endif %}</p>
+        {% if d.cwiczenia %}<ul>{% for c in d.cwiczenia %}<li>{% include "trening/partials/cwiczenie.html" %}</li>{% endfor %}</ul>{% endif %}
+      </article>
+    {% empty %}
+      <p class="puste">Brak treningów tego rodzaju.</p>
+    {% endfor %}
+  </div>
+</div>

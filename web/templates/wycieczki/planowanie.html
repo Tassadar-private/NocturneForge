@@ -1,0 +1,9 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Planowanie: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w, form (PlanowanieForm). TODO(backend): zapis terminu (→ KALENDARZ), budżetu (→ FINANSE), transportu, noclegu{% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<h2>Planowanie</h2>
+<p class="tekst-2">Termin trafi do <a href="{% url 'kalendarz:index' %}">Kalendarza</a> jako wydarzenie kilkudniowe, budżet do <a href="{% url 'finanse:index' %}">Finansów</a>.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-planowanie" przycisk="Zapisz plan" %}
+{% endblock %}

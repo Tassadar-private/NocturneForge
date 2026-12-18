@@ -1,0 +1,44 @@
+{% extends "planowanie/base.html" %}
+{% block title %}{{ r.stanowisko }}{% endblock %}
+{% block content %}
+{% comment %}Karta rekrutacji: Odpowiedź? → follow-up / etapy / odmowa; Oferta? → negocjacje → decyzja.
+TODO(backend): planowanie.mock.get_recruitment(id){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:rekrutacje' %}">Rekrutacje</a></li><li aria-current="page">{{ r.stanowisko }}</li></ol></nav>
+<h1>{{ r.stanowisko }} <small class="tekst-2">{{ r.firma }}</small></h1>
+<p><span class="etykieta {{ r.status|status_klasa }}">{{ statusy|get_item:r.status }}</span></p>
+<dl class="lista-def karta">
+  <div><dt>Wysłano</dt><dd>{{ r.wyslano|date:"d.m.Y" }}</dd></div>
+  <div><dt>Wersja CV</dt><dd>{{ r.wersja_cv }}</dd></div>
+  <div><dt>Kontakt</dt><dd>{% if r.kontakt %}{{ r.kontakt|osoba_skrot }} ({{ r.kontakt.rola }}){% else %}—{% endif %}</dd></div>
+  {% if r.followup %}<div><dt>Follow-up</dt><dd>{{ r.followup|date:"d.m.Y" }}</dd></div>{% endif %}
+  {% if r.oferta_kwota %}<div><dt>Oferta</dt><dd>{{ r.oferta_kwota|pln:0 }} brutto</dd></div>{% endif %}
+  {% if r.notatka_odmowy %}<div><dt>Czego zabrakło</dt><dd>{{ r.notatka_odmowy }} — <a href="{% url 'wiedza:index' %}">nadrób w Wiedzy</a></dd></div>{% endif %}
+</dl>
+<h2>Etapy</h2>
+<ol>{% for e in r.etapy %}<li><strong>{{ e.nazwa }}</strong> — {{ e.data|date:"d.m.Y H:i" }}{% if e.wynik %} <span class="etykieta {% if e.wynik == 'pozytywny' %}etykieta--ok{% else %}etykieta--blad{% endif %}">{{ e.wynik }}</span>{% endif %}{% if e.notatka %}<br><small>{{ e.notatka }}</small>{% endif %}</li>{% empty %}<li class="puste" style="list-style:none">Brak etapów.</li>{% endfor %}</ol>
+
+{% if r.status == "wyslana" or r.status == "brak_odpowiedzi" %}
+  <p class="pytanie" id="pyt-odp">Odpowiedź?</p>
+  <div class="decyzja" role="group" aria-labelledby="pyt-odp">
+    <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'followup' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'followup' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Brak</strong><span>Follow-up: przypomnienie po kilku dniach.</span></a>
+    <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'etap' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'etap' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Zaproszenie</strong><span>Dodaj etap i termin rozmowy.</span></a>
+    <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'odmowa' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'odmowa' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Odmowa</strong><span>Notatka: czego zabrakło.</span></a>
+  </div>
+{% elif r.status == "etapy" %}
+  <div class="akcje">
+    <a class="przycisk" href="{% url 'planowanie:formularz' 'etap' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'etap' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Kolejny etap</a>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'kalendarz:index' %}">Terminy rozmów w kalendarzu</a>
+  </div>
+  <p class="pytanie" id="pyt-oferta">Oferta?</p>
+  <div class="decyzja" role="group" aria-labelledby="pyt-oferta">
+    <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'negocjacje' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'negocjacje' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Tak</strong><span>Negocjacje: wynagrodzenie, umowa, data startu.</span></a>
+    <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'odmowa' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'odmowa' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie</strong><span>Notatka: czego zabrakło.</span></a>
+  </div>
+{% elif r.status == "oferta" or r.status == "negocjacje" %}
+  <div class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'planowanie:formularz' 'negocjacje' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'negocjacje' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Negocjacje</a>
+    <a class="przycisk" href="{% url 'planowanie:formularz' 'decyzja' %}?rekrutacja_id={{ r.id }}" hx-get="{% url 'planowanie:formularz' 'decyzja' %}?rekrutacja_id={{ r.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Decyzja: przyjmuję / odrzucam</a>
+  </div>
+  <p class="drobne">Po przyjęciu: <a href="{% url 'praca:index' %}">Praca</a> (nowa praca).</p>
+{% endif %}
+{% endblock %}

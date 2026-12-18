@@ -1,0 +1,9 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Dodaj gwarancję{% endblock %}
+{% block content %}
+{% comment %}Dokumenty → terminy → przypomnienia → zapis. TODO(backend): save_warranty(cleaned_data){% endcomment %}
+{% url 'magazyn:gwarancje' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Gwarancje" sekcja_url=u biezaca="Dodaj gwarancję" %}
+<h1>Dodaj gwarancję do istniejącej rzeczy</h1>
+{% include "magazyn/partials/gwarancje_podmenu.html" %}
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz gwarancję" %}
+{% endblock %}

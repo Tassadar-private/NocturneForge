@@ -1,0 +1,23 @@
+{% comment %}Fragment: wynik analizy opłacalności + decyzja „Opłaca się?”. Kontekst: analiza (AnalizaOferty|None), liczono, form{% endcomment %}
+<section id="analiza" class="karta" aria-live="polite" aria-labelledby="h-analiza">
+  <h2 id="h-analiza">Wynik</h2>
+  {% if analiza %}
+    <dl class="lista-def">
+      <div><dt>Cena za m²</dt><dd>{{ analiza.cena_za_m2|pln:0 }}</dd></div>
+      <div><dt>Przychód roczny</dt><dd>{{ analiza.przychod_roczny|pln }}</dd></div>
+      <div><dt>Koszty roczne (z podatkiem)</dt><dd>{{ analiza.koszty_roczne|pln }}</dd></div>
+      <div><dt>Zysk roczny</dt><dd>{{ analiza.zysk_roczny|pln }}</dd></div>
+      <div><dt>Rentowność brutto</dt><dd>{{ analiza.rentownosc_brutto|liczba:2 }}%</dd></div>
+      <div><dt>Rentowność netto</dt><dd class="wyroznij">{{ analiza.rentownosc_netto|liczba:2 }}%</dd></div>
+      <div><dt>Zwrot inwestycji</dt><dd>{% if analiza.zwrot_lat %}{{ analiza.zwrot_lat|liczba:1 }} lat{% else %}—{% endif %}</dd></div>
+    </dl>
+    <p class="pytanie">Opłaca się?
+      {% if analiza.oplaca_sie %}<span class="etykieta etykieta--ok">tak</span>{% else %}<span class="etykieta etykieta--blad">nie</span>{% endif %}
+    </p>
+    <p class="drobne">Próg: rentowność netto ≥ {{ analiza.prog_netto|liczba:1 }}%. Wynik analizy trafia do <a href="{% url 'finanse:index' %}">Finansów</a>.</p>
+  {% elif liczono %}
+    <p class="komunikat komunikat--error">Uzupełnij poprawnie wszystkie pola.</p>
+  {% else %}
+    <p class="tekst-2">Wpisz cenę, metraż, czynsz i koszty.</p>
+  {% endif %}
+</section>

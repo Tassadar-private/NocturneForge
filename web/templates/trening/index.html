@@ -1,0 +1,32 @@
+{% extends "trening/base.html" %}
+{% block title %}Trening{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: cel (Cel), dzis (DzienPlanu), plan, logi, postep_ok, slabe, typy, dni
+TODO(backend): trening.mock.get_goal(), get_week_plan(), get_logs(), assess_progress()
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Trening</h1>
+  <p>Cel: {{ cel.opis }} (do {{ cel.termin|date:"d.m.Y" }}).</p>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-dzis">
+    <h2 id="h-dzis">Dziś: {{ dzis.nazwa }}</h2>
+    <p><span class="etykieta">{{ typy|get_item:dzis.typ }}</span>{% if dzis.typ != "wolne" %} o {{ dzis.godzina }}{% endif %}</p>
+    {% if dzis.cwiczenia %}<ul>{% for c in dzis.cwiczenia %}<li>{% include "trening/partials/cwiczenie.html" %}</li>{% endfor %}</ul>{% endif %}
+    <p class="akcje"><a class="przycisk" href="{% url 'trening:log_dodaj' %}">Zapisz trening</a></p>
+  </section>
+  <section class="karta {% if postep_ok %}karta--ok{% else %}karta--uwaga{% endif %}" aria-labelledby="h-postep">
+    <h2 id="h-postep">Postęp OK?</h2>
+    {% if postep_ok %}<p>Tak, plan bez zmian.</p>
+    {% else %}<p>Za wolno: {{ slabe|join:", " }}.</p>
+      <p><a class="przycisk przycisk--drugorzedny" href="{% url 'trening:zmien_plan' %}">Zmień plan</a></p>{% endif %}
+    <p><a href="{% url 'trening:postep' %}">Szczegóły postępu →</a></p>
+  </section>
+</div>
+<section class="sekcja" aria-labelledby="h-ostatnie">
+  <div class="naglowek-sekcji"><h2 id="h-ostatnie">Ostatnie treningi</h2><a href="{% url 'trening:log' %}">Cały log →</a></div>
+  {% include "trening/partials/log_lista.html" with logi=logi bez_filtra=True %}
+</section>
+<p class="tekst-2">Plan trafia do <a href="{% url 'kalendarz:index' %}">Kalendarza</a>, cele makro do <a href="{% url 'jedzenie:index' %}">Jedzenia</a>, nawyk tygodniowy do <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowych</a>.</p>
+{% endblock %}

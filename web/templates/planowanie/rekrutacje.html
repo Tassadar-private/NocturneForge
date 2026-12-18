@@ -1,0 +1,15 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Rekrutacje{% endblock %}
+{% block content %}
+{% comment %}Lejek rekrutacji pogrupowany po statusie. TODO(backend): planowanie.mock.get_recruitments(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:kariera' %}">Kariera</a></li><li aria-current="page">Rekrutacje</li></ol></nav>
+<h1>Rekrutacje</h1>
+<div class="siatka">
+  {% for kod, nazwa, lista in kolumny %}{% if lista %}
+    <section class="karta" aria-labelledby="k-{{ kod }}">
+      <h2 id="k-{{ kod }}">{{ nazwa|capfirst }} ({{ lista|length }})</h2>
+      <ul class="lista">{% for r in lista %}<li><a class="lista__glowne" href="{% url 'planowanie:rekrutacja' r.id %}">{{ r.stanowisko }}</a><span class="lista__meta">{{ r.firma }}</span></li>{% endfor %}</ul>
+    </section>
+  {% endif %}{% endfor %}
+</div>
+{% endblock %}

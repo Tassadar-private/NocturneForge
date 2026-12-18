@@ -1,0 +1,14 @@
+{% extends "wiedza/base.html" %}
+{% block title %}Projekty i homelab{% endblock %}
+{% block content %}
+{% comment %}Kontekst: projekty [ProjektHomelab]. TODO(backend): wiedza.mock.get_homelab_projects(){% endcomment %}
+<h1>Projekty i homelab</h1>
+<p class="tekst-2">VPS jako poligon. Stan agentów: <a href="{% url 'wspolne:agenci' %}">Stan agentów</a>.</p>
+<div class="siatka siatka--2">
+  {% for p in projekty %}
+    <article class="karta"><div class="flex miedzy"><h2 class="bez-marginesu">{{ p.nazwa }}</h2>
+      <span class="etykieta etykieta--{{ p.status }}">{% if p.status == 'dziala' %}działa{% elif p.status == 'w_budowie' %}w budowie{% else %}planowany{% endif %}</span></div>
+      <p>{{ p.opis }}</p><p class="drobne">Umiejętności: {{ p.umiejetnosci|join:", " }}</p></article>
+  {% endfor %}
+</div>
+{% endblock %}

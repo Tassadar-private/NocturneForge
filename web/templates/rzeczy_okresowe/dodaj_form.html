@@ -1,0 +1,14 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Dodaj: {{ nazwa_rodzaju }}{% endblock %}
+{% block content %}
+{% comment %}Formularz zadania okresowego. Kontekst: form (StalyForm|OdstepForm|LicznikForm|WaznoscForm|SezonForm|ZapasForm), kategoria, rodzaj
+TODO(backend): zapis ZADANIE_OKRESOWE (BACKEND_TODO.md: rzeczy_okresowe, save_task){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'rzeczy_okresowe:dodaj' %}">Dodaj</a></li>
+  <li><a href="{% url 'rzeczy_okresowe:dodaj_rodzaj' kategoria %}">{{ nazwa_kategorii }}</a></li>
+  <li aria-current="page">{{ nazwa_rodzaju }}</li>
+</ol></nav>
+<h1>{{ nazwa_kategorii }}: {{ nazwa_rodzaju }}</h1>
+<ol class="kroki" aria-label="Kroki"><li class="kroki--zrobione">Kategoria</li><li class="kroki--zrobione">Rodzaj</li><li aria-current="step">Reguła, przypomnienia, powiązania</li></ol>
+{% include "wspolne/partials/formularz.html" with form_id="form-zadanie" przycisk="Zapisz zadanie" %}
+{% endblock %}

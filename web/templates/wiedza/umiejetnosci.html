@@ -1,0 +1,18 @@
+{% extends "wiedza/base.html" %}
+{% block title %}Mapa umiejętności{% endblock %}
+{% block content %}
+{% comment %}Mapa umiejętności: poziom 1–5, dowody. Kontekst: umiejetnosci [Umiejetnosc]. TODO(backend): wiedza.mock.get_skill_map(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony"><h1>Mapa umiejętności</h1>
+  <a class="przycisk" href="{% url 'wiedza:dowod' %}" hx-get="{% url 'wiedza:dowod' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj dowód</a></div>
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th scope="col">Umiejętność</th><th scope="col">Obszar</th><th scope="col">Poziom</th><th scope="col">Dowody</th></tr></thead>
+  <tbody>
+    {% for u in umiejetnosci %}
+      <tr><td>{{ u.nazwa }}</td><td>{{ u.obszar }}</td>
+        <td><meter min="0" max="5" value="{{ u.poziom }}" aria-label="Poziom {{ u.poziom }} z 5"></meter> {{ u.poziom }}/5</td>
+        <td>{{ u.dowody|join:", " }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+<p class="tekst-2">Braki z rekrutacji trafiają tu z <a href="{% url 'planowanie:index' %}">Planowania</a>.</p>
+{% endblock %}

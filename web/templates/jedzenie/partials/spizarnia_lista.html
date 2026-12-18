@@ -1,0 +1,17 @@
+{% comment %}Fragment: partie w spiżarni/lodówce. Kontekst: partie{% endcomment %}
+<div id="spizarnia-lista" class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Produkt</th><th scope="col">Ilość</th><th scope="col">Miejsce</th><th scope="col">Termin</th></tr></thead>
+    <tbody>
+      {% for x in partie %}
+        <tr><td>{{ x.nazwa }}</td><td>{{ x.ilosc }}</td><td>{{ x.lokalizacja }}</td>
+          <td>{% if x.termin %}{{ x.termin|date:"d.m.Y" }}
+            {% if x.dni_do_terminu < 0 %} <span class="etykieta etykieta--blad">po terminie</span>
+            {% elif x.dni_do_terminu <= 3 %} <span class="etykieta etykieta--uwaga">kończy się</span>{% endif %}
+          {% else %}—{% endif %}</td></tr>
+      {% empty %}
+        <tr><td colspan="4" class="puste">Pusto.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

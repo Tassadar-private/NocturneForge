@@ -1,0 +1,24 @@
+{% comment %}Szkice do zatwierdzenia: poprawka i akceptacja. Kontekst: szkice [Szkic], komunikat{% endcomment %}
+<div id="szkice">
+  {% if komunikat %}<p class="komunikat komunikat--warning" role="status">{{ komunikat }}</p>{% endif %}
+  <h2>Szkice do zatwierdzenia</h2>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">Pozycja</th><th scope="col" class="liczba">Ilość</th><th scope="col" class="liczba">Cena</th><th scope="col">Rozpoznanie</th><th scope="col">Źródło</th><th scope="col"><span class="sr-only">Akcja</span></th></tr></thead>
+      <tbody>
+        {% for s in szkice %}
+          <tr>
+            <td>{{ s.nazwa }}{% if s.ean %}<br><small class="mono">EAN {{ s.ean }}</small>{% endif %}</td>
+            <td class="liczba">{{ s.ilosc|liczba:2 }}</td>
+            <td class="liczba">{{ s.cena|pln }}</td>
+            <td>{% if s.pewnosc < 80 %}<span class="etykieta etykieta--uwaga">{{ s.pewnosc }}% — sprawdź</span>{% else %}<span class="etykieta etykieta--ok">{{ s.pewnosc }}%</span>{% endif %}</td>
+            <td><small>{{ s.opis_zrodla }}</small></td>
+            <td><a class="przycisk przycisk--maly" href="{% url 'magazyn:czy_jest' %}?nazwa={{ s.nazwa|urlencode }}&amp;ilosc={{ s.ilosc }}&amp;cena={{ s.cena|default:'' }}&amp;ean={{ s.ean }}">Popraw i zatwierdź</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="puste">Brak szkiców.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

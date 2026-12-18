@@ -1,0 +1,21 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}{{ lek.etykieta }}{% endblock %}
+{% block content %}
+{% comment %}Szczegóły leku. Kontekst: lek (Lek), historia [(dzień, przyjęte, zaplanowane)]
+TODO(backend): rzeczy_okresowe.mock.get_medication(id), get_medication_history(lek_id, dni). Pole nazwa: odszyfrowanie tylko po zalogowaniu.{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'rzeczy_okresowe:leki' %}">Leki</a></li><li aria-current="page">{{ lek.etykieta }}</li></ol></nav>
+<h1>{{ lek.etykieta }}</h1>
+<dl class="lista-def karta">
+  <div><dt>Nazwa</dt><dd>{{ lek.nazwa }} <small>(widoczna po zalogowaniu; pole szyfrowane)</small></dd></div>
+  <div><dt>Dawki</dt><dd>{% for g in lek.godziny %}{{ g|time:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ lek.dawka_szt }} szt.</dd></div>
+  <div><dt>Zapas</dt><dd>{{ lek.zapas_szt }} szt., na {{ lek.zapas_dni }} dni{% if lek.malo %} — <strong class="uwaga">mało</strong>{% endif %}</dd></div>
+  <div><dt>Recepta ważna do</dt><dd>{{ lek.recepta_do|date:"d.m.Y"|default:"—" }}</dd></div>
+</dl>
+<h2>Ostatnie 7 dni</h2>
+<ul class="lista karta">
+  {% for dzien, przyjete, plan in historia %}
+    <li><span class="lista__glowne">{{ dzien|date:"D d.m" }}</span>
+      <span class="{% if przyjete < plan %}uwaga{% else %}ok{% endif %}">{{ przyjete }}/{{ plan }}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

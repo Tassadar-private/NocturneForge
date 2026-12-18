@@ -1,0 +1,13 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}Polecanie{% endblock %}
+{% block content %}
+{% comment %}Polecanie: komu, co, gatunek → lista. Kontekst: form, wyniki, dla_kogo. TODO(backend): biblioteka.mock.get_recommendations(...){% endcomment %}
+<h1>Poleć komuś</h1>
+<form class="filtry" method="get" action="{% url 'biblioteka:polecanie' %}"
+      hx-get="{% url 'biblioteka:polecanie' %}" hx-target="#polecanie-wyniki" hx-swap="outerHTML" hx-push-url="true">
+  {% for pole in form %}<div class="pole"><label for="{{ pole.id_for_label }}">{{ pole.label }}</label>{{ pole }}{{ pole.errors }}</div>{% endfor %}
+  <div class="pole"><button class="przycisk" type="submit">Pokaż</button></div>
+</form>
+{% include "biblioteka/partials/polecanie_wyniki.html" %}
+<p class="tekst-2">Kontakty: <a href="{% url 'homebase:index' %}">Homebase</a>.</p>
+{% endblock %}

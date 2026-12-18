@@ -1,0 +1,9 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Zgłoś reklamację{% endblock %}
+{% block content %}
+{% comment %}Wybór rzeczy (tylko z ważną ochroną) → opis zgłoszenia. TODO(backend): save_claim(cleaned_data){% endcomment %}
+{% url 'magazyn:gwarancje' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Gwarancje" sekcja_url=u biezaca="Zgłoś reklamację" %}
+<h1>Zgłoś reklamację / naprawę</h1>
+{% include "magazyn/partials/gwarancje_podmenu.html" %}
+{% include "wspolne/partials/formularz.html" with przycisk="Zgłoś" %}
+{% endblock %}

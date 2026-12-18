@@ -1,0 +1,3 @@
+{% comment %}Fragment: formularz przeglądu. Kontekst: form (PrzegladForm){% endcomment %}
+{% url 'planowanie:przeglad' as akcja_przeglad %}
+{% include "wspolne/partials/formularz.html" with form_id="przeglad-form" akcja=akcja_przeglad przycisk="Zapisz przegląd" %}

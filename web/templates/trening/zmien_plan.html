@@ -1,0 +1,13 @@
+{% extends "trening/base.html" %}
+{% block title %}Zmień plan{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (ZmianaPlanuForm), slabe [str], plan, typy, dni. TODO(backend): zapis zmiany planu (save_plan_day){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'trening:index' %}">Trening</a></li>
+  <li><a href="{% url 'trening:plan' %}">Plan tygodnia</a></li>
+  <li aria-current="page">Zmień plan</li>
+</ol></nav>
+<h1>Zmień plan</h1>
+{% if slabe %}<p class="komunikat komunikat--warning">Postęp za wolny: {{ slabe|join:", " }}. Zmień dzień planu i wróć do pomiarów za 2–4 tygodnie.</p>{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="form-plan" przycisk="Zapisz zmianę" %}
+{% endblock %}

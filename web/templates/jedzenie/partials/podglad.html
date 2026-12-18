@@ -1,0 +1,55 @@
+{% comment %}
+Podgląd na żywo: nowe gramatury i makro + „Da się trafić dokładnie?”.
+Odświeża się sam przy każdej zmianie w #form-makro (hx-trigger from:#form-makro).
+Kontekst: p, przel (Przeliczenie|None), form, tolerancja
+{% endcomment %}
+<section id="podglad" class="karta podglad" aria-live="polite" aria-labelledby="h-podglad"
+         hx-get="{% url 'jedzenie:makro_podglad' p.id %}" hx-trigger="input delay:300ms from:#form-makro"
+         hx-include="#form-makro" hx-params="not csrfmiddlewaretoken" hx-target="this" hx-swap="outerHTML">
+  <h2 id="h-podglad">Podgląd</h2>
+  {% if przel %}
+    {% if przel.uwaga %}<p class="komunikat komunikat--info">{{ przel.uwaga }}</p>{% endif %}
+    <p class="pytanie">Da się trafić dokładnie?
+      {% if przel.dokladnie %}<span class="etykieta etykieta--ok">tak</span>
+      {% else %}<span class="etykieta etykieta--uwaga">nie</span>{% endif %}</p>
+    {% if not przel.dokladnie %}
+      <div class="komunikat komunikat--warning" role="status">
+        <p><strong>Najbliższy wynik</strong> — makro różni się od celu o więcej niż {{ tolerancja|floatformat:0 }}%:</p>
+        <ul>{% for r in przel.roznice %}{% if r.cel %}
+          <li>{{ r.nazwa }}: {% if r.roznica > 0 %}+{% endif %}{{ r.roznica|liczba:1 }} ({% if r.roznica_proc > 0 %}+{% endif %}{{ r.roznica_proc|liczba:1 }}%)</li>
+        {% endif %}{% endfor %}</ul>
+        <p class="drobne">Możesz zapisać ten wynik jako wersję albo zmienić tryb przeliczania.</p>
+      </div>
+    {% endif %}
+    <table class="tabela">
+      <caption>Makro na porcję</caption>
+      <thead><tr><th scope="col">Makro</th><th scope="col" class="liczba">Cel</th><th scope="col" class="liczba">Wynik</th><th scope="col" class="liczba">Różnica</th></tr></thead>
+      <tbody>
+        {% for r in przel.roznice %}
+          <tr><th scope="row">{{ r.nazwa }}</th><td class="liczba">{% if r.cel %}{{ r.cel|liczba:1 }}{% else %}—{% endif %}</td>
+            <td class="liczba">{{ r.wynik|liczba:1 }}</td><td class="liczba">{% if r.cel %}{{ r.roznica_proc|liczba:1 }}%{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if przel.wspolczynnik %}<p>Skalowanie porcji: wszystkie składniki × <strong>{{ przel.wspolczynnik|liczba:2 }}</strong></p>{% endif %}
+    {% if przel.pozycje %}
+      <table class="tabela">
+        <caption>Nowe gramatury (cały przepis)</caption>
+        <thead><tr><th scope="col">Składnik</th><th scope="col" class="liczba">Było</th><th scope="col" class="liczba">Będzie</th></tr></thead>
+        <tbody>
+          {% for x in przel.pozycje %}
+            <tr{% if x.zmieniony %} class="zmieniony"{% endif %}><td>{{ x.produkt.nazwa }}{% if x.zmieniony %} <span class="sr-only">(zmieniony)</span>{% endif %}</td>
+              <td class="liczba">{{ x.gramy_przed|liczba:0 }} g</td><td class="liczba"><strong>{{ x.gramy|liczba:0 }} g</strong></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    <p class="drobne">Całość: {{ przel.makro_calosc.kcal|liczba:0 }} kcal · B {{ przel.makro_calosc.bialko|liczba:1 }} · T {{ przel.makro_calosc.tluszcz|liczba:1 }} · W {{ przel.makro_calosc.wegle|liczba:1 }} g</p>
+  {% else %}
+    <div class="komunikat komunikat--error" role="alert">
+      <p>Nie można przeliczyć — popraw wartości.</p>
+      {{ form.non_field_errors }}
+      <ul>{% for pole in form %}{% for e in pole.errors %}<li>{{ pole.label }}: {{ e }}</li>{% endfor %}{% endfor %}</ul>
+    </div>
+  {% endif %}
+</section>

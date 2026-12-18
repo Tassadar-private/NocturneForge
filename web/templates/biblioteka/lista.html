@@ -1,0 +1,22 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}{{ nazwa_kat }}{% endblock %}
+{% block content %}
+{% comment %}Lista kategorii. Kontekst: kategoria, nazwa_kat, pozycje, status_akt, statusy. TODO(backend): biblioteka.mock.get_items(typy, status){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>{{ nazwa_kat }}</h1>
+  <div class="flex">
+    {% if kategoria == 'ksiazki' %}<a href="{% url 'biblioteka:szukaj_ksiazek' %}">Szukaj</a><a class="przycisk" href="{% url 'biblioteka:dodaj_ksiazke' %}">+ Dodaj</a>
+    {% elif kategoria == 'filmy' %}<a href="{% url 'biblioteka:szukaj_ekran' %}">Szukaj</a><a class="przycisk" href="{% url 'biblioteka:dodaj_ekran' %}">+ Dodaj</a>
+    {% else %}<a href="{% url 'biblioteka:szukaj_gier' %}">Szukaj</a><a class="przycisk" href="{% url 'biblioteka:dodaj_gre' %}">+ Dodaj</a>{% endif %}
+  </div>
+</div>
+<form class="filtry" method="get" action="{% url 'biblioteka:lista' kategoria %}"
+      hx-get="{% url 'biblioteka:lista' kategoria %}" hx-trigger="change" hx-target="#lista-pozycji" hx-swap="outerHTML" hx-push-url="true">
+  <div class="pole"><label for="f-status">Status</label>
+    <select id="f-status" name="status"><option value="">wszystkie</option>
+      {% for k, n in statusy.items %}<option value="{{ k }}"{% if k == status_akt %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select></div>
+  <noscript><button class="przycisk" type="submit">Filtruj</button></noscript>
+</form>
+{% include "biblioteka/partials/lista_pozycji.html" %}
+{% endblock %}

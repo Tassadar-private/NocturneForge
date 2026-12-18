@@ -1,0 +1,7 @@
+{% comment %}Fragment: wydatki zmienne (filtr kategorii). Kontekst: wydatki, suma, zrodla, wybrana{% endcomment %}
+<div id="zmienne-lista" class="tabela-wrap"><table class="tabela">
+  <caption class="sr-only">Wydatki zmienne{% if wybrana %}: {{ wybrana }}{% endif %}</caption>
+  <thead><tr><th scope="col">Data</th><th scope="col">Opis</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col" class="liczba">Kwota</th></tr></thead>
+  <tbody>{% for t in wydatki %}{% include "finanse/partials/transakcja_wiersz.html" %}{% empty %}<tr><td colspan="5" class="puste">Brak wydatków.</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th scope="row" colspan="4">Razem</th><td class="liczba"><strong>{{ suma|pln }}</strong></td></tr></tfoot>
+</table></div>

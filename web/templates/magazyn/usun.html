@@ -1,0 +1,32 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Usuń: {{ przedmiot.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Kilka partii? → partia (domyślnie najkrótsza data) → ilość → powód.
+Kontekst: przedmiot, form (UsunForm), kilka_partii, brak
+TODO(backend): save_removal(przedmiot_id, cleaned_data) — RUCH; przedmiot zostaje z ilością 0
+{% endcomment %}
+{% url 'magazyn:usun_wybor' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Usuwanie" sekcja_url=u biezaca=przedmiot.nazwa %}
+<h1>Usuń: {{ przedmiot.nazwa }}</h1>
+{% if brak %}
+  <p class="komunikat komunikat--warning">Ilość wynosi 0 — nie ma czego usuwać.</p>
+{% else %}
+<ol class="kroki" aria-label="Przebieg usuwania">
+  <li class="kroki--zrobione">Wybór rzeczy</li>
+  {% if kilka_partii %}<li aria-current="step">Partia (kilka)</li>{% endif %}
+  <li{% if not kilka_partii %} aria-current="step"{% endif %}>Ilość i powód</li><li>Zapis ruchu</li>
+</ol>
+<p class="tekst-2">W magazynie: {{ przedmiot.ilosc|liczba:2 }} {{ przedmiot.jednostka }} · {{ przedmiot.lokalizacja }}</p>
+<details>
+  <summary>Co oznaczają powody?</summary>
+  <ul>
+    <li><strong>zużycie</strong>: zapis ruchu, przedmiot zostaje z ilością 0,</li>
+    <li><strong>wyrzucenie</strong>: podaj dlaczego (przeterminowane, zepsute, inne),</li>
+    <li><strong>sprzedaż / oddanie</strong>: opcjonalnie komu i za ile,</li>
+    <li><strong>wypożyczenie</strong>: przejście do Wypożyczeń,</li>
+    <li><strong>korekta</strong>: pomyłka w danych, nie liczy się do statystyk.</li>
+  </ul>
+</details>
+{% include "wspolne/partials/formularz.html" with przycisk="Usuń z magazynu" %}
+{% endif %}
+{% endblock %}

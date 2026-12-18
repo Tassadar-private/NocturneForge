@@ -1,0 +1,24 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Szybkie dodanie{% endblock %}
+{% block content %}
+{% comment %}
+Szybkie dodanie z tekstu lub szablonu → rozpoznanie → wspólny formularz (wypełniony).
+TODO(backend): kalendarz.mock.parse_quick_text(tekst, szablon_id), get_templates()
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'kalendarz:index' %}">Kalendarz</a></li>
+  <li><a href="{% url 'kalendarz:dodaj' %}">Dodaj</a></li>
+  <li aria-current="page">Szybkie dodanie</li>
+</ol></nav>
+<h1>Szybkie dodanie</h1>
+<p class="tekst-2">Napisz zdanie albo wybierz szablon. Rozpoznane dane trafią do zwykłego formularza, gdzie możesz je poprawić.</p>
+<div id="szybkie">
+  {% include "kalendarz/partials/szybkie_form.html" %}
+</div>
+<section class="sekcja" aria-labelledby="h-szablony">
+  <h2 id="h-szablony">Szablony</h2>
+  <ul class="lista karta">
+    {% for s in szablony %}<li><span class="lista__glowne">{{ s.nazwa }}</span><span class="lista__meta">{{ s.czas_trwania_min }} min</span></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

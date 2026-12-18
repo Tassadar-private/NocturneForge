@@ -1,0 +1,33 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Rzeczy z gwarancją{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: gwarancje [Gwarancja] (po końcu ochrony), statusy {kod: etykieta}, otwarte_reklamacje [Reklamacja]
+TODO(backend): magazyn.mock.get_warranties(), get_claims()
+{% endcomment %}
+{% include "magazyn/partials/okruszki.html" with biezaca="Gwarancje" %}
+<h1>Rzeczy z gwarancją</h1>
+{% include "magazyn/partials/gwarancje_podmenu.html" %}
+<div class="tabela-wrap">
+  <table class="tabela">
+    <caption>Aktywne gwarancje, od najbliższego końca ochrony</caption>
+    <thead><tr><th scope="col">Rzecz</th><th scope="col">Producent do</th><th scope="col">Sklep do</th><th scope="col">Status</th><th scope="col">Dokumenty</th><th scope="col"><span class="sr-only">Akcje</span></th></tr></thead>
+    <tbody>
+      {% for g in gwarancje %}
+        <tr>
+          <td><a href="{% url 'magazyn:karta' g.przedmiot_id %}">{{ g.nazwa }}</a>{% if g.nr_seryjny %}<br><small class="mono">SN {{ g.nr_seryjny }}</small>{% endif %}</td>
+          <td>{{ g.koniec_producenta|date:"d.m.Y"|default:"—" }}</td>
+          <td>{{ g.koniec_sklepu|date:"d.m.Y"|default:"—" }}</td>
+          <td><span class="etykieta {{ g.status|status_klasa }}">{{ statusy|get_item:g.status }}</span></td>
+          <td><small>{{ g.dokumenty|join:", " }}</small></td>
+          <td><a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'magazyn:reklamacja_nowa' %}?gwarancja={{ g.id }}">Reklamacja</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="puste">Brak aktywnych gwarancji.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if otwarte_reklamacje %}
+  <p class="komunikat komunikat--info">Otwarte reklamacje: {{ otwarte_reklamacje|length }}. <a href="{% url 'magazyn:reklamacje' %}">Zobacz statusy</a>.</p>
+{% endif %}
+<p class="drobne">Sprzęt elektroniczny ma też kartę urządzenia w module <a href="{% url 'elektronika:index' %}">Elektronika</a>.</p>
+{% endblock %}

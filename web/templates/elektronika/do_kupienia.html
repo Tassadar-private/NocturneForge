@@ -1,0 +1,38 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Do kupienia{% endblock %}
+{% block content %}
+{% comment %}Kontekst: pozycje [PozycjaWishlisty], priorytety. TODO(backend): elektronika.mock.get_wishlist(){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Do kupienia</h1>
+  <a class="przycisk" href="{% url 'elektronika:wishlist_dodaj' %}">Dodaj pozycję</a>
+</div>
+{% for p in pozycje %}
+  <section class="karta" aria-labelledby="w-{{ p.id }}">
+    <div class="miedzy">
+      <h2 id="w-{{ p.id }}" class="ele-nazwa">{{ p.nazwa }}</h2>
+      <span><span class="etykieta etykieta--szary">priorytet: {{ priorytety|get_item:p.priorytet }}</span>
+        {% if p.ponizej_celu %}<span class="etykieta etykieta--ok">poniżej celu</span>{% endif %}
+        {% if p.moze_byc_prezentem %}<span class="etykieta">może być prezentem</span>{% endif %}</span>
+    </div>
+    {% if p.notatka %}<p class="tekst-2">{{ p.notatka }}</p>{% endif %}
+    {% if p.ceny %}
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <caption>Porównanie cen{% if p.cena_docelowa %} (cel: {{ p.cena_docelowa|pln }}){% endif %}</caption>
+          <thead><tr><th scope="col">Sklep</th><th scope="col" class="liczba">Cena</th><th scope="col">Sprawdzono</th></tr></thead>
+          <tbody>
+            {% for c in p.ceny %}
+              <tr{% if c == p.najtaniej %} class="ele-najtaniej"{% endif %}>
+                <td>{{ c.sklep }}{% if c == p.najtaniej %} <span class="etykieta etykieta--ok">najtaniej</span>{% endif %}</td>
+                <td class="liczba">{{ c.cena|pln }}</td>
+                <td>{{ c.sprawdzono|date:"d.m.Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}<p class="puste">Brak ofert — dodaj linki, żeby porównywać ceny.</p>{% endif %}
+  </section>
+{% empty %}<p class="puste">Lista jest pusta.</p>{% endfor %}
+<p class="drobne">Zakup zapisz w <a href="{% url 'finanse:index' %}">Finansach</a>, a rzecz dodaj do <a href="{% url 'magazyn:dodaj' %}">Magazynu</a>.</p>
+{% endblock %}

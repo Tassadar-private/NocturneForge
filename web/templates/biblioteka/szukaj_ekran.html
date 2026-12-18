@@ -1,0 +1,8 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}Szukaj filmów i seriali{% endblock %}
+{% block content %}
+{% comment %}Szukanie filmów/seriali z przełącznikiem film / serial / oba. Kontekst: form, wyniki, rodzaj
+TODO(backend): biblioteka.mock.search_screen(rodzaj, gatunek, gdzie, rok_od, dlugosc_max, obsada, sezony_max, zakonczony){% endcomment %}
+<h1>Szukaj filmów i seriali</h1>
+{% include "biblioteka/partials/szukaj_ekran_wnetrze.html" %}
+{% endblock %}

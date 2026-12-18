@@ -1,0 +1,16 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}{{ tytul }}{% endblock %}
+{% block content %}
+{% comment %}Szukanie książek / gier z filtrami. Kontekst: form, wyniki, akcja (nazwa url), tytul
+TODO(backend): biblioteka.mock.search_books(...) / search_games(...){% endcomment %}
+<h1>{{ tytul }}</h1>
+{% url akcja as akcja_url %}
+<form class="filtry" method="get" action="{{ akcja_url }}" role="search"
+      hx-get="{{ akcja_url }}" hx-trigger="change, submit" hx-target="#wyniki" hx-swap="outerHTML" hx-push-url="true">
+  {% for pole in form %}
+    <div class="pole"><label for="{{ pole.id_for_label }}">{{ pole.label }}</label>{{ pole }}{{ pole.errors }}</div>
+  {% endfor %}
+  <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+</form>
+{% include "biblioteka/partials/wyniki.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Najem: {{ m.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: m, najem (opcjonalnie), form (NajemForm). TODO(backend): zapis NAJEM (najemca → KONTAKT){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:wynajem' %}">Mieszkania na wynajem</a></li>
+  <li><a href="{% url 'nieruchomosc:mieszkanie' m.id %}">{{ m.nazwa }}</a></li>
+  <li aria-current="page">Najem</li>
+</ol></nav>
+<h1>Najem: {{ m.nazwa }}</h1>
+<p class="tekst-2">Które mieszkanie, komu, za ile. Dane najemcy: tylko potrzebne pola (usuwane po zakończeniu najmu).</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-najem" przycisk="Zapisz najem" %}
+{% endblock %}

@@ -1,0 +1,6 @@
+<li>
+  <span>{{ wezel.lok.nazwa }}</span> <small>({{ wezel.lok.poziom }}{% if wezel.lok.kod_qr %}, QR {{ wezel.lok.kod_qr }}{% endif %})</small>
+  {% if wezel.dzieci %}
+    <ul>{% for wezel in wezel.dzieci %}{% include "wspolne/partials/drzewo_wezel.html" %}{% endfor %}</ul>
+  {% endif %}
+</li>

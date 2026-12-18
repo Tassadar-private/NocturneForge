@@ -1,0 +1,12 @@
+{% extends "wiedza/base.html" %}
+{% block title %}Platformy ćwiczeń{% endblock %}
+{% block content %}
+{% comment %}Kontekst: platformy [Platforma]. TODO(backend): wiedza.mock.get_practice_platforms(){% endcomment %}
+<h1>Platformy ćwiczeń</h1>
+<ul class="lista karta">
+  {% for p in platformy %}
+    <li><span class="lista__glowne">{% if p.url %}<a href="{{ p.url }}" rel="noopener">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br><small>{{ p.typ }}</small></span>
+      <span class="lista__meta">{{ p.postep }}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

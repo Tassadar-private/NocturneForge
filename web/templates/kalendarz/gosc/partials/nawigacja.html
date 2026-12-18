@@ -1,0 +1,29 @@
+{% comment %}Zmiana okresu w widoku gościa (bez przycisków dodawania).
+Kontekst: widok, poprzedni, nastepny, tytul_okresu, url_tygodnia, url_miesiaca, publiczny{% endcomment %}
+{% if widok == "tydzien" %}{% firstof url_tygodnia as baza %}{% else %}{% firstof url_miesiaca as baza %}{% endif %}
+<div class="kal-pasek">
+  <div class="kal-pasek__nav" role="group" aria-label="Zmiana okresu">
+    {% if widok == "tydzien" %}
+      {% with p=poprzedni|date:'Y-m-d' n=nastepny|date:'Y-m-d' %}
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ p }}" hx-get="{{ baza }}?od={{ p }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true" aria-label="Poprzedni tydzień">←</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}" hx-get="{{ baza }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true">Dziś</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ n }}" hx-get="{{ baza }}?od={{ n }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true" aria-label="Następny tydzień">→</a>
+      {% endwith %}
+    {% else %}
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ poprzedni }}" hx-get="{{ baza }}?m={{ poprzedni }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true" aria-label="Poprzedni miesiąc">←</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}" hx-get="{{ baza }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true">Dziś</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ nastepny }}" hx-get="{{ baza }}?m={{ nastepny }}"
+         hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true" aria-label="Następny miesiąc">→</a>
+    {% endif %}
+  </div>
+  <h2 class="kal-pasek__tytul" aria-live="polite">{{ tytul_okresu }}</h2>
+  <div class="kal-pasek__akcje">
+    <a class="przycisk przycisk--maly" href="{% url 'kalendarz:zaproszenie' %}" hx-get="{% url 'kalendarz:zaproszenie' %}"
+       hx-target="#nf-dialog-body" hx-swap="innerHTML">Zaproś mnie</a>
+  </div>
+</div>

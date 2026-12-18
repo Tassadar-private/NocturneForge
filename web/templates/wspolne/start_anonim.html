@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Witaj{% endblock %}
+{% block content %}
+{% comment %}
+Start dla niezalogowanych: dwa panele dla gości. Kalendarz — tylko sprawdzenie terminu i zaproszenie
+(bez tytułów wydarzeń); Prezenty — po zalogowaniu na konto gościa. Bez przypomnień i innych modułów.
+{% endcomment %}
+<h1 class="sr-only">NocturneForge</h1>
+<section class="sekcja" aria-labelledby="h-goscie">
+  <h2 id="h-goscie">Dla gości</h2>
+  <div class="plaster plaster--maly">
+    <ul class="plaster__siatka">
+      <li class="heks">
+        <a class="heks__link" href="{% url 'kalendarz:sprawdz' %}">
+          <span class="heks__nazwa">Kalendarz</span>
+          <span class="heks__opis">Sprawdź, kiedy mam czas, i zaproś mnie</span>
+        </a>
+      </li>
+      <li class="heks">
+        <a class="heks__link" href="{% url 'wspolne:logowanie' %}?next={% url 'prezenty:index' %}">
+          <span class="heks__nazwa">Prezenty</span>
+          <span class="heks__opis">Lista życzeń — po zalogowaniu na konto gościa</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <p class="start-goscie__uwaga drobne">Masz link do listy prezentów? Otwórz go bezpośrednio — logowanie nie jest potrzebne.</p>
+</section>
+{% endblock %}

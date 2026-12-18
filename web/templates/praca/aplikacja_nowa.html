@@ -1,0 +1,8 @@
+{% extends "praca/base.html" %}
+{% block title %}Nowa aplikacja{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): zapis APLIKACJA (create_application){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'praca:aplikacje' %}">Aplikacje</a></li><li aria-current="page">Nowa</li></ol></nav>
+<h1>Nowa aplikacja</h1>
+{% include "wspolne/partials/formularz.html" with form_id="aplikacja-form" przycisk="Zapisz aplikację" %}
+{% endblock %}

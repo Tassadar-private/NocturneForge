@@ -1,0 +1,6 @@
+{# Formularz logowania: w szufladzie i na stronie /logowanie/. Podmienia sam siebie. #}
+<div id="logowanie-fw" class="logowanie">
+  {% url 'wspolne:logowanie' as akcja_logowania %}
+  {% include "wspolne/partials/formularz.html" with form=form akcja=akcja_logowania przycisk="Zaloguj" form_id="logowanie-form" cel="#logowanie-fw" %}
+  <p class="logowanie__uwaga drobne">Hasło nie jest nigdzie wyświetlane.</p>
+</div>

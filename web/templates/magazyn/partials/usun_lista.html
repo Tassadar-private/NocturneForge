@@ -1,0 +1,14 @@
+{% comment %}Lista rzeczy do usunięcia. Kontekst: przedmioty [Przedmiot]{% endcomment %}
+<section id="usun-lista" aria-live="polite" aria-label="Rzeczy">
+  <ul class="lista karta">
+    {% for p in przedmioty %}
+      <li>
+        <span class="lista__glowne"><strong>{{ p.nazwa }}</strong><br><small>{{ p.lokalizacja }}</small></span>
+        <span class="lista__meta">{{ p.ilosc|liczba:2 }} {{ p.jednostka }}{% if p.partie|length > 1 %}, {{ p.partie|length }} partie{% endif %}</span>
+        <a class="przycisk przycisk--maly" href="{% url 'magazyn:usun' p.id %}">Wybierz</a>
+      </li>
+    {% empty %}
+      <li class="puste">Nic nie znaleziono.</li>
+    {% endfor %}
+  </ul>
+</section>

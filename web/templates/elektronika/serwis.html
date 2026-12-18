@@ -1,0 +1,9 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Serwis i konserwacja{% endblock %}
+{% block content %}
+{% comment %}Kontekst: serwis, urzadzenia {id: Urzadzenie}, rodzaje. TODO(backend): elektronika.mock.get_service(){% endcomment %}
+<h1>Serwis i konserwacja</h1>
+<p class="tekst-2">Czyszczenie, bateria, aktualizacje firmware. Od najbliższego terminu.</p>
+{% include "elektronika/partials/serwis_tabela.html" with pokaz_urzadzenie=True %}
+<p class="drobne">Przypomnienia i historia wykonań: <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a>.</p>
+{% endblock %}

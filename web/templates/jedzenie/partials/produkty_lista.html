@@ -1,0 +1,16 @@
+{% comment %}Fragment: tabela produktów. Kontekst: produkty [Produkt]{% endcomment %}
+<div id="produkty-lista" class="tabela-wrap">
+  <table class="tabela">
+    <caption class="sr-only">Wartości na 100 g</caption>
+    <thead><tr><th scope="col">Produkt</th><th scope="col" class="liczba">kcal</th><th scope="col" class="liczba">B g</th><th scope="col" class="liczba">T g</th><th scope="col" class="liczba">W g</th><th scope="col">Magazyn</th></tr></thead>
+    <tbody>
+      {% for x in produkty %}
+        <tr><td>{{ x.nazwa }}</td><td class="liczba">{{ x.na_100g.kcal|liczba:0 }}</td><td class="liczba">{{ x.na_100g.bialko|liczba:1 }}</td>
+          <td class="liczba">{{ x.na_100g.tluszcz|liczba:1 }}</td><td class="liczba">{{ x.na_100g.wegle|liczba:1 }}</td>
+          <td>{% if x.przedmiot_id %}powiązany{% else %}—{% endif %}</td></tr>
+      {% empty %}
+        <tr><td colspan="6" class="puste">Brak produktów.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

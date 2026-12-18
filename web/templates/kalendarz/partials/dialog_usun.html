@@ -1,0 +1,24 @@
+{% comment %}
+Okno: Usuwanie — potwierdzenie. Kontekst: wydarzenia, ids, zakres, nazwa_zakresu, form (UsunForm), w_dialogu
+POST → „Zapis niezaimplementowany (backend)” + po zapisie (cofnij).
+TODO(backend): usunięcie z kontrolą etag (delete_events(ids, zakres)).
+{% endcomment %}
+{% url 'kalendarz:akcja' 'usun' as baza_usun %}
+<div id="usun">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Usunąć wydarzenia?" %}
+  <ul>
+    {% for w in wydarzenia %}<li><strong>{{ w.tytul }}</strong> — {{ w.start|date:"d.m.Y H:i" }}</li>{% endfor %}
+  </ul>
+  {% if zakres %}<p>Zakres: <strong>{{ nazwa_zakresu }}</strong></p>{% endif %}
+  <p class="komunikat komunikat--warning">Po usunięciu można cofnąć operację przez krótki czas (bufor zmian).</p>
+  <form method="post" action="{{ baza_usun }}?{% for i in ids %}ids={{ i|urlencode }}&amp;{% endfor %}zakres={{ zakres }}"
+        hx-post="{{ baza_usun }}?{% for i in ids %}ids={{ i|urlencode }}&amp;{% endfor %}zakres={{ zakres }}" hx-target="#usun" hx-swap="outerHTML">
+    {% csrf_token %}
+    <div class="pole pole--checkbox{% if form.potwierdzenie.errors %} pole--blad{% endif %}">{{ form.potwierdzenie.as_field_group }}</div>
+    <div class="akcje">
+      <button class="przycisk przycisk--niebezpieczny" type="submit">Usuń</button>
+      {% if w_dialogu %}<button class="przycisk przycisk--drugorzedny" type="button" data-nf-zamknij>Anuluj</button>
+      {% else %}<a class="przycisk przycisk--drugorzedny" href="{% url 'kalendarz:index' %}">Anuluj</a>{% endif %}
+    </div>
+  </form>
+</div>

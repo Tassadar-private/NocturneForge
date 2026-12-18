@@ -1,0 +1,17 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Przepisy{% endblock %}
+{% block content %}
+{% comment %}Kontekst: wiersze [{p: Przepis, porcja: Makro}], q. TODO(backend): get_recipes(q), compute_macro(p){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Przepisy</h1>
+  <a class="przycisk" href="{% url 'jedzenie:przepis_dodaj' %}">+ Dodaj przepis</a>
+</div>
+<form class="pasek-narzedzi" method="get" action="{% url 'jedzenie:przepisy' %}" role="search">
+  <label for="f-q">Szukaj</label>
+  <input id="f-q" type="search" name="q" value="{{ q }}" style="max-width:20rem"
+         hx-get="{% url 'jedzenie:przepisy' %}" hx-trigger="input changed delay:300ms, search"
+         hx-target="#przepisy-lista" hx-swap="outerHTML" hx-push-url="true">
+  <button class="przycisk przycisk--maly przycisk--drugorzedny" type="submit">Szukaj</button>
+</form>
+{% include "jedzenie/partials/przepisy_lista.html" %}
+{% endblock %}

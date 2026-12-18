@@ -1,0 +1,11 @@
+{% extends "praca/base.html" %}
+{% block title %}{{ r.tytul }}{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): praca.mock.get_runbook(id){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'praca:runbooki' %}">Runbooki</a></li><li aria-current="page">{{ r.tytul }}</li></ol></nav>
+<h1>{{ r.tytul }}</h1>
+<p class="tekst-2">{{ obszar.nazwa }} · aktualizacja {{ r.aktualizacja|date:"d.m.Y" }}</p>
+<section class="karta"><h2>Incydent</h2><p>{{ r.incydent }}</p>
+<h2>Kroki</h2><ol>{% for k in r.kroki %}<li>{{ k }}</li>{% endfor %}</ol></section>
+<p><a href="{% url 'wiedza:index' %}">Przenieś do Wiedzy</a></p>
+{% endblock %}

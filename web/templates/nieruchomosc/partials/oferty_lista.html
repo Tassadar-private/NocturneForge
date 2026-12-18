@@ -1,0 +1,19 @@
+{% comment %}Fragment: lista ofert. Kontekst: wiersze [{o, a}], statusy{% endcomment %}
+<div id="oferty-lista" class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Oferta</th><th scope="col" class="liczba">Cena</th><th scope="col" class="liczba">zł/m²</th><th scope="col" class="liczba">Rentowność netto</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for w in wiersze %}
+        <tr>
+          <td><a href="{% url 'nieruchomosc:oferta' w.o.id %}">{{ w.o.tytul }}</a><br><small>{{ w.o.adres }} · {{ w.o.metraz|liczba:1 }} m² · {{ w.o.zrodlo }}</small></td>
+          <td class="liczba">{{ w.o.cena|pln:0 }}</td>
+          <td class="liczba">{{ w.a.cena_za_m2|liczba }}</td>
+          <td class="liczba {% if w.a.oplaca_sie %}ok{% else %}blad{% endif %}">{{ w.a.rentownosc_netto|liczba:2 }}%</td>
+          <td><span class="etykieta {{ w.o.status|status_klasa }}">{{ statusy|get_item:w.o.status }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="puste">Brak ofert.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,14 @@
+{% load prezenty_url %}
+{% comment %}Fragment: lista gościa (filtr HTMX). Kontekst: pozycje, token, podglad_wlasciciela, moje_pomysly.{% endcomment %}
+<div id="prezenty-lista" class="siatka siatka--2">
+  {% for p in pozycje %}
+    <article class="karta prez-karta" aria-labelledby="p-{{ p.id }}">
+      <h2 id="p-{{ p.id }}" class="prez-nazwa"><a href="{% purl 'pozycja' p.id %}">{{ p.nazwa }}</a></h2>
+      <p class="tekst-2">{{ p.kategoria }} · {% include "prezenty/partials/cena.html" %}{% if p.priorytet == 1 %} · <span class="etykieta etykieta--ok">bardzo chcę</span>{% endif %}</p>
+      {% if p.notatka %}<p>{{ p.notatka }}</p>{% endif %}
+      {% include "prezenty/gosc/partials/rezerwacja.html" %}
+    </article>
+  {% empty %}
+    <p class="puste">Nic nie pasuje do filtrów. Zmień kategorię albo budżet.</p>
+  {% endfor %}
+</div>

@@ -1,0 +1,8 @@
+{% extends "finanse/base.html" %}
+{% block title %}Nowa transakcja{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): zapis TRANSAKCJA (create_transaction){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'finanse:transakcje' %}">Transakcje</a></li><li aria-current="page">Nowa</li></ol></nav>
+<h1>Nowa transakcja</h1>
+{% include "wspolne/partials/formularz.html" with form_id="transakcja-form" przycisk="Zapisz transakcję" %}
+{% endblock %}

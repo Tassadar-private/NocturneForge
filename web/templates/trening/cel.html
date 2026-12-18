@@ -1,0 +1,8 @@
+{% extends "trening/base.html" %}
+{% block title %}Cel treningowy{% endblock %}
+{% block content %}
+{% comment %}Kontekst: cel (Cel), form (CelForm). TODO(backend): trening.mock.get_goal(); zapis celu (save_goal){% endcomment %}
+<h1>Cel: siła, kondycja, sylwetka</h1>
+<p class="tekst-2">Cele makro zasilają suwaki przepisów w <a href="{% url 'jedzenie:index' %}">Jedzeniu</a>. Po zapisie przejdź do <a href="{% url 'trening:plan' %}">planu tygodnia</a>.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-cel" przycisk="Zapisz cel" %}
+{% endblock %}

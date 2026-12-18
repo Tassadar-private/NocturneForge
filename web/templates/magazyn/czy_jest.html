@@ -1,0 +1,22 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Przedmiot już jest?{% endblock %}
+{% block content %}
+{% comment %}
+Manualne wpisanie / zatwierdzony szkic → Przedmiot już jest?
+Kontekst: form (SzukajNazwyForm), nazwa, dopasowania [Przedmiot], parametry (query string szkicu)
+TODO(backend): magazyn.mock.search_items(q)
+{% endcomment %}
+{% url 'magazyn:dodaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Dodawanie" sekcja_url=u biezaca="Ręcznie" %}
+<h1>Dodaj ręcznie</h1>
+{% include "magazyn/partials/kroki_dodawania.html" with krok="czy_jest" %}
+<form class="filtry" method="get" action="{% url 'magazyn:czy_jest' %}"
+      hx-get="{% url 'magazyn:czy_jest' %}" hx-target="#czy-jest" hx-swap="outerHTML" hx-push-url="true">
+  {% for k, v in request.GET.items %}{% if k != "nazwa" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  <div class="pole">
+    <label for="id_nazwa">Nazwa przedmiotu</label>
+    <input type="text" name="nazwa" id="id_nazwa" value="{{ nazwa }}" required maxlength="200" autocomplete="off">
+  </div>
+  <div class="pole"><button class="przycisk" type="submit">Sprawdź</button></div>
+</form>
+{% include "magazyn/partials/czy_jest_wyniki.html" %}
+{% endblock %}

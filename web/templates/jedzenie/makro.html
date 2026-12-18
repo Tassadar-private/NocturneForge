@@ -1,0 +1,21 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Zmiana makro: {{ p.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Zmiana makro → suwaki i pola liczbowe (ta sama wartość) → Co przeliczać? → podgląd na żywo → Da się trafić dokładnie?
+→ zapis wersji (oryginał bez zmian).
+Kontekst: p, form (ZmianaMakroForm), pola [{pole, makro, max, suwak_id}], przel (Przeliczenie), tolerancja
+TODO(backend): jedzenie.mock.recalc(...)
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'jedzenie:przepisy' %}">Przepisy</a></li>
+  <li><a href="{% url 'jedzenie:przepis' p.id %}">{{ p.nazwa }}</a></li>
+  <li aria-current="page">Zmiana makro</li>
+</ol></nav>
+<h1>Zmiana makro: {{ p.nazwa }}</h1>
+<p class="tekst-2">Ustaw docelowe makro na porcję suwakiem albo wpisz wartość. 0 oznacza „bez celu” dla danego makro. Podgląd przelicza się na bieżąco.</p>
+<div class="makro-uklad">
+  {% include "jedzenie/partials/makro_form.html" %}
+  {% include "jedzenie/partials/podglad.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% comment %}Jeden zajęty blok (ZajetyBlok b). Bez tytułu → „Zajęty”.{% endcomment %}
+<li class="kal-wyd kal-zajety{% if b.tytul %} kal-zajety--udostepnione{% endif %}">
+  <span class="kal-wyd__czas">{% if b.caly_dzien %}cały dzień{% else %}{{ b.start|date:"H:i" }}–{{ b.koniec|date:"H:i" }}{% endif %}</span>
+  <span class="kal-wyd__tytul">{{ b.tytul|default:"Zajęty" }}</span>
+</li>

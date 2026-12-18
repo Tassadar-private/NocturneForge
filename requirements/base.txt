@@ -1,0 +1,12 @@
+# NocturneForge — wspólne zależności dla wszystkich obrazów na VPS
+# Python 3.13. Wszystkie pakiety w najnowszych wersjach (sprawdzone pip 2026-12-01).
+
+pydantic==2.14.4
+pydantic-settings==2.16.3
+sqlalchemy==2.1.9              # SQLAlchemy Core + text(): zapytania pisane w SQL
+psycopg[binary]==3.3.9         # sterownik PostgreSQL
+pgvector==0.5.1                # typ vector dla RAG w PostgreSQL
+httpx==0.29.0
+cryptography==50.0.2           # szyfrowanie pól wrażliwych
+python-dotenv==1.2.4
+google-cloud-secret-manager==2.32.0

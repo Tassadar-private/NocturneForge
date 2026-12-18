@@ -1,0 +1,4 @@
+# Serwer MLflow (UI + rejestr modeli) w osobnym kontenerze.
+# Instaluje gunicorn<27, dlatego nie łącz z web.txt.
+mlflow==3.18.0
+psycopg[binary]==3.3.9         # backend store w PostgreSQL

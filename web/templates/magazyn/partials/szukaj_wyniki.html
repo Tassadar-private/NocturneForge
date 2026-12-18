@@ -1,0 +1,34 @@
+{% comment %}Ile wyników? 0 → Brak (Było kiedyś?), 1 → karta, wiele → lista.{% endcomment %}
+<section id="szukaj-wyniki" aria-live="polite" aria-label="Wyniki">
+  {% if not szukano %}
+    <p class="tekst-2">Wpisz nazwę, zeskanuj kod albo ustaw filtr.</p>
+  {% elif not wyniki %}
+    <div class="karta karta--uwaga">
+      <h2>Brak w magazynie</h2>
+      <p class="pytanie">Było kiedyś?</p>
+      {% if historia %}
+        <p>Tak — historia:</p>
+        <ul>{% for nazwa, r in historia %}<li><strong>{{ nazwa }}</strong>: {{ r.data|date:"d.m.Y" }} — {{ r.typ }}{% if r.notatka %} ({{ r.notatka }}){% endif %}{% if r.kontakt_id %}, komu: osoba z kontaktów{% endif %}</li>{% endfor %}</ul>
+      {% else %}
+        <p>Nie. {% if podpowiedzi %}Podobne nazwy:{% endif %}</p>
+        {% if podpowiedzi %}<ul>{% for n in podpowiedzi %}<li><a href="{% url 'magazyn:szukaj' %}?sposob=nazwa&amp;q={{ n|urlencode }}">{{ n }}</a></li>{% endfor %}</ul>{% endif %}
+      {% endif %}
+      <a class="przycisk" href="{% url 'magazyn:czy_jest' %}?nazwa={{ q|urlencode }}">Dodaj do magazynu</a>
+    </div>
+  {% elif wyniki|length == 1 %}
+    <p class="tekst-2">Znaleziono 1 przedmiot.</p>
+    {% include "magazyn/partials/karta_tresc.html" %}
+  {% else %}
+    <p class="tekst-2">Znaleziono: {{ wyniki|length }}</p>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th scope="col">Nazwa</th><th scope="col">Lokalizacja</th><th scope="col" class="liczba">Ilość</th></tr></thead>
+        <tbody>
+          {% for p in wyniki %}
+            <tr><td><a href="{% url 'magazyn:karta' p.id %}">{{ p.nazwa }}</a></td><td>{{ p.lokalizacja }}</td><td class="liczba">{{ p.ilosc|liczba:2 }} {{ p.jednostka }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>

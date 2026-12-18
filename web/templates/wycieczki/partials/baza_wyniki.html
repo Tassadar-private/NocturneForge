@@ -1,0 +1,26 @@
+{% comment %}Fragment: wyniki bazy ocen. Kontekst: wyniki [MiejsceZOcena], form, statusy, wrocilbym, typy{% endcomment %}
+<div id="baza-wyniki" aria-live="polite">
+  {% if form.errors %}<p class="komunikat komunikat--error" role="alert">Nieprawidłowy filtr: {% for p in form %}{% for e in p.errors %}{{ p.label }}: {{ e }} {% endfor %}{% endfor %}</p>{% endif %}
+  <p class="drobne">Znaleziono: {{ wyniki|length }}</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">Miejsce</th><th scope="col">Miasto</th><th scope="col">Rodzaj</th><th scope="col" class="liczba">Ostatnia ocena</th><th scope="col" class="liczba">Średnia (wizyt)</th><th scope="col">Wróciłbym</th><th scope="col">Data oceny</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for r in wyniki %}
+          <tr>
+            <td><a href="{% url 'wycieczki:miejsce' r.miejsce.id %}">{{ r.miejsce.nazwa }}</a></td>
+            <td>{{ r.miejsce.miasto }}</td>
+            <td>{{ typy|get_item:r.miejsce.typ }}</td>
+            <td class="liczba"><strong>{{ r.ostatnia.ocena }}</strong>/10</td>
+            <td class="liczba">{{ r.srednia|liczba:1 }} ({{ r.wizyt }})</td>
+            <td>{{ wrocilbym|get_item:r.ostatnia.wrocilbym }}</td>
+            <td>{{ r.ostatnia.data|date:"d.m.Y" }}{% if r.ocena_stara %} <span class="etykieta etykieta--uwaga">stara</span>{% endif %}</td>
+            <td><span class="etykieta {% if r.miejsce.status == 'zamkniete' %}etykieta--blad{% elif r.miejsce.status == 'do_sprawdzenia' %}etykieta--uwaga{% else %}etykieta--dziala{% endif %}">{{ statusy|get_item:r.miejsce.status }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="puste">Brak miejsc dla tego filtra.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

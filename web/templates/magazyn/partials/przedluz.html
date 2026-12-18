@@ -1,0 +1,7 @@
+{% comment %}Okno: przedłużenie terminu. Kontekst: w, form (PrzedluzForm), w_dialogu. POST podmienia cały #dlg-przedluz.{% endcomment %}
+<div id="dlg-przedluz">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Przedłużenie terminu" %}
+  <p>{{ w.nazwa }} — obecny termin: <strong>{{ w.termin_zwrotu|date:"d.m.Y" }}</strong></p>
+  {% url 'magazyn:przedluz' w.id as akcja_przedluz %}
+  {% include "wspolne/partials/formularz.html" with akcja=akcja_przedluz form_id="form-przedluz" cel="#dlg-przedluz" przycisk="Przedłuż" %}
+</div>

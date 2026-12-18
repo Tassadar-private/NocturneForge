@@ -1,0 +1,6 @@
+{% comment %}Okno: przenieś / popraw lokalizację. Kontekst: p, form (PrzeniesForm), tryb, tytul, w_dialogu{% endcomment %}
+<div id="dlg-przenies">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul=tytul %}
+  <p>{{ p.nazwa }} — {% if tryb == "popraw" %}w systemie zapisane{% else %}obecnie{% endif %}: <strong>{{ p.lokalizacja }}</strong></p>
+  {% include "wspolne/partials/formularz.html" with akcja=request.get_full_path form_id="form-przenies" cel="#dlg-przenies" przycisk=tytul %}
+</div>

@@ -1,0 +1,15 @@
+{% extends "finanse/base.html" %}
+{% block title %}Subskrypcje{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_subscriptions(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'finanse:stale' %}">Wydatki stałe</a></li><li aria-current="page">Subskrypcje</li></ol></nav>
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Subskrypcje</h1>
+  <a class="przycisk" href="{% url 'finanse:formularz' 'subskrypcja' %}" hx-get="{% url 'finanse:formularz' 'subskrypcja' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Subskrypcja</a>
+</div>
+<p>Razem miesięcznie: <strong>{{ miesiecznie|pln }}</strong> (roczne przeliczone na miesiąc).</p>
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th scope="col">Usługa</th><th scope="col">Kategoria</th><th scope="col" class="liczba">Kwota</th><th scope="col">Okres</th><th scope="col">Następna płatność</th></tr></thead>
+  <tbody>{% for s in subskrypcje %}<tr><td>{{ s.nazwa }}</td><td>{{ s.kategoria }}</td><td class="liczba">{{ s.kwota|pln }}</td><td>{{ s.okres }}</td><td>{{ s.nastepna|date:"d.m.Y" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% comment %}Fragment: lista usterek. Kontekst: usterki [Usterka], statusy_usterki, opcjonalnie mieszkania{% endcomment %}
+<ul id="usterki-lista" class="lista karta">
+  {% for u in usterki %}
+    <li>
+      <span class="lista__glowne">
+        <a href="{% url 'nieruchomosc:usterka' u.id %}" hx-get="{% url 'nieruchomosc:usterka' u.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ u.opis }}</a><br>
+        <small>{% if mieszkania %}{% with m=mieszkania|get_item:u.mieszkanie_id %}{{ m.nazwa }} · {% endwith %}{% endif %}zgłoszono {{ u.zgloszono|date:"d.m.Y" }}{% if u.od_najemcy %} · od najemcy{% endif %}{% if u.kto_naprawia %} · {{ u.kto_naprawia }}{% endif %}</small>
+      </span>
+      <span class="lista__meta">{% if u.koszt is not None %}{{ u.koszt|pln }} {% endif %}<span class="etykieta {{ u.status|status_klasa }}">{{ statusy_usterki|get_item:u.status }}</span></span>
+    </li>
+  {% empty %}
+    <li class="puste">Brak usterek.</li>
+  {% endfor %}
+</ul>

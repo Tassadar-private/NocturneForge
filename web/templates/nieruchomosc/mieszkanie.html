@@ -1,0 +1,69 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}{{ m.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Karta mieszkania. Wynajęte → najem (najemca, czynsz, wpłaty, umowa, usterki); nie → szukanie najemcy.
+Kontekst: m, najem, najemca (skrócony), wplaty, usterki, ogloszenie, statusy_usterki, dni_do_konca
+TODO(backend): get_flat(id), get_rental(id), get_tenant(najem), get_payments(najem_id), get_faults(id), get_listing(id)
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:wynajem' %}">Mieszkania na wynajem</a></li>
+  <li aria-current="page">{{ m.nazwa }}</li>
+</ol></nav>
+<div class="naglowek-strony">
+  <h1>{{ m.nazwa }}</h1>
+  <p>{{ m.adres }} · {{ m.metraz|liczba:1 }} m² · stan: {{ m.stan }}</p>
+</div>
+<p class="pytanie">Wynajęte? {% if najem %}<span class="etykieta etykieta--ok">tak</span>{% else %}<span class="etykieta etykieta--uwaga">nie</span>{% endif %}</p>
+
+{% if najem %}
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-najem">
+    <div class="naglowek-sekcji"><h2 id="h-najem">Najem</h2><a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'nieruchomosc:najem' m.id %}">Edytuj najem</a></div>
+    <dl class="lista-def">
+      <div><dt>Najemca</dt><dd>{{ najemca|osoba_skrot }}, tel. {{ najemca.telefon|maskuj }}</dd></div>
+      <div><dt>Od kiedy</dt><dd>{{ najem.od|date:"d.m.Y" }}</dd></div>
+      <div><dt>Czynsz</dt><dd>{{ najem.czynsz|pln }}, płatny do {{ najem.dzien_platnosci }}. dnia</dd></div>
+      <div><dt>Kaucja</dt><dd>{{ najem.kaucja|pln }}</dd></div>
+      <div><dt>Umowa</dt><dd>{{ najem.od|date:"d.m.Y" }} – {{ najem.do|date:"d.m.Y" }}{% if dni_do_konca < 60 %} <span class="etykieta etykieta--konczy_sie">kończy się za {{ dni_do_konca }} dni</span>{% endif %}</dd></div>
+      <div><dt>Protokół zdawczy</dt><dd>{{ najem.protokol_zdawczy|default:"brak" }}</dd></div>
+    </dl>
+    <p class="drobne">Termin płatności i koniec umowy → <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a>; wpłaty → <a href="{% url 'finanse:index' %}">Finanse</a>.</p>
+  </section>
+  <section class="karta" aria-labelledby="h-wplaty">
+    <div class="naglowek-sekcji">
+      <h2 id="h-wplaty">Wpłaty</h2>
+      <div role="group" aria-label="Filtr wpłat" class="flex">
+        <a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'nieruchomosc:wplaty' m.id %}" hx-get="{% url 'nieruchomosc:wplaty' m.id %}" hx-target="#wplaty" hx-swap="outerHTML">wszystkie</a>
+        <a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'nieruchomosc:wplaty' m.id %}?status=zalegle" hx-get="{% url 'nieruchomosc:wplaty' m.id %}?status=zalegle" hx-target="#wplaty" hx-swap="outerHTML">zaległe</a>
+      </div>
+    </div>
+    {% include "nieruchomosc/partials/wplaty.html" %}
+  </section>
+</div>
+<section class="sekcja" aria-labelledby="h-usterki">
+  <div class="naglowek-sekcji">
+    <h2 id="h-usterki">Usterki zgłoszone przez najemcę</h2>
+    <a class="przycisk przycisk--maly" href="{% url 'nieruchomosc:usterki_dodaj' %}" hx-get="{% url 'nieruchomosc:usterki_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zgłoś usterkę</a>
+  </div>
+  {% include "nieruchomosc/partials/usterki_lista.html" %}
+</section>
+{% else %}
+<section id="szukanie" class="karta" aria-labelledby="h-szukanie">
+  <h2 id="h-szukanie">Szukanie najemcy</h2>
+  {% if ogloszenie %}
+    <p>Ogłoszenie na: <strong>{{ ogloszenie.portal }}</strong> od {{ ogloszenie.opublikowano|date:"d.m.Y" }}</p>
+    <h3>Oglądania</h3>
+    <ul class="lista">
+      {% for data, kto in ogloszenie.ogladania %}<li><span class="lista__glowne">{{ kto }}</span><span class="lista__meta">{{ data|date:"d.m.Y" }}</span></li>{% empty %}<li class="puste">Brak umówionych oglądań.</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="puste">Brak ogłoszenia.</p>
+  {% endif %}
+  <div class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'nieruchomosc:ogloszenie' m.id %}" hx-get="{% url 'nieruchomosc:ogloszenie' m.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{% if ogloszenie %}Zmień ogłoszenie{% else %}Dodaj ogłoszenie{% endif %}</a>
+    <a class="przycisk" href="{% url 'nieruchomosc:najem' m.id %}">Mam najemcę: zapisz najem</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

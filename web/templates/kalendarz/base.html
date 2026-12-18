@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/kalendarz.css' %}?v=2">{% endblock %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Kalendarz">
+  <ul>
+    <li><a href="{% url 'kalendarz:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Tydzień</a></li>
+    <li><a href="{% url 'kalendarz:miesiac' %}"{% if v == 'miesiac' %} aria-current="page"{% endif %}>Miesiąc</a></li>
+    <li><a href="{% url 'kalendarz:dodaj' %}"{% if v == 'dodaj' or v == 'dodaj_rodzaj' or v == 'szybkie' %} aria-current="page"{% endif %}>Dodaj</a></li>
+    <li><a href="{% url 'kalendarz:wybierz' %}?akcja=edytuj"{% if v == 'wybierz' or v == 'akcja' %} aria-current="page"{% endif %}>Edytuj / przesuń / usuń</a></li>
+    <li><a href="{% url 'kalendarz:szukaj' %}"{% if v == 'szukaj' %} aria-current="page"{% endif %}>Szukaj</a></li>
+    <li><a href="{% url 'kalendarz:wolne' %}"{% if v == 'wolne' %} aria-current="page"{% endif %}>Wolne terminy</a></li>
+    <li><a href="{% url 'kalendarz:jak_dzialac' %}"{% if v == 'jak_dzialac' %} aria-current="page"{% endif %}>Jak mi działać</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

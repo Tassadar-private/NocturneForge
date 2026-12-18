@@ -1,0 +1,35 @@
+{% extends "finanse/base.html" %}
+{% block title %}Podsumowanie roku {{ y.rok }}{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_year_summary(rok){% endcomment %}
+{% url 'finanse:rok' as baza %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Podsumowanie roku {{ y.rok }}</h1>
+  <div class="pasek-narzedzi">
+    <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?r={{ r_poprz }}" aria-label="Rok {{ r_poprz }}">← {{ r_poprz }}</a>
+    <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?r={{ r_nast }}" aria-label="Rok {{ r_nast }}">{{ r_nast }} →</a>
+  </div>
+</div>
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc ok">{{ y.przychody|pln:0 }}</span><span class="statystyka__opis">przychody</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ y.wydatki|pln:0 }}</span><span class="statystyka__opis">wydatki</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ y.saldo|pln:0 }}</span><span class="statystyka__opis">saldo</span></div>
+</div>
+<section class="sekcja karta" aria-labelledby="h-mies">
+  <h2 id="h-mies">Miesiące: wydatki</h2>
+  <div class="slupki" role="list">{% for mm in y.miesiace %}
+    <div class="slupek" role="listitem"><a href="{% url 'finanse:miesiac' %}?m={{ mm.klucz }}">{{ mm.nazwa }}</a>
+      <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ mm.wydatki|procent:y.max_miesiac }}%"></span></span>
+      <span>{{ mm.wydatki|pln:0 }}<span class="sr-only"> wydatków, przychody {{ mm.przychody|pln:0 }}</span></span></div>
+  {% endfor %}</div>
+</section>
+<div class="siatka siatka--2 sekcja">
+  <section class="karta" aria-labelledby="h-kat"><h2 id="h-kat">Kategorie</h2>
+    <div class="slupki" role="list">{% for nazwa, kwota in y.kategorie %}
+      <div class="slupek" role="listitem"><span>{{ nazwa }}</span><span class="slupek__pasek" aria-hidden="true"><span style="width:{{ kwota|procent:y.max_kategoria }}%"></span></span><span>{{ kwota|pln:0 }}</span></div>
+    {% endfor %}</div></section>
+  <section class="karta" aria-labelledby="h-okr"><h2 id="h-okr">Koszty z rzeczy okresowych</h2>
+    <ul class="lista">{% for nazwa, kwota in y.okresowe %}<li><span class="lista__glowne">{{ nazwa }}</span><span class="lista__meta">{{ kwota|pln }}</span></li>{% endfor %}</ul>
+    <p>Razem: <strong>{{ y.okresowe_suma|pln }}</strong> · <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a></p></section>
+</div>
+{% endblock %}

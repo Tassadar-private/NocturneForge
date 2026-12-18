@@ -1,0 +1,65 @@
+/* Kalendarz: siatka tygodnia, miesiąca, kolory kategorii. */
+.kal-pasek { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.kal-pasek__nav, .kal-pasek__akcje { display: flex; gap: .35rem; flex-wrap: wrap; }
+.kal-pasek__tytul { margin: 0; font-size: 1.25rem; flex: 1 1 14rem; text-align: center; }
+
+.kal-tydzien { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+.kal-dzien { background: var(--pow); border: 1px solid var(--obr); border-radius: var(--promien); padding: .5rem; min-height: 14rem; }
+.kal-dzien--dzis { border-color: var(--akcent); box-shadow: inset 0 3px 0 var(--akcent); }
+.kal-dzien__naglowek { display: flex; justify-content: space-between; align-items: flex-start; gap: .25rem; margin-bottom: .35rem; }
+.kal-dzien__tytul { margin: 0; font-size: .95rem; display: flex; flex-direction: column; gap: .1rem; }
+.kal-dzien__nazwa { color: var(--tekst-2); font-weight: 600; font-size: .82rem; text-transform: capitalize; }
+.kal-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.kal-puste { color: var(--tekst-2); font-size: .85rem; font-style: italic; }
+
+.kal-wyd { background: var(--pow-2); border-radius: 6px; border-left: 4px solid var(--kat, var(--szary)); padding: .3rem .45rem; font-size: .88rem; }
+.kal-wyd a { color: var(--tekst); text-decoration: none; display: block; }
+.kal-wyd a:hover .kal-wyd__tytul { text-decoration: underline; }
+.kal-wyd__czas { display: block; color: var(--tekst-2); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.kal-wyd__tytul { font-weight: 600; overflow-wrap: anywhere; }
+.kal-wyd__znaczniki { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .2rem; font-size: .8rem; }
+.kal-wyd__znaczniki:empty { display: none; }
+.kal-wyd--dlugie { background: var(--pow-3); }
+.kal-wyd--wstepne { border-left-style: dashed; opacity: .9; }
+.kal-wyd--konflikt { outline: 2px solid var(--blad); outline-offset: -2px; }
+
+.kat--niebieski { --kat: #8fb8ff; } .kat--zielony { --kat: #7ee2a8; } .kat--zolty { --kat: #ffd166; }
+.kat--czerwony { --kat: #ff9b9b; } .kat--fioletowy { --kat: #c9a7ff; } .kat--szary { --kat: #aab1bf; }
+.kat--pomaranczowy { --kat: #ffb27a; } .kat--turkusowy { --kat: #6fe0dc; }
+
+/* Miesiąc */
+.kal-miesiac { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--pow); }
+.kal-miesiac th { padding: .4rem; background: var(--pow-2); font-size: .85rem; }
+.kal-miesiac td { vertical-align: top; height: 6.5rem; padding: .3rem; border: 1px solid var(--pow-3); }
+.kal-miesiac td.kal-poza { background: var(--tlo); }
+.kal-miesiac td.kal-poza .kal-miesiac__nr { color: var(--tekst-2); }
+.kal-miesiac td.kal-dzien--dzis { box-shadow: inset 0 0 0 2px var(--akcent); }
+.kal-miesiac__nr { font-weight: 700; text-decoration: none; color: var(--tekst); }
+.kal-miesiac__lista { list-style: none; margin: .2rem 0 0; padding: 0; font-size: .78rem; }
+.kal-miesiac__lista li { border-left: 3px solid var(--kat, var(--szary)); padding-left: .3rem; margin-bottom: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kal-miesiac__lista a { color: var(--tekst); text-decoration: none; }
+
+.kal-formularz { display: grid; gap: 1rem; grid-template-columns: minmax(0, 46rem) minmax(0, 20rem); align-items: start; }
+.kal-formularz > .komunikat, .kal-formularz > p { grid-column: 1 / -1; }
+.kal-podglad h2 { font-size: 1.05rem; }
+.kal-wybor { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
+.kal-wybor input { margin-top: .25rem; }
+.kal-po-zapisie { margin: 1rem 0; }
+
+@media (max-width: 70rem) {
+  .kal-tydzien { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  .kal-dzien { min-height: 0; }
+  .kal-formularz { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .kal-tydzien { grid-template-columns: 1fr; }
+  .kal-miesiac td { height: 4.5rem; }
+  .kal-miesiac__lista li { font-size: 0; border-left-width: 6px; height: .5rem; }
+  .kal-pasek__tytul { order: -1; flex-basis: 100%; text-align: left; }
+}
+
+/* Widok gościa: zajęty / wolny. Zajęty = szary pasek, udostępnione = żar.
+   Kontrasty: --tekst na --pow-2 12.9:1; pasek --zar na --pow-2 5.6:1 (UI ≥ 3:1). */
+.kal-zajety { --kat: var(--szary); }
+.kal-zajety--udostepnione { --kat: var(--zar); }
+.kal-zajety .kal-wyd__tytul { display: block; }

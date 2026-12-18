@@ -1,0 +1,15 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Oceń miejsce{% endblock %}
+{% block content %}
+{% comment %}Ocena na bieżąco: krok 1 „Restauracja czy miejsce?”. Kontekst: typy{% endcomment %}
+<h1>Ocena na bieżąco</h1>
+<ol class="kroki">
+  <li aria-current="step">Restauracja czy miejsce?</li><li>Kryteria</li><li>Karta oceny 1–10</li><li>Kontekst</li><li>Baza ocen</li>
+</ol>
+<p class="pytanie">Restauracja czy miejsce?</p>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'wycieczki:ocena' 'restauracja' %}"><strong>Restauracja</strong><span>Jedzenie, obsługa, wnętrze, cena do jakości.</span></a>
+  <a class="decyzja__opcja" href="{% url 'wycieczki:ocena' 'miejsce' %}"><strong>Miejsce / atrakcja</strong><span>Atrakcyjność, tłok, dojazd, cena, czas.</span></a>
+</div>
+<p class="tekst-2">Każda wizyta to osobna ocena. <a href="{% url 'wycieczki:skala' %}" hx-get="{% url 'wycieczki:skala' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Jak rozumieć skalę 1–10?</a></p>
+{% endblock %}

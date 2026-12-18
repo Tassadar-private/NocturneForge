@@ -1,0 +1,15 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Dodawanie do magazynu{% endblock %}
+{% block content %}
+{% include "magazyn/partials/okruszki.html" with biezaca="Dodawanie" %}
+<h1>Dodawanie do magazynu</h1>
+{% include "magazyn/partials/kroki_dodawania.html" with krok="metoda" %}
+<p class="pytanie" id="metoda">Metoda dodania</p>
+<div class="decyzja" role="list" aria-labelledby="metoda">
+  <a role="listitem" class="decyzja__opcja" href="{% url 'magazyn:szkice' 'mail' %}"><strong>Maile z zamówieniami</strong><span>Gmail API (tylko odczyt), faktury PDF → szkice.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'magazyn:szkice' 'link' %}"><strong>Link do produktu</strong><span>Nazwa, zdjęcie, cena, EAN → szkic.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'magazyn:szkice' 'paragon' %}"><strong>Skan paragonu</strong><span>Zdjęcie, rozpoznanie pozycji → szkice.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'magazyn:czy_jest' %}"><strong>Ręcznie</strong><span>Formularz.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'magazyn:lista_zakupow' %}"><strong>Z listy zakupów</strong><span>Odhaczone pozycje: przedmiot znany.</span></a>
+</div>
+{% endblock %}

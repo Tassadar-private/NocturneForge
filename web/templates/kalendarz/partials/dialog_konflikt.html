@@ -1,0 +1,37 @@
+{% comment %}
+Okno: rozwiązanie konfliktu (przesuń / zapisz mimo to / wstępne).
+Kontekst: konflikty [Konflikt], start, koniec, ukryte [(nazwa, wartość)] — dane formularza do ponownego wysłania,
+          akcja_url, cel_formularza (#fw | #fa), mozna_przesunac, byly_pliki, w_dialogu
+Każdy przycisk wysyła te same dane z polem decyzja_konfliktu.
+TODO(backend): kalendarz.mock.check_conflicts(start, koniec, pomin_ids), propose_slot(...)
+{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Konflikt terminów" %}
+<p>Termin <strong>{{ start|date:"d.m.Y H:i" }} – {{ koniec|date:"d.m.Y H:i" }}</strong> nachodzi na:</p>
+<ul class="lista">
+  {% for k in konflikty %}
+    <li>
+      <span class="lista__glowne"><strong>{{ k.wydarzenie.tytul }}</strong><br>
+        <small>{{ k.wydarzenie.start|date:"d.m.Y H:i" }} – {{ k.wydarzenie.koniec|date:"H:i" }}{% if k.wydarzenie.miejsce %}, {{ k.wydarzenie.miejsce }}{% endif %}</small></span>
+      <span class="etykieta etykieta--blad">nakłada się {{ k.nakladanie_min }} min</span>
+    </li>
+  {% endfor %}
+</ul>
+{% if byly_pliki %}<p class="komunikat komunikat--warning">Wybrane pliki trzeba będzie dodać ponownie.</p>{% endif %}
+<form method="post" action="{{ akcja_url }}" hx-post="{{ akcja_url }}" hx-target="{{ cel_formularza }}" hx-swap="outerHTML">
+  {% csrf_token %}
+  {% for nazwa, wartosc in ukryte %}<input type="hidden" name="{{ nazwa }}" value="{{ wartosc }}">{% endfor %}
+  <fieldset>
+    <legend>Co zrobić?</legend>
+    <div class="decyzja">
+      {% if mozna_przesunac %}
+        <button class="decyzja__opcja" type="submit" name="decyzja_konfliktu" value="przesun">
+          <strong>Przesuń</strong><span>Zaproponuj najbliższy wolny termin tej samej długości.</span></button>
+      {% endif %}
+      <button class="decyzja__opcja" type="submit" name="decyzja_konfliktu" value="mimo_to">
+        <strong>Zapisz mimo to</strong><span>Oba wydarzenia zostaną w kalendarzu.</span></button>
+      <button class="decyzja__opcja" type="submit" name="decyzja_konfliktu" value="wstepne">
+        <strong>Zapisz jako wstępne</strong><span>Nie blokuje terminu, można potwierdzić później.</span></button>
+    </div>
+  </fieldset>
+  {% if w_dialogu %}<p class="akcje"><button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Wróć i popraw ręcznie</button></p>{% endif %}
+</form>

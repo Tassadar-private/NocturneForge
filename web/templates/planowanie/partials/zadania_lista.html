@@ -1,0 +1,2 @@
+{% comment %}Fragment: lista zadań. Kontekst: zadania{% endcomment %}
+<ul id="zadania-lista" class="lista karta">{% for z in zadania %}{% include "planowanie/partials/zadanie.html" %}{% empty %}<li class="puste">Brak zadań.</li>{% endfor %}</ul>

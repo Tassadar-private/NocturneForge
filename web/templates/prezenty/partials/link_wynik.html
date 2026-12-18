@@ -1,0 +1,11 @@
+{% comment %}Wynik dodania linku dla gości. Kontekst: komunikat, link, url, w_dialogu.{% endcomment %}
+<section class="wynik-zapisu" role="status" aria-live="polite">
+  <p class="komunikat komunikat--warning"><strong>{{ komunikat }}</strong></p>
+  <p>Link „{{ link.etykieta }}”, ważny {{ link.waznosc_dni }} dni (do {{ link.wazny_do|date:"d.m.Y" }}):</p>
+  <p><input class="prez-url" type="text" readonly value="{{ url }}" aria-label="Adres linku dla gości"></p>
+  <p class="drobne">Link zacznie działać po zapisie w backendzie. Wyślij go tylko zaufanym osobom — każdy, kto go ma, widzi listę.</p>
+  <p class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'prezenty:linki' %}">Lista linków</a>
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Zamknij</button>{% endif %}
+  </p>
+</section>

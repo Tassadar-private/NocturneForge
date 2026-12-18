@@ -1,0 +1,10 @@
+{% extends "trening/base.html" %}
+{% block title %}Log treningów{% endblock %}
+{% block content %}
+{% comment %}Kontekst: logi [TreningLog], typ, typy. TODO(backend): trening.mock.get_logs(typ, limit){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Log treningów</h1>
+  <a class="przycisk" href="{% url 'trening:log_dodaj' %}">+ Zapisz trening</a>
+</div>
+{% include "trening/partials/log_lista.html" %}
+{% endblock %}

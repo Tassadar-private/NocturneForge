@@ -1,0 +1,119 @@
+{% extends "wiedza/base.html" %}
+{% block title %}{{ c.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Karta certyfikatu (pełny przepływ z sekcji WIEDZA).
+Kontekst: c, statusy, zagadnienia, materialy_po_zag {zag_id: [Material]}, sesje, wyniki [WynikDzialu], gotowy, slabe,
+          kroki, krok, alert_wersji, form_samoocena
+TODO(backend): wiedza.mock.get_certificate, get_topics, get_materials, get_sessions, get_mock_exam_results
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'wiedza:index' %}">Program nauki</a></li>
+  <li><a href="{% url 'wiedza:sciezka' c.sciezka %}">{{ c.sciezka|capfirst }}</a></li>
+  <li aria-current="page">{{ c.nazwa }}</li>
+</ol></nav>
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>{{ c.nazwa }}</h1>
+  <span class="etykieta etykieta--{% if c.status == 'zdany' %}zdany{% elif c.status == 'niezdany' %}niezdany{% else %}w_trakcie{% endif %}">{{ statusy|get_item:c.status }}</span>
+</div>
+<p class="tekst-2">{{ c.dostawca }} · wersja egzaminu {{ c.wersja_egzaminu }} · próg zdania {{ c.prog_zdania }}%</p>
+
+<ol class="kroki" aria-label="Przebieg">
+  {% for kod, nazwa in kroki %}<li{% if kod == krok %} aria-current="step"{% endif %}>{{ nazwa }}</li>{% endfor %}
+</ol>
+
+{% if alert_wersji %}
+  <div class="komunikat komunikat--warning" role="alert">
+    <strong>Wersja egzaminu wkrótce wycofywana</strong> ({{ c.wersja_wycofywana|date:"d.m.Y" }}). Nowa wersja: {{ c.nowa_wersja }}.
+    Sprawdź materiały do nowej wersji i zakres zmian.
+  </div>
+{% endif %}
+
+{% if c.status == "zdany" %}
+<section class="karta karta--ok sekcja" aria-labelledby="h-certyfikat">
+  <h2 id="h-certyfikat">Certyfikat</h2>
+  <dl class="lista-def">
+    <div><dt>Wynik</dt><dd>{{ c.wynik }}% ({{ c.data_egzaminu|date:"d.m.Y" }})</dd></div>
+    <div><dt>Ważny do</dt><dd>{{ c.wazny_do|date:"d.m.Y" }}</dd></div>
+    <div><dt>Odznaka</dt><dd>{% if c.link_odznaki %}<a href="{{ c.link_odznaki }}" rel="noopener">link do odznaki</a>{% else %}—{% endif %}</dd></div>
+    <div><dt>Odnowienie</dt><dd>{{ c.reguly_odnowienia|default:"—" }}<br><small>Przypomnienia o odnowieniu: <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a></small></dd></div>
+  </dl>
+  <p><a href="{% url 'wiedza:umiejetnosci' %}">Mapa umiejętności →</a></p>
+</section>
+{% elif c.status == "niezdany" %}
+<section class="karta karta--alarm sekcja" aria-labelledby="h-raport">
+  <h2 id="h-raport">Raport z egzaminu</h2>
+  <p>Wynik {{ c.wynik }}% (próg {{ c.prog_zdania }}%), {{ c.data_egzaminu|date:"d.m.Y" }}. Termin poprawki: <strong>{{ c.termin_poprawki|date:"d.m.Y" }}</strong>.</p>
+  <p>Słabe zagadnienia wracają do fiszek i labów (poniżej).</p>
+</section>
+{% elif c.status == "zarejestrowany" %}
+<p class="komunikat komunikat--info">Egzamin zarejestrowany: <strong>{{ c.data_egzaminu|date:"d.m.Y H:i" }}</strong> (w kalendarzu).</p>
+{% endif %}
+
+<section class="sekcja" aria-labelledby="h-zakres">
+  <h2 id="h-zakres">Zakres egzaminu i samoocena</h2>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th scope="col">Dział</th><th scope="col">Zagadnienie</th><th scope="col">Samoocena</th><th scope="col">Materiały i laby</th></tr></thead>
+    <tbody>
+      {% for z in zagadnienia %}
+        <tr>
+          <td>{{ z.dzial }}</td><td>{{ z.nazwa }}</td>
+          <td><meter min="1" max="5" low="2.5" high="3.5" optimum="5" value="{{ z.samoocena }}" aria-label="Samoocena {{ z.samoocena }} z 5"></meter> {{ z.samoocena }}/5</td>
+          <td>{% with m=materialy_po_zag|get_item:z.id %}{% for x in m %}{% if x.url %}<a href="{{ x.url }}" rel="noopener">{{ x.tytul }}</a>{% else %}{{ x.tytul }}{% endif %} <small>({{ x.typ }})</small>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endwith %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <details>
+    <summary>Zmień samoocenę</summary>
+    {% include "wiedza/partials/samoocena_form.html" with form=form_samoocena %}
+  </details>
+</section>
+
+<section class="sekcja" aria-labelledby="h-sesje">
+  <div class="naglowek-sekcji"><h2 id="h-sesje">Sesje nauki</h2>
+    <a class="przycisk przycisk--maly" href="{% url 'wiedza:sesja' c.slug %}" hx-get="{% url 'wiedza:sesja' c.slug %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zaplanuj sesję</a></div>
+  <ul class="lista karta">
+    {% for s in sesje %}
+      <li><span class="lista__glowne">{{ s.temat }}</span>
+        <span class="lista__meta">{{ s.start|date:"d.m.Y H:i" }}–{{ s.koniec|date:"H:i" }}</span>
+        {% if s.zrobiona %}<span class="etykieta etykieta--ok">zrobiona</span>{% else %}<span class="etykieta">zaplanowana</span>{% endif %}</li>
+    {% empty %}<li class="puste">Brak sesji.</li>{% endfor %}
+  </ul>
+  <p class="drobne">Bloki trafiają do <a href="{% url 'kalendarz:index' %}">Kalendarza</a>.</p>
+</section>
+
+<section class="sekcja" aria-labelledby="h-probny">
+  <div class="naglowek-sekcji"><h2 id="h-probny">Egzamin próbny</h2>
+    <a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'wiedza:egzamin_probny' c.slug %}" hx-get="{% url 'wiedza:egzamin_probny' c.slug %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj wynik</a></div>
+  {% if wyniki %}
+    <div class="slupki karta">
+      {% for w in wyniki %}
+        <div class="slupek"><span>{{ w.dzial }}</span>
+          <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ w.wynik }}%"{% if w.wynik < w.prog %} class="ponad"{% endif %}></span></span>
+          <span class="{% if w.wynik < w.prog %}blad{% else %}ok{% endif %}">{{ w.wynik }}%{% if w.wynik < w.prog %} <span class="sr-only">poniżej progu</span>{% endif %}</span></div>
+      {% endfor %}
+    </div>
+    <p class="pytanie">Gotowy?</p>
+    {% if gotowy %}
+      <p class="komunikat komunikat--success">Tak — wszystkie działy powyżej progu {{ c.prog_zdania }}%.</p>
+    {% else %}
+      <p class="komunikat komunikat--warning">Jeszcze nie — popracuj nad słabymi zagadnieniami.</p>
+    {% endif %}
+  {% else %}
+    <p class="puste">Brak podejść do egzaminu próbnego.</p>
+  {% endif %}
+  {% if slabe %}
+    <h3>Słabe zagadnienia: fiszki i laby</h3>
+    <ul>{% for z in slabe %}<li>{{ z.nazwa }} <small>({{ z.dzial }}, samoocena {{ z.samoocena }}/5)</small></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="sekcja" aria-labelledby="h-egz">
+  <h2 id="h-egz">Egzamin</h2>
+  <div class="akcje">
+    <a class="przycisk" href="{% url 'wiedza:rejestracja' c.slug %}" hx-get="{% url 'wiedza:rejestracja' c.slug %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Rejestracja egzaminu</a>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'wiedza:wynik' c.slug %}" hx-get="{% url 'wiedza:wynik' c.slug %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Wpisz wynik</a>
+  </div>
+</section>
+{% endblock %}

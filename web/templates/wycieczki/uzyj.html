@@ -1,0 +1,11 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Użyj w planie: {{ m.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: m, form (UzyjWPlanieForm), stara (bool). TODO(backend): dodanie punktu planu dnia z miejsce_id{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'wycieczki:baza' %}">Baza ocen</a></li><li><a href="{% url 'wycieczki:miejsce' m.id %}">{{ m.nazwa }}</a></li><li aria-current="page">Użyj w planie</li>
+</ol></nav>
+<h1>Użyj w planie: {{ m.nazwa }}</h1>
+{% if stara %}<p class="komunikat komunikat--warning">Ocena do sprawdzenia: potwierdź, że przejrzałeś aktualne opinie.</p>{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="form-uzyj" przycisk="Dodaj do planu dnia" %}
+{% endblock %}

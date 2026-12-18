@@ -1,0 +1,6 @@
+{% comment %}Fragment: lista transakcji. Kontekst: transakcje, zrodla{% endcomment %}
+<div id="transakcje-lista" class="tabela-wrap"><table class="tabela">
+  <caption class="sr-only">Transakcje</caption>
+  <thead><tr><th scope="col">Data</th><th scope="col">Opis</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col" class="liczba">Kwota</th></tr></thead>
+  <tbody>{% for t in transakcje %}{% include "finanse/partials/transakcja_wiersz.html" %}{% empty %}<tr><td colspan="5" class="puste">Brak transakcji.</td></tr>{% endfor %}</tbody>
+</table></div>

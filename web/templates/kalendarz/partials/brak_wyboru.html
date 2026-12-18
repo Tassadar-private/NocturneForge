@@ -1,0 +1,4 @@
+{% comment %}Fragment: brak wybranych wydarzeń. Kontekst: akcja, nazwa_akcji, w_dialogu{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=nazwa_akcji %}
+<p class="komunikat komunikat--warning">Nie wybrano żadnego wydarzenia.</p>
+<p><a class="przycisk" href="{% url 'kalendarz:wybierz' %}?akcja={{ akcja }}">Wybierz wydarzenia</a></p>

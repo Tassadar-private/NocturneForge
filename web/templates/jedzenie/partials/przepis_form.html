@@ -1,0 +1,52 @@
+{% comment %}
+Formularz przepisu + formset składników (prefix „skl”). Kontekst: form (PrzepisForm), wiersze, wiecej.
+POST podmienia cały <form> na wynik albo formularz z błędami.
+{% endcomment %}
+<form id="form-przepis" class="formularz" method="post" action="{% url 'jedzenie:przepis_dodaj' %}?wiersze={{ wiersze }}"
+      hx-post="{% url 'jedzenie:przepis_dodaj' %}?wiersze={{ wiersze }}" hx-target="this" hx-swap="outerHTML" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="komunikat komunikat--error" role="alert"><p><strong>Popraw formularz:</strong></p>{{ form.non_field_errors }}</div>
+  {% elif form.errors %}
+    <p class="komunikat komunikat--error" role="alert">Formularz zawiera błędy. Sprawdź pola oznaczone poniżej.</p>
+  {% endif %}
+  {% with grupy=form.grupy %}
+    {% for legenda, pola in grupy %}{% if forloop.first %}
+      <fieldset><legend>{{ legenda }}</legend>
+        {% for pole in pola %}<div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>{% endfor %}
+      </fieldset>
+    {% endif %}{% endfor %}
+  {% endwith %}
+
+  <fieldset>
+    <legend>Składniki z gramaturą</legend>
+    {{ form.skladniki.management_form }}
+    <table class="tabela tabela--formularz">
+      <thead><tr><th scope="col">Produkt</th><th scope="col">Gramy</th></tr></thead>
+      <tbody>
+        {% for s in form.skladniki %}
+          <tr>
+            <td class="{% if s.produkt.errors %}pole--blad{% endif %}">
+              <label class="sr-only" for="{{ s.produkt.id_for_label }}">Produkt {{ forloop.counter }}</label>{{ s.produkt }}{{ s.produkt.errors }}</td>
+            <td class="{% if s.gramy.errors %}pole--blad{% endif %}">
+              <label class="sr-only" for="{{ s.gramy.id_for_label }}">Gramy, składnik {{ forloop.counter }}</label>{{ s.gramy }}{{ s.gramy.errors }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="drobne"><a href="{% url 'jedzenie:przepis_dodaj' %}?wiersze={{ wiecej }}">Więcej wierszy na składniki</a> (wpisane dane nie zostaną zachowane). Brakuje produktu? Zobacz <a href="{% url 'jedzenie:produkty' %}">tabelę składników</a>.</p>
+  </fieldset>
+
+  {% with grupy=form.grupy %}
+    {% for legenda, pola in grupy %}{% if not forloop.first %}
+      <fieldset><legend>{{ legenda }}</legend>
+        {% if forloop.last %}<p class="drobne">Tylko gdy „Skąd makro?” = wpisane ręcznie. Wartości na cały przepis.</p>{% endif %}
+        {% for pole in pola %}<div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>{% endfor %}
+      </fieldset>
+    {% endif %}{% endfor %}
+  {% endwith %}
+  <div class="akcje">
+    <button type="submit" class="przycisk">Zapisz przepis</button>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'jedzenie:przepisy' %}">Anuluj</a>
+  </div>
+</form>

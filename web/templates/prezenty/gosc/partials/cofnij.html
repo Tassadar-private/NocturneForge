@@ -1,0 +1,6 @@
+{% load prezenty_url %}
+{% comment %}Dialog cofnięcia rezerwacji (tylko ta sama przeglądarka). Kontekst: form, rezerwacja_id, tytul, w_dialogu, token.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<p>Pozycja wróci na listę jako wolna.</p>
+{% purl 'cofnij' rezerwacja_id as akcja %}
+{% include "wspolne/partials/formularz.html" with przycisk="Cofnij rezerwację" form_id="cofnij-form" %}

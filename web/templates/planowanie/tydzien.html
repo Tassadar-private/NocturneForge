@@ -1,0 +1,12 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Plan tygodnia{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): planowanie.mock.get_week_plan(pn), get_goals("miesiac"){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Plan tygodnia</h1>
+  <a class="przycisk" href="{% url 'planowanie:formularz' 'zadanie' %}?priorytet=tydzien" hx-get="{% url 'planowanie:formularz' 'zadanie' %}?priorytet=tydzien" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zadanie</a>
+</div>
+<details><summary>Cele miesięczne</summary><ul>{% for c in cele_miesieczne %}<li>{{ c.tytul }} ({{ c.postep }}%)</li>{% endfor %}</ul></details>
+{% include "planowanie/partials/plan_tygodnia.html" %}
+<p class="drobne">Zadania z blokiem czasu trafiają do <a href="{% url 'kalendarz:index' %}">kalendarza</a>.</p>
+{% endblock %}

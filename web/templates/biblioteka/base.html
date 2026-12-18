@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name k=kategoria|default:"" %}
+<nav class="podmenu" aria-label="Biblioteka">
+  <ul>
+    <li><a href="{% url 'biblioteka:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'biblioteka:lista' 'ksiazki' %}"{% if k == 'ksiazki' %} aria-current="page"{% endif %}>Książki i komiksy</a></li>
+    <li><a href="{% url 'biblioteka:lista' 'filmy' %}"{% if k == 'filmy' %} aria-current="page"{% endif %}>Filmy i seriale</a></li>
+    <li><a href="{% url 'biblioteka:lista' 'gry' %}"{% if k == 'gry' %} aria-current="page"{% endif %}>Gry</a></li>
+    <li><a href="{% url 'biblioteka:polecanie' %}"{% if v == 'polecanie' %} aria-current="page"{% endif %}>Polecanie</a></li>
+    <li><a href="{% url 'biblioteka:statystyki' %}"{% if v == 'statystyki' %} aria-current="page"{% endif %}>Statystyki</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

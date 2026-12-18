@@ -1,0 +1,18 @@
+{% extends "prezenty/gosc/base.html" %}
+{% block title %}Pomysły ogólne{% endblock %}
+{% block content %}
+{% comment %}Kontekst: pomysly [PomyslOgolny]. TODO(backend): prezenty.mock.get_general_ideas(){% endcomment %}
+<header class="naglowek-strony">
+  <h1>Pomysły ogólne</h1>
+  <p>Gdy na liście nic nie pasuje: karty podarunkowe i doświadczenia.</p>
+</header>
+<div class="siatka siatka--2">
+  {% for p in pomysly %}
+    <article class="karta">
+      <h2 class="prez-nazwa">{{ p.nazwa }}</h2>
+      <p>{{ p.opis }}</p>
+      <p class="tekst-2">{% include "prezenty/partials/cena.html" %}</p>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

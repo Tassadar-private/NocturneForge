@@ -1,0 +1,6 @@
+{% comment %}Okno potwierdzenia dawki (bez nazwy leku). Kontekst: lek, form (DawkaForm), w_dialogu{% endcomment %}
+<div id="dawka-okno">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Dawka: "|add:lek.etykieta %}
+  {% url 'rzeczy_okresowe:dawka' lek.id as akcja_url %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-dawka" akcja=akcja_url cel="#dawka-okno" przycisk="Potwierdź" %}
+</div>

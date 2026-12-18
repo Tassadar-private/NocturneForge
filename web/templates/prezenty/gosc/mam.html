@@ -1,0 +1,22 @@
+{% extends "prezenty/gosc/base.html" %}
+{% block title %}Tego już mam{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: mam (JuzMam: biblioteka [tytuł], magazyn [nazwa]). Same nazwy — bez lokalizacji, ilości, ocen i notatek.
+TODO(backend): prezenty.mock.get_owned_for_guests()
+{% endcomment %}
+<header class="naglowek-strony">
+  <h1>Tego już mam</h1>
+  <p>Żeby nie kupić czegoś drugi raz.</p>
+</header>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-bib">
+    <h2 id="h-bib">Książki, filmy i gry</h2>
+    <ul class="prez-nazwy">{% for t in mam.biblioteka %}<li>{{ t }}</li>{% empty %}<li class="puste">—</li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-mag">
+    <h2 id="h-mag">Rzeczy</h2>
+    <ul class="prez-nazwy">{% for n in mam.magazyn %}<li>{{ n }}</li>{% empty %}<li class="puste">—</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

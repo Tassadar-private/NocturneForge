@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Wycieczki">
+  <ul>
+    <li><a href="{% url 'wycieczki:index' %}"{% if v == 'index' or v == 'pomysl' or w %} aria-current="page"{% endif %}>Wyjazdy</a></li>
+    <li><a href="{% url 'wycieczki:ocena_wybor' %}"{% if v == 'ocena_wybor' or v == 'ocena' %} aria-current="page"{% endif %}>Oceń miejsce</a></li>
+    <li><a href="{% url 'wycieczki:baza' %}"{% if v == 'baza' or v == 'miejsce' or v == 'uzyj' %} aria-current="page"{% endif %}>Baza ocen</a></li>
+    <li><a href="{% url 'wycieczki:kalibracja' %}"{% if v == 'kalibracja' %} aria-current="page"{% endif %}>Kalibracja</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

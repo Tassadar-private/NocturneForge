@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Link nieważny{% endblock %}
+{% block content %}
+{% comment %}Zły, wygasły, zmieniony albo unieważniony token linku dla gości (403). Bez szczegółów, dlaczego.{% endcomment %}
+<section class="odmowa" aria-labelledby="h-link">
+  <h1 id="h-link">Link wygasł lub jest nieprawidłowy</h1>
+  <p>Poproś osobę, która go wysłała, o nowy link.</p>
+</section>
+{% endblock %}

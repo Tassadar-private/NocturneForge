@@ -1,0 +1,10 @@
+{% comment %}Wykres plan vs wykonanie (paski CSS + tekst dla czytników). Kontekst: budzet [Budzet]{% endcomment %}
+<div class="slupki" role="list">
+  {% for b in budzet %}
+    <div class="slupek" role="listitem">
+      <span>{{ b.kategoria }}</span>
+      <span class="slupek__pasek" aria-hidden="true"><span style="width:{% if b.procent > 100 %}100{% else %}{{ b.procent }}{% endif %}%"{% if b.przekroczony %} class="ponad"{% endif %}></span></span>
+      <span>{{ b.wykonanie|pln:0 }} / {{ b.plan|pln:0 }}<span class="sr-only"> ({{ b.procent }}% planu{% if b.przekroczony %}, przekroczony{% endif %})</span></span>
+    </div>
+  {% endfor %}
+</div>

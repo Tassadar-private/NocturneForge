@@ -1,0 +1,19 @@
+{% comment %}Nagłówek i kroki jednego wyjazdu. Kontekst: w (Wyjazd), krok, statusy{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'wycieczki:index' %}">Wyjazdy</a></li>
+  {% if krok == "przeglad" %}<li aria-current="page">{{ w.nazwa }}</li>{% else %}<li><a href="{% url 'wycieczki:wyjazd' w.id %}">{{ w.nazwa }}</a></li>{% endif %}
+</ol></nav>
+<div class="naglowek-strony">
+  <h1>{{ w.nazwa }} <span class="etykieta">{{ statusy|get_item:w.status }}</span></h1>
+  <p>{{ w.miasto }}{% if w.z_kim %}, z: {{ w.z_kim }}{% endif %}{% if w.od %} · {{ w.od|date:"d.m.Y" }} – {{ w.do|date:"d.m.Y" }}{% endif %}</p>
+</div>
+<nav aria-label="Etapy wyjazdu">
+  <ol class="kroki">
+    <li{% if krok == "planowanie" %} aria-current="step"{% endif %}><a href="{% url 'wycieczki:planowanie' w.id %}" style="color:inherit">Planowanie</a></li>
+    <li{% if krok == "plan_dnia" %} aria-current="step"{% endif %}><a href="{% url 'wycieczki:plan_dnia' w.id %}" style="color:inherit">Plan dnia</a></li>
+    <li{% if krok == "pakowanie" %} aria-current="step"{% endif %}><a href="{% url 'wycieczki:pakowanie' w.id %}" style="color:inherit">Pakowanie</a></li>
+    <li><a href="{% url 'wycieczki:ocena_wybor' %}" style="color:inherit">Wyjazd: ocena na bieżąco</a></li>
+    <li{% if krok == "po_wyjezdzie" %} aria-current="step"{% endif %}><a href="{% url 'wycieczki:po_wyjezdzie' w.id %}" style="color:inherit">Zdjęcia i notatki</a></li>
+    <li{% if krok == "rozliczenie" %} aria-current="step"{% endif %}><a href="{% url 'wycieczki:rozliczenie' w.id %}" style="color:inherit">Rozliczenie</a></li>
+  </ol>
+</nav>

@@ -1,0 +1,7 @@
+{% comment %}Fragment wyników. Kontekst: wyniki [Pozycja], typy, statusy{% endcomment %}
+<section id="wyniki" aria-live="polite" aria-label="Wyniki">
+  <p class="tekst-2">Wyników: {{ wyniki|length }}</p>
+  <ul class="lista karta">
+    {% for p in wyniki %}{% include "biblioteka/partials/pozycja_wiersz.html" %}{% empty %}<li class="puste">Nic nie pasuje do filtrów.</li>{% endfor %}
+  </ul>
+</section>

@@ -1,0 +1,11 @@
+{% comment %}Fragment: karty aplikacji. Kontekst: aplikacje, statusy, cv {id: WersjaCV}{% endcomment %}
+<div id="aplikacje-lista" class="siatka siatka--2">
+  {% for a in aplikacje %}
+    <article class="karta" aria-labelledby="ap-{{ a.id }}">
+      <div class="flex miedzy"><h2 id="ap-{{ a.id }}" class="bez-marginesu"><a href="{% url 'praca:aplikacja' a.id %}">{{ a.stanowisko }}</a></h2>
+        <span class="etykieta">{{ statusy|get_item:a.status }}</span></div>
+      <p class="bez-marginesu">{{ a.firma }} · {{ a.data|date:"d.m.Y" }}</p>
+      <p class="drobne">CV: {% with c=cv|get_item:a.wersja_cv_id %}{{ c.nazwa }}{% endwith %} · podana kwota: {{ a.podana_kwota|pln:0 }}</p>
+    </article>
+  {% empty %}<p class="puste">Brak aplikacji.</p>{% endfor %}
+</div>

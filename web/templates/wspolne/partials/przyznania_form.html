@@ -1,0 +1,4 @@
+{% comment %}Przyznania jednej osoby. Kontekst: form (PrzyznaniaForm), osoba, akcja. POST podmienia sam formularz.{% endcomment %}
+{% with sid=osoba.id|stringformat:"s" %}{% with fid="przyznania-"|add:sid %}
+{% include "wspolne/partials/formularz.html" with form=form akcja=akcja form_id=fid przycisk="Zapisz dostęp" %}
+{% endwith %}{% endwith %}

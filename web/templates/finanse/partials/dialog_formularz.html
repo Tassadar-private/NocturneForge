@@ -1,0 +1,5 @@
+{% comment %}Okno z formularzem (klucze z finanse.views.FORMULARZE). Kontekst: form, tytul, w_dialogu{% endcomment %}
+<div id="df-wrap">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul=tytul %}
+  {% include "wspolne/partials/formularz.html" with form_id="df" cel="#df-wrap" akcja=request.get_full_path %}
+</div>

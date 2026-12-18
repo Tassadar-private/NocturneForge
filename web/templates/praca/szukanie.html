@@ -1,0 +1,12 @@
+{% extends "praca/base.html" %}
+{% block title %}Szukanie pracy{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): praca.mock.get_cv_versions(), get_applications(){% endcomment %}
+<h1>Szukanie pracy</h1>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'praca:cv' %}"><strong>Wersje CV</strong><span>{{ cv|length }} wersji: plik, data, typ stanowiska.</span></a>
+  <a class="decyzja__opcja" href="{% url 'praca:aplikacje' %}"><strong>Zapisane aplikacje</strong><span>{{ aplikacje|length }} kart: CV, ogłoszenie, kontakt, status, pieniądze.</span></a>
+  <a class="decyzja__opcja" href="{% url 'praca:celowanie' %}"><strong>W jaką ofertę celować</strong><span>Minimum, forma umowy, widełki, kwota docelowa, ile podać.</span></a>
+  <a class="decyzja__opcja" href="{% url 'planowanie:kariera' %}"><strong>Szukanie ofert i rekrutacja</strong><span>Praca i planowanie: oferty, ocena, etapy.</span></a>
+</div>
+{% endblock %}

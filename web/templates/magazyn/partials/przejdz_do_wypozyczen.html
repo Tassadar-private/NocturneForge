@@ -1,0 +1,5 @@
+{% comment %}Powód „wypożyczenie” → przejście do Wypożyczeń. Kontekst: przedmiot{% endcomment %}
+<section class="komunikat komunikat--info" role="status">
+  <p>Wypożyczenie zapisuje się w module Wypożyczeń (termin zwrotu, przypomnienia, stan przy wydaniu).</p>
+  <a class="przycisk" href="{% url 'magazyn:wypozyczenie_nowe' %}?kierunek=ode_mnie&amp;przedmiot={{ przedmiot.id }}">Przejdź do nowego wypożyczenia</a>
+</section>

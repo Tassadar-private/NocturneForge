@@ -1,0 +1,14 @@
+{% extends "wiedza/base.html" %}
+{% block title %}{{ s.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Ścieżka → certyfikat / kurs z katalogu. Kontekst: s, certyfikaty, statusy
+TODO(backend): wiedza.mock.get_path(slug), get_certificates(sciezka){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'wiedza:index' %}">Program nauki</a></li><li aria-current="page">{{ s.nazwa }}</li></ol></nav>
+<h1>{{ s.nazwa }}</h1>
+<p class="tekst-2">{{ s.opis }}</p>
+<div class="postep"><progress max="100" value="{{ s.postep }}" aria-label="Postęp ścieżki"></progress><span>{{ s.postep }}%</span></div>
+<h2>Certyfikaty i kursy z katalogu</h2>
+<ul class="lista karta">
+  {% for c in certyfikaty %}{% include "wiedza/partials/cert_pozycja.html" %}{% empty %}<li class="puste">Brak certyfikatów w tej ścieżce.</li>{% endfor %}
+</ul>
+{% endblock %}

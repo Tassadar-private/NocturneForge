@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Praca">
+  <ul>
+    <li><a href="{% url 'praca:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'praca:r2m' %}"{% if v == 'r2m' %} aria-current="page"{% endif %}>R2M: administracja IT</a></li>
+    <li><a href="{% url 'praca:runbooki' %}"{% if v == 'runbooki' or v == 'runbook' %} aria-current="page"{% endif %}>Runbooki</a></li>
+    <li><a href="{% url 'praca:rozwoj' %}"{% if v == 'rozwoj' %} aria-current="page"{% endif %}>Rozwój zawodowy</a></li>
+    <li><a href="{% url 'praca:szukanie' %}"{% if v == 'szukanie' %} aria-current="page"{% endif %}>Szukanie pracy</a></li>
+    <li><a href="{% url 'praca:cv' %}"{% if v == 'cv' %} aria-current="page"{% endif %}>Wersje CV</a></li>
+    <li><a href="{% url 'praca:aplikacje' %}"{% if v == 'aplikacje' or v == 'aplikacja' or v == 'aplikacja_nowa' %} aria-current="page"{% endif %}>Aplikacje</a></li>
+    <li><a href="{% url 'praca:celowanie' %}"{% if v == 'celowanie' %} aria-current="page"{% endif %}>W jaką ofertę celować</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

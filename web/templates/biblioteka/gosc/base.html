@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% comment %}Biblioteka gościa: „Co już mam” i polecanie.{% endcomment %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Biblioteka">
+  <ul>
+    <li><a href="{% url 'biblioteka:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Co już mam</a></li>
+    <li><a href="{% url 'biblioteka:polecanie' %}"{% if v == 'polecanie' %} aria-current="page"{% endif %}>Polecanie</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

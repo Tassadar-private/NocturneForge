@@ -1,0 +1,6 @@
+{% comment %}Drzewo lokalizacji. Kontekst: drzewo [{lok: Lokalizacja, dzieci: [...]}]{% endcomment %}
+<ul class="drzewo" id="drzewo-lokalizacji">
+  {% for wezel in drzewo %}
+    {% include "wspolne/partials/drzewo_wezel.html" %}
+  {% endfor %}
+</ul>

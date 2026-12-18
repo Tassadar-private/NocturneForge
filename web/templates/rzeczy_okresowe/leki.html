@@ -1,0 +1,29 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Leki{% endblock %}
+{% block content %}
+{% comment %}Leki: harmonogram, zapas, historia. Nazwy leków nie są pokazywane w listach (tylko etykiety).
+Kontekst: leki [Lek], dawki [Dawka]. TODO(backend): rzeczy_okresowe.mock.get_medications(), get_dose_schedule(){% endcomment %}
+<h1>Leki</h1>
+<p class="komunikat komunikat--info">Powiadomienia i listy pokazują tylko etykiety („Lek A”), bez nazwy leku.</p>
+<section class="sekcja" aria-labelledby="h-dawki">
+  <h2 id="h-dawki">Dawki dziś</h2>
+  <ul class="lista karta">{% for d in dawki %}{% include "rzeczy_okresowe/partials/dawka_pozycja.html" %}{% endfor %}</ul>
+</section>
+<section class="sekcja" aria-labelledby="h-zapas">
+  <h2 id="h-zapas">Harmonogram i zapas</h2>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th scope="col">Lek</th><th scope="col">Godziny</th><th scope="col" class="liczba">Zapas</th><th scope="col">Recepta do</th><th scope="col">Stan</th></tr></thead>
+    <tbody>
+      {% for l in leki %}
+        <tr>
+          <td><a href="{% url 'rzeczy_okresowe:lek' l.id %}">{{ l.etykieta }}</a></td>
+          <td>{% for g in l.godziny %}{{ g|time:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td class="liczba">{{ l.zapas_szt }} szt. ({{ l.zapas_dni }} dni)</td>
+          <td>{{ l.recepta_do|date:"d.m.Y"|default:"—" }}</td>
+          <td>{% if l.malo %}<span class="etykieta etykieta--uwaga">mało: zakup lub recepta</span>{% else %}<span class="etykieta etykieta--ok">OK</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}{{ o.tytul }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: o (Oferta), analiza (AnalizaOferty), statusy. TODO(backend): get_offer(id), analyze_offer(...){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:oferty' %}">Zakup kolejnych</a></li>
+  <li aria-current="page">{{ o.tytul }}</li>
+</ol></nav>
+<div class="naglowek-strony">
+  <h1>{{ o.tytul }}</h1>
+  <p>{{ o.adres }} · {{ o.metraz|liczba:1 }} m² · {{ o.cena|pln:0 }} · źródło: {{ o.zrodlo }} · dodano {{ o.dodano|date:"d.m.Y" }}</p>
+</div>
+<ol class="kroki" aria-label="Przebieg">
+  <li class="kroki--zrobione">Oferta</li>
+  <li{% if o.status == 'nowa' or o.status == 'analiza' %} aria-current="step"{% else %} class="kroki--zrobione"{% endif %}>Analiza opłacalności</li>
+  <li{% if o.status == 'ogledziny' %} aria-current="step"{% endif %}>Oględziny</li>
+  <li{% if o.status == 'kupione' %} aria-current="step"{% endif %}>Zakup</li>
+</ol>
+<p><span class="etykieta {{ o.status|status_klasa }}">{{ statusy|get_item:o.status }}</span>{% if o.powod_odrzucenia %} — {{ o.powod_odrzucenia }}{% endif %}</p>
+<div class="siatka siatka--2">
+  {% include "nieruchomosc/partials/analiza.html" %}
+  <section class="karta" aria-labelledby="h-decyzja">
+    <h2 id="h-decyzja">Decyzja</h2>
+    <div class="decyzja">
+      <a class="decyzja__opcja" href="{% url 'nieruchomosc:ogledziny' o.id %}"><strong>Tak: oględziny</strong><span>Stan, księga wieczysta, wspólnota.</span></a>
+      <a class="decyzja__opcja" href="{% url 'nieruchomosc:oferta_odrzuc' o.id %}" hx-get="{% url 'nieruchomosc:oferta_odrzuc' o.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie: odrzuć</strong><span>Zapisz powód.</span></a>
+    </div>
+    <p class="drobne">Parametry: czynsz rynkowy {{ o.czynsz_rynkowy|pln:0 }}/mies., koszty {{ o.koszty_miesieczne|pln:0 }}/mies.
+      <a href="{% url 'nieruchomosc:kalkulator' %}?cena={{ o.cena }}&amp;metraz={{ o.metraz }}&amp;czynsz_rynkowy={{ o.czynsz_rynkowy }}&amp;koszty_miesieczne={{ o.koszty_miesieczne }}&amp;miesiace_najmu=11">Zmień założenia w kalkulatorze</a></p>
+  </section>
+</div>
+{% endblock %}

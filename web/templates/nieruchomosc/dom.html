@@ -1,0 +1,35 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Własny dom{% endblock %}
+{% block content %}
+{% comment %}
+Skrypty: szukanie działki → analiza → Pasuje? → plan domu → budowa → protokół → HomeBase.
+Kontekst: dzialki [{d: Dzialka, pasuje: bool}], plan (PlanDomu)
+TODO(backend): get_plots(), analyze_plot(d), get_house_plan()
+{% endcomment %}
+<h1>Własny dom</h1>
+<ol class="kroki" aria-label="Przebieg">
+  <li aria-current="step">Działki</li><li>Analiza</li><li><a href="{% url 'nieruchomosc:plan' %}">Plan domu</a></li>
+  <li><a href="{% url 'nieruchomosc:budowa' %}">Budowa / zakup</a></li><li><a href="{% url 'nieruchomosc:przeprowadzka' %}">Przeprowadzka</a></li>
+</ol>
+<section aria-labelledby="h-dzialki">
+  <h2 id="h-dzialki">Działki</h2>
+  <p class="tekst-2">Agent „szukanie działki” zbiera ogłoszenia i przetargi.</p>
+  <div class="siatka siatka--2">
+    {% for w in dzialki %}
+      <article class="karta" aria-labelledby="dz-{{ w.d.id }}">
+        <div class="flex miedzy">
+          <h3 id="dz-{{ w.d.id }}" class="bez-marginesu"><a href="{% url 'nieruchomosc:dzialka' w.d.id %}">{{ w.d.lokalizacja }}</a></h3>
+          <span class="etykieta {{ w.d.status|status_klasa }}">{{ w.d.status }}</span>
+        </div>
+        <p class="tekst-2">{{ w.d.powierzchnia_m2|liczba }} m² · {{ w.d.cena|pln:0 }} · {{ w.d.zrodlo }}</p>
+        <p>Wstępna ocena: {% if w.pasuje %}<span class="ok">wszystkie kryteria spełnione</span>{% else %}<span class="uwaga">są zastrzeżenia</span>{% endif %}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+<section class="sekcja karta" aria-labelledby="h-plan">
+  <h2 id="h-plan">Plan domu</h2>
+  <p>Budżet {{ plan.budzet|pln:0 }} · {{ plan.projekt }}</p>
+  <p><a href="{% url 'nieruchomosc:plan' %}">Szczegóły planu →</a></p>
+</section>
+{% endblock %}

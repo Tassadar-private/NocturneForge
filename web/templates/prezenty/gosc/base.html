@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static prezenty_url %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/prezenty.css' %}?v=1">{% endblock %}
+{% block podmenu %}
+{% comment %}
+Podmenu widoków gościa. Adresy przez {% purl %}: przy linku z tokenem zostają pod /prezenty/g/<token>/….
+podglad_wlasciciela: właściciel ogląda widok gościa — bez rezerwacji i bez „Kupuję to”.
+{% endcomment %}
+{% with v=request.resolver_match.url_name|cut:"g_" %}
+<nav class="podmenu" aria-label="Prezenty">
+  <ul>
+    <li><a href="{% purl 'index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Lista życzeń</a></li>
+    <li><a href="{% purl 'nie_wiem' %}"{% if v == 'nie_wiem' %} aria-current="page"{% endif %}>Nie wiem, co kupić</a></li>
+    <li><a href="{% purl 'mam' %}"{% if v == 'mam' %} aria-current="page"{% endif %}>Tego już mam</a></li>
+    <li><a href="{% purl 'pomysly' %}"{% if v == 'pomysly' %} aria-current="page"{% endif %}>Pomysły ogólne</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% if podglad_wlasciciela %}
+  <p class="komunikat">Podgląd widoku gościa. Informacje o rezerwacjach są przed Tobą ukryte.
+    <a href="{% url 'prezenty:index' %}">Wróć do zarządzania</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Oferty pracy{% endblock %}
+{% block content %}
+{% comment %}Oferty ze skryptów (portale IT, LinkedIn, alerty) i z innych źródeł. TODO(backend): planowanie.mock.get_offers(zrodlo), evaluate_offer(o){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:kariera' %}">Kariera</a></li><li aria-current="page">Oferty</li></ol></nav>
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Oferty</h1>
+  <a class="przycisk" href="{% url 'planowanie:formularz' 'oferta' %}" hx-get="{% url 'planowanie:formularz' 'oferta' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Oferta z innego źródła</a>
+</div>
+<form class="pasek-narzedzi" method="get" action="{% url 'planowanie:oferty' %}">
+  <label for="f-zrodlo">Źródło</label>
+  <select id="f-zrodlo" name="zrodlo" style="max-width:20rem" hx-get="{% url 'planowanie:oferty' %}" hx-trigger="change" hx-target="#oferty-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    {% for k, n in zrodla.items %}<option value="{{ k }}"{% if k == wybrane %} selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "planowanie/partials/oferty_lista.html" %}
+{% endblock %}

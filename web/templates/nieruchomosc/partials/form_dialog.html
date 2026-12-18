@@ -1,0 +1,4 @@
+{% comment %}Okno z formularzem. Kontekst: form, tytul, w_dialogu, opcjonalnie w (Wplata). POST podmienia sam <form>.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+{% if w %}<p>Wpłata za <strong>{{ w.za_miesiac|date:"m.Y" }}</strong>: {{ w.kwota|pln }} — <span class="etykieta etykieta--zalegle">zaległa</span></p>{% endif %}
+{% include "wspolne/partials/formularz.html" %}

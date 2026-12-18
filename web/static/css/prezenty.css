@@ -1,0 +1,28 @@
+/* Prezenty — style modułu. Kolory wyłącznie z tokenów :root w nf.css.
+   Kontrast (WCAG AA ≥ 4.5:1), policzone wzorem WCAG 2.x:
+   - aktywna: --ok (#9ef0b0) na --tlo-ok (#123b22) ≈ 9.3:1
+   - ukryta: --szary (#a3b3a8) na --tlo-szary (#1c2a21) ≈ 6.8:1
+   - otrzymana: --uwaga (#ffc857) na --tlo-uwaga (#382a0d) ≈ 9.1:1 */
+
+.prez-status--aktywna { background: var(--tlo-ok); color: var(--ok); border-color: var(--obr-ok); }
+.prez-status--ukryta { background: var(--tlo-szary); color: var(--szary); border-color: var(--obr-szary); }
+.prez-status--otrzymana { background: var(--tlo-uwaga); color: var(--uwaga); border-color: var(--obr-uwaga); }
+
+.prez-filtr { max-width: 14rem; }
+.prez-budzet { max-width: 8rem; }
+.prez-url { width: 100%; min-width: 14rem; font-size: .85rem; }
+.prez-akcje { white-space: nowrap; }
+.prez-akcje .przycisk + .przycisk { margin-left: .25rem; }
+
+.prez-karta { display: flex; flex-direction: column; }
+.prez-karta > .akcje { margin-top: auto; padding-top: .75rem; }
+.prez-nazwa { font-size: 1.15rem; overflow-wrap: anywhere; }
+.prez-okazja { margin: 0 0 1rem; }
+
+.prez-nazwy { columns: 2 12rem; margin: 0; padding-left: 1.1rem; }
+.prez-nazwy li { break-inside: avoid; padding: .15rem 0; }
+
+@media (max-width: 30rem) {
+  .prez-akcje { white-space: normal; }
+  .prez-akcje .przycisk { margin: .15rem 0; }
+}

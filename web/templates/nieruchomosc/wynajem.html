@@ -1,0 +1,34 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Mieszkania na wynajem{% endblock %}
+{% block content %}
+{% comment %}
+Moje mieszkania → Wynajęte? tak: najem / nie: szukanie najemcy.
+Kontekst: wiersze [{m: Mieszkanie, najem: Najem|None, najemca: Kontakt|None, zalegle: int}]
+TODO(backend): get_my_flats(), get_rental(id), get_tenant(najem), get_payments(najem_id, "zalegle")
+{% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Mieszkania na wynajem</h1>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'nieruchomosc:oferty' %}">Zakup kolejnych →</a>
+</div>
+<div class="siatka siatka--2">
+  {% for w in wiersze %}
+    <article class="karta{% if w.zalegle %} karta--alarm{% endif %}" aria-labelledby="m-{{ w.m.id }}">
+      <div class="flex miedzy">
+        <h2 id="m-{{ w.m.id }}" class="bez-marginesu"><a href="{% url 'nieruchomosc:mieszkanie' w.m.id %}">{{ w.m.nazwa }}</a></h2>
+        {% if w.najem %}<span class="etykieta etykieta--ok">wynajęte</span>{% else %}<span class="etykieta etykieta--uwaga">wolne</span>{% endif %}
+      </div>
+      <p class="tekst-2">{{ w.m.adres }} · {{ w.m.metraz|liczba:1 }} m² · {{ w.m.stan }}</p>
+      {% if w.najem %}
+        <dl class="lista-def">
+          <div><dt>Najemca</dt><dd>{{ w.najemca|osoba_skrot }}</dd></div>
+          <div><dt>Czynsz</dt><dd>{{ w.najem.czynsz|pln }} do {{ w.najem.dzien_platnosci }}. dnia</dd></div>
+          <div><dt>Umowa do</dt><dd>{{ w.najem.do|date:"d.m.Y" }}</dd></div>
+          <div><dt>Zaległe wpłaty</dt><dd>{% if w.zalegle %}<span class="etykieta etykieta--zalegle">{{ w.zalegle }}</span>{% else %}brak{% endif %}</dd></div>
+        </dl>
+      {% else %}
+        <p>Nie jest wynajęte → <a href="{% url 'nieruchomosc:mieszkanie' w.m.id %}#szukanie">szukanie najemcy</a></p>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

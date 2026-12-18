@@ -1,0 +1,12 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Wpłaty: {{ m.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): get_payments(najem_id, status){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:wynajem' %}">Mieszkania na wynajem</a></li>
+  <li><a href="{% url 'nieruchomosc:mieszkanie' m.id %}">{{ m.nazwa }}</a></li>
+  <li aria-current="page">Wpłaty</li>
+</ol></nav>
+<h1>Wpłaty: {{ m.nazwa }}</h1>
+{% include "nieruchomosc/partials/wplaty.html" %}
+{% endblock %}

@@ -1,0 +1,1 @@
+<span id="plan-licznik-{{ g.id }}" class="plan-licznik{% if g.zrobione == g.kroki|length %} plan-licznik--gotowe{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>{{ g.zrobione }}/{{ g.kroki|length }}</span>

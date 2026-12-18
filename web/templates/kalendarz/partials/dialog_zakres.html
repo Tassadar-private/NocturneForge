@@ -1,0 +1,24 @@
+{% comment %}
+Okno: Cykliczne? tak → Zakres zmiany: to / to i następne / wszystkie.
+Kontekst: akcja, nazwa_akcji, wydarzenia, ids, form (ZakresForm), w_dialogu
+Usuwanie zostaje w oknie (HTMX); edycja i przesunięcie przechodzą na stronę formularza.
+{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Zakres zmiany" %}
+<p>{{ nazwa_akcji }}: wśród wybranych są wydarzenia cykliczne.</p>
+<ul>{% for w in wydarzenia %}{% if w.cykliczne %}<li>{{ w.tytul }} — {{ w.start|date:"d.m.Y H:i" }} ({{ w.regula.opis }})</li>{% endif %}{% endfor %}</ul>
+<form method="get" action="{% url 'kalendarz:akcja' akcja %}"
+      {% if w_dialogu and akcja == "usun" %}hx-get="{% url 'kalendarz:akcja' akcja %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"{% endif %}>
+  {% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}
+  {% with pole=form.zakres %}
+  <fieldset>
+    <legend>{{ pole.label }}</legend>
+    {% for opcja in pole %}
+      <div class="pole pole--checkbox"><div>{{ opcja.tag }} <label for="{{ opcja.id_for_label }}">{{ opcja.choice_label }}</label></div></div>
+    {% endfor %}
+  </fieldset>
+  {% endwith %}
+  <div class="akcje">
+    <button class="przycisk" type="submit">Dalej</button>
+    {% if w_dialogu %}<button class="przycisk przycisk--drugorzedny" type="button" data-nf-zamknij>Anuluj</button>{% endif %}
+  </div>
+</form>

@@ -1,0 +1,28 @@
+{% comment %}Karta pozycji (okno). Kontekst: p, typy, statusy, priorytety, w_dialogu. TODO(backend): biblioteka.mock.get_item(id){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=p.tytul %}
+<p class="tekst-2">{{ typy|get_item:p.typ }} · {{ p.tworca }} · {{ p.rok }} · {{ p.gatunki|join:", " }}</p>
+<dl class="lista-def">
+  <div><dt>Status</dt><dd>{{ statusy|get_item:p.status }}, priorytet {{ priorytety|get_item:p.priorytet }}</dd></div>
+  {% if p.kto_polecil %}<div><dt>Polecił(a)</dt><dd>{{ p.kto_polecil }}</dd></div>{% endif %}
+  {% if p.ocena %}<div><dt>Ocena</dt><dd>{{ p.ocena }}/10</dd></div>{% endif %}
+  {% if p.typ == 'ksiazka' or p.typ == 'komiks' %}
+    {% if p.seria %}<div><dt>Seria</dt><dd>{{ p.seria }}</dd></div>{% endif %}
+    <div><dt>Postęp</dt><dd>{% if p.strona is not None %}strona {{ p.strona }} z {{ p.strony }}{% else %}{{ p.strony|default:"?" }} stron{% endif %}</dd></div>
+  {% elif p.typ == 'film' %}
+    <div><dt>Długość</dt><dd>{{ p.dlugosc_min }} min</dd></div>
+    <div><dt>Obsada</dt><dd>{{ p.obsada|join:", "|default:"—" }}</dd></div>
+    <div><dt>Gdzie obejrzeć</dt><dd>{{ p.gdzie_obejrzec|join:", "|default:"—" }}</dd></div>
+  {% elif p.typ == 'serial' %}
+    <div><dt>Sezony</dt><dd>{{ p.sezony }}{% if p.zakonczony %} (zakończony){% elif p.zakonczony is False %} (trwa){% endif %}</dd></div>
+    <div><dt>Postęp</dt><dd>{% if p.sezon %}S{{ p.sezon }} E{{ p.odcinek|default:"–" }}{% if p.odcinki_w_sezonie %} z {{ p.odcinki_w_sezonie }}{% endif %}{% else %}nie zaczęty{% endif %}</dd></div>
+    {% if p.nowe_odcinki %}<div><dt>Nowe odcinki</dt><dd>{{ p.nowe_odcinki }}</dd></div>{% endif %}
+    <div><dt>Gdzie obejrzeć</dt><dd>{{ p.gdzie_obejrzec|join:", "|default:"—" }}</dd></div>
+  {% elif p.typ == 'gra' %}
+    <div><dt>Platformy</dt><dd>{{ p.platformy|join:", " }} · posiadam: {{ p.gdzie_posiadam|default:"—" }}</dd></div>
+    <div><dt>Tryby</dt><dd>{{ p.tryby|join:", " }}</dd></div>
+    {% if p.dlc %}<div><dt>DLC</dt><dd>{{ p.dlc|join:", " }}</dd></div>{% endif %}
+    <div><dt>Czas ukończenia</dt><dd>ok. {{ p.czas_ukonczenia_h }} h{% if p.godziny is not None %}, zagrane {{ p.godziny }} h ({{ p.procent }}%){% endif %}</dd></div>
+  {% endif %}
+  <div><dt>Identyfikator</dt><dd><code>{{ p.zewnetrzne_id|default:"—" }}</code> <small>(dane uzupełni backend)</small></dd></div>
+</dl>
+<p class="akcje"><a class="przycisk" href="{% url 'biblioteka:postep' p.id %}" hx-get="{% url 'biblioteka:postep' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Zmień postęp</a></p>

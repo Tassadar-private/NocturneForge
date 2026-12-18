@@ -1,0 +1,15 @@
+{% comment %}Skrót techniczny w szufladzie „Dla rekrutera” (każda strona, także bez logowania).
+Bez danych użytkownika — tylko opis projektu.{% endcomment %}
+<div class="rekruter">
+  <p><strong>NocturneForge</strong> to osobisty system do zarządzania domem i życiem: kalendarz, finanse, magazyn,
+    jedzenie, trening, praca i kilkanaście innych modułów w jednej aplikacji.</p>
+  <ul class="rekruter__stos" aria-label="Najważniejsze technologie">
+    <li>Python 3.13</li><li>Django 6.1</li><li>HTMX 2</li><li>FastAPI</li><li>PostgreSQL</li>
+    <li>Docker Compose</li><li>Caddy</li><li>Claude API + MCP</li>
+  </ul>
+  <ul class="rekruter__punkty">
+    <li>Interfejs renderowany na serwerze, częściowe odświeżanie przez HTMX — bez npm i kroku budowania.</li>
+    <li>Dostęp „domyślnie odmów”: role anonim / gość / właściciel sprawdzane w middleware dla każdego widoku.</li>
+    <li>Działa bez JavaScriptu, na wąskim ekranie i z klawiatury; kontrast zgodny z WCAG AA.</li>
+  </ul>
+</div>

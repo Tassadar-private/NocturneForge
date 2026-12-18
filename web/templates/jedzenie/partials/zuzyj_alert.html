@@ -1,0 +1,15 @@
+{% comment %}Alert „zużyj najpierw”. Kontekst: zuzyj [PartiaSpizarni]{% endcomment %}
+{% if zuzyj %}
+<section class="komunikat komunikat--warning" role="status" aria-labelledby="h-zuzyj">
+  <h2 id="h-zuzyj" class="bez-marginesu">Zużyj najpierw</h2>
+  <ul>
+    {% for z in zuzyj %}
+      <li><strong>{{ z.nazwa }}</strong> ({{ z.ilosc }}, {{ z.lokalizacja }}) —
+        {% if z.dni_do_terminu < 0 %}<span class="etykieta etykieta--blad">po terminie {{ z.termin|date:"d.m" }}</span>
+        {% elif z.dni_do_terminu == 0 %}<span class="etykieta etykieta--uwaga">termin dziś</span>
+        {% else %}termin {{ z.termin|date:"d.m.Y" }} (za {{ z.dni_do_terminu }} dni){% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="drobne">Uwzględnij je w <a href="{% url 'jedzenie:plan' %}">planie posiłków</a>.</p>
+</section>
+{% endif %}

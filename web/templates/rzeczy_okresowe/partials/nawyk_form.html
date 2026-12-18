@@ -1,0 +1,6 @@
+{% comment %}Okno: nowy nawyk. Kontekst: form (NawykForm), w_dialogu{% endcomment %}
+<div id="nawyk-okno">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Nowy nawyk" %}
+  {% url 'rzeczy_okresowe:nawyk_dodaj' as akcja_url %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-nawyk" akcja=akcja_url cel="#nawyk-okno" %}
+</div>

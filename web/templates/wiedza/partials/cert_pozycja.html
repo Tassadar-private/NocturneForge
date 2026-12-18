@@ -1,0 +1,6 @@
+{% comment %}Pozycja certyfikatu. Kontekst: c (Certyfikat), statusy{% endcomment %}
+<li>
+  <span class="lista__glowne"><a href="{% url 'wiedza:certyfikat' c.slug %}"><strong>{{ c.nazwa }}</strong></a><br>
+    <small>{{ c.dostawca }} · {{ c.wersja_egzaminu }}</small></span>
+  <span class="etykieta etykieta--{% if c.status == 'zdany' %}zdany{% elif c.status == 'niezdany' %}niezdany{% elif c.status == 'planowany' %}planowany{% else %}w_trakcie{% endif %}">{{ statusy|get_item:c.status }}</span>
+</li>

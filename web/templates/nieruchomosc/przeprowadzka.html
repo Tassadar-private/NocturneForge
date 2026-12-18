@@ -1,0 +1,16 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Protokół przeprowadzki{% endblock %}
+{% block content %}
+{% comment %}Kontekst: pozycje [(nazwa, zrobione)]. TODO(backend): get_moving_protocol(); odhaczanie pozycji{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'nieruchomosc:dom' %}">Własny dom</a></li><li aria-current="page">Przeprowadzka</li></ol></nav>
+<h1>Protokół wokół domu</h1>
+<p class="tekst-2">Przeprowadzka, media, ubezpieczenie, zmiana adresu, przeglądy. Po przeprowadzce zaktualizuj <a href="{% url 'homebase:lokalizacja' %}">lokalizację bazową w HomeBase</a>.</p>
+<fieldset>
+  <legend>Lista kontrolna</legend>
+  {% for nazwa, zrobione in pozycje %}
+    <div class="pole pole--checkbox"><div><input type="checkbox" id="p-{{ forloop.counter }}" {% if zrobione %}checked{% endif %} disabled aria-describedby="p-uwaga">
+      <label for="p-{{ forloop.counter }}">{{ nazwa }}</label></div></div>
+  {% endfor %}
+  <p id="p-uwaga" class="drobne">Odhaczanie wymaga backendu.</p>
+</fieldset>
+{% endblock %}

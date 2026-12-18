@@ -1,0 +1,23 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Usterki i remonty{% endblock %}
+{% block content %}
+{% comment %}Kontekst: usterki, mieszkania {id: Mieszkanie}, statusy_usterki, wybrane_mieszkanie, wybrany_status. TODO(backend): get_faults(mieszkanie_id){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Usterki i remonty</h1>
+  <a class="przycisk" href="{% url 'nieruchomosc:usterki_dodaj' %}" hx-get="{% url 'nieruchomosc:usterki_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zgłoś usterkę</a>
+</div>
+<ol class="kroki" aria-label="Przebieg usterki"><li>Zgłoszenie: opis, zdjęcie, data</li><li>W naprawie: kto, koszt</li><li>Zrobione</li></ol>
+<form class="filtry" method="get" action="{% url 'nieruchomosc:usterki' %}"
+      hx-get="{% url 'nieruchomosc:usterki' %}" hx-trigger="change" hx-target="#usterki-lista" hx-swap="outerHTML" hx-push-url="true">
+  <div class="pole"><label for="f-m">Mieszkanie</label>
+    <select id="f-m" name="mieszkanie"><option value="">wszystkie</option>
+      {% for id, m in mieszkania.items %}<option value="{{ id }}"{% if wybrane_mieszkanie == id|stringformat:'s' %} selected{% endif %}>{{ m.nazwa }}</option>{% endfor %}
+    </select></div>
+  <div class="pole"><label for="f-s">Status</label>
+    <select id="f-s" name="status"><option value="">wszystkie</option>
+      {% for k, n in statusy_usterki.items %}<option value="{{ k }}"{% if wybrany_status == k %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select></div>
+  <noscript><div class="pole"><button class="przycisk" type="submit">Filtruj</button></div></noscript>
+</form>
+{% include "nieruchomosc/partials/usterki_lista.html" %}
+{% endblock %}

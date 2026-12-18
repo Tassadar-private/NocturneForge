@@ -1,0 +1,14 @@
+{% comment %}
+Po zapisie: przypomnienia, bufor, log, cofnij (atrapa).
+TODO(backend): po zapisie utworzyć przypomnienia, wpis w logu, bufor operacji z możliwością cofnięcia (undo_last).
+{% endcomment %}
+<section class="karta kal-po-zapisie" aria-labelledby="h-po-zapisie">
+  <h3 id="h-po-zapisie">Po zapisie (w backendzie)</h3>
+  <ul>
+    <li>Zapis do kalendarza z kontrolą <code>etag</code>; przy braku połączenia trafia do kolejki.</li>
+    <li>Przypomnienia zostaną zaplanowane według wybranych ustawień.</li>
+    <li>Operacja trafi do logu i bufora zmian.</li>
+  </ul>
+  <button type="button" class="przycisk przycisk--drugorzedny przycisk--maly" disabled aria-disabled="true"
+          title="Cofanie wymaga backendu">Cofnij (niedostępne bez backendu)</button>
+</section>

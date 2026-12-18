@@ -1,0 +1,822 @@
+/* NocturneForge — własny CSS, bez frameworków i bez kroku budowania.
+   Kontrast: tekst/tło ≥ 4.5:1 (WCAG AA), elementy interfejsu i focus ≥ 3:1. */
+
+/* Kroje własne, z static/fonts (bez CDN). Cinzel i Exo 2 — SIL Open Font License 1.1,
+   licencje w static/fonts/OFL-*.txt. latin-ext zawiera polskie znaki. */
+@font-face {
+  font-family: "Cinzel"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("../fonts/cinzel-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("../fonts/cinzel-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Exo 2"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/exo2-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Exo 2"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/exo2-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Exo 2"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/exo2-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Exo 2"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/exo2-latin-ext-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Motyw „Kuźnia Nocturne”: obsydian, smocza zieleń, żar kuźni.
+     Kontrasty (WCAG AA) policzone dla par tekst/tło — patrz komentarze. */
+  --tlo: #0a110c;          /* obsydian */
+  --pow: #111c14;          /* powierzchnia kart */
+  --pow-2: #182a1d;        /* pola, nagłówki tabel */
+  --pow-3: #213a28;
+  --tekst: #e7f2ea;        /* 16.6:1 na --tlo */
+  --tekst-2: #a8c4b0;      /* 9.3:1 na --pow */
+  --obr: #2f4b37;          /* obramowania dekoracyjne (karty) */
+  --obr-pole: #5c8a68;     /* obramowania pól: 3.5:1 na --pow-2 */
+  --akcent: #5fdc7f;       /* smocza zieleń, linki: 10.5:1 na --tlo */
+  --akcent-2: #3fb562;
+  --akcent-ciemny: #04130a;
+  --zar: #ff7a2f;          /* żar kuźni: 7.4:1 na --tlo */
+  --zar-2: #ffb347;
+  --focus: #ffc857;        /* bursztyn, 12:1 na --tlo */
+  --ok: #9ef0b0;
+  --uwaga: #ffc857;
+  --blad: #ff8a7a;
+  --szary: #a3b3a8;
+  --tlo-ok: #123b22;   --obr-ok: #2f7a48;
+  --tlo-uwaga: #382a0d; --obr-uwaga: #7a5a1c;
+  --tlo-szary: #1c2a21; --obr-szary: #3d5545;
+  --tlo-blad: #3a1510;  --obr-blad: #8a3428;
+  --tlo-info: #0f2618;
+  --promien: 6px;
+  --odstep: 1rem;
+  --font: "Exo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-naglowki: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--tlo); color: var(--tekst);
+  font: 1rem/1.55 var(--font);
+}
+img { max-width: 100%; height: auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 1.2em 0 .5em; }
+h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); margin-top: .2em; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.08rem; }
+p { margin: .5em 0 1em; }
+a { color: var(--akcent); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+code, kbd, .mono { font-family: var(--mono); font-size: .92em; }
+hr { border: 0; border-top: 1px solid var(--obr); margin: 1.5rem 0; }
+small, .drobne { color: var(--tekst-2); font-size: .88rem; }
+
+/* Focus zawsze widoczny */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.tresc:focus { outline: none; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.pomin {
+  position: absolute; left: .5rem; top: -3rem; z-index: 100;
+  background: var(--focus); color: #111; padding: .5rem 1rem; border-radius: 6px; font-weight: 600;
+}
+.pomin:focus { top: .5rem; }
+
+/* ---------- Układ ---------- */
+.naglowek {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .6rem 1rem; background: var(--pow); border-bottom: 1px solid var(--obr);
+  position: sticky; top: 0; z-index: 20;
+}
+.logo { font-weight: 800; font-size: 1.15rem; color: var(--tekst); text-decoration: none; letter-spacing: .02em; }
+.logo span { color: var(--akcent); }
+
+.uklad { min-height: calc(100vh - 3.2rem); }
+.tresc { margin: 0 auto; }
+
+.tresc { padding: 1.25rem clamp(1rem, 3vw, 2.25rem) 3rem; max-width: 78rem; width: 100%; }
+
+
+/* ---------- Okruszki i podmenu ---------- */
+.okruszki ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: 0 0 .75rem; font-size: .9rem; }
+.okruszki li + li::before { content: "›"; margin: 0 .35rem; color: var(--tekst-2); }
+.okruszki a { color: var(--tekst-2); }
+.okruszki [aria-current] { color: var(--tekst); }
+
+.podmenu { margin: 0 0 1.25rem; border-bottom: 1px solid var(--obr); overflow-x: auto; }
+.podmenu ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; white-space: nowrap; }
+.podmenu a {
+  display: inline-block; padding: .55rem .85rem; color: var(--tekst-2); text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.podmenu a:hover { color: var(--tekst); }
+.podmenu a[aria-current="page"] { color: var(--tekst); border-bottom-color: var(--akcent); font-weight: 600; }
+
+/* ---------- Karty i siatki ---------- */
+.siatka { display: grid; gap: var(--odstep); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.siatka--waska { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.siatka--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.karta {
+  background: var(--pow); border: 1px solid var(--obr); border-radius: var(--promien);
+  padding: 1rem 1.1rem;
+}
+.karta > :first-child { margin-top: 0; }
+.karta > :last-child { margin-bottom: 0; }
+.karta h2, .karta h3 { margin-top: 0; }
+.karta--link { position: relative; transition: border-color .15s, background .15s; }
+.karta--link:hover { border-color: var(--akcent); background: var(--pow-2); }
+.karta--link a::after { content: ""; position: absolute; inset: 0; border-radius: var(--promien); }
+.karta--link a { text-decoration: none; font-weight: 700; }
+.karta--link p { color: var(--tekst-2); margin: .3rem 0 0; }
+.karta--alarm { border-color: var(--blad); }
+.karta--uwaga { border-color: var(--uwaga); }
+.karta--ok { border-color: var(--ok); }
+
+.sekcja { margin: 1.75rem 0; }
+.naglowek-sekcji { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.naglowek-sekcji h1, .naglowek-sekcji h2 { margin: 0; }
+.naglowek-strony { margin-bottom: 1rem; }
+.naglowek-strony p { color: var(--tekst-2); margin: .25rem 0 0; }
+
+.statystyki { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.statystyka { background: var(--pow); border: 1px solid var(--obr); border-radius: var(--promien); padding: .8rem 1rem; }
+.statystyka__wartosc { font-size: 1.5rem; font-weight: 800; display: block; }
+.statystyka__opis { color: var(--tekst-2); font-size: .9rem; }
+
+/* ---------- Przyciski ---------- */
+.przycisk {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.6rem; padding: .5rem 1rem; border-radius: 8px; border: 2px solid var(--akcent);
+  background: var(--akcent); color: var(--akcent-ciemny); font: inherit; font-weight: 700;
+  text-decoration: none; cursor: pointer; line-height: 1.2;
+}
+.przycisk:hover { filter: brightness(1.08); }
+.przycisk--drugorzedny { background: transparent; color: var(--akcent); }
+.przycisk--drugorzedny:hover { background: var(--pow-2); }
+.przycisk--niebezpieczny { background: var(--blad); border-color: var(--blad); color: #2a0606; }
+.przycisk--maly { min-height: 2.1rem; padding: .3rem .7rem; font-size: .9rem; }
+.przycisk--ikona { min-height: 2.4rem; min-width: 2.4rem; padding: .25rem; background: transparent; border-color: var(--obr); color: var(--tekst); }
+.przycisk[aria-pressed="true"], .przycisk--aktywny { background: var(--pow-3); color: var(--tekst); border-color: var(--akcent); }
+.akcje { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.pasek-narzedzi { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 1rem; }
+
+/* ---------- Etykiety statusów ---------- */
+.etykieta {
+  display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .82rem; font-weight: 700;
+  background: var(--pow-3); color: var(--tekst); border: 1px solid var(--obr); white-space: nowrap;
+}
+.etykieta--dziala, .etykieta--ok, .etykieta--aktywna, .etykieta--zaplacone, .etykieta--zrobione, .etykieta--zdany { background: var(--tlo-ok); color: var(--ok); border-color: var(--obr-ok); }
+.etykieta--w_budowie, .etykieta--uwaga, .etykieta--konczy_sie, .etykieta--w_trakcie, .etykieta--w_naprawie, .etykieta--wstepne { background: var(--tlo-uwaga); color: var(--uwaga); border-color: var(--obr-uwaga); }
+.etykieta--planowany, .etykieta--szary, .etykieta--wygasla, .etykieta--archiwum, .etykieta--pominiete { background: var(--tlo-szary); color: var(--szary); border-color: var(--obr-szary); }
+.etykieta--blad, .etykieta--zalegle, .etykieta--po_terminie, .etykieta--odrzucone, .etykieta--niezdany { background: var(--tlo-blad); color: var(--blad); border-color: var(--obr-blad); }
+
+/* ---------- Tabele ---------- */
+.tabela-wrap { overflow-x: auto; border: 1px solid var(--obr); border-radius: var(--promien); }
+table.tabela { width: 100%; border-collapse: collapse; background: var(--pow); }
+.tabela th, .tabela td { padding: .55rem .75rem; text-align: left; border-bottom: 1px solid var(--pow-3); vertical-align: top; }
+.tabela th { background: var(--pow-2); font-weight: 700; font-size: .92rem; }
+.tabela tbody tr:hover { background: var(--pow-2); }
+.tabela td.liczba, .tabela th.liczba { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela caption { text-align: left; padding: .6rem .75rem; font-weight: 700; }
+
+/* Listy */
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista > li { padding: .65rem 0; border-bottom: 1px solid var(--pow-3); display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; justify-content: space-between; }
+.lista > li:last-child { border-bottom: 0; }
+.lista__glowne { flex: 1 1 14rem; }
+.lista__meta { color: var(--tekst-2); font-size: .9rem; }
+.lista-def { display: grid; gap: .35rem 1rem; margin: .5rem 0; }
+.lista-def > div { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1rem; padding: .25rem 0; border-bottom: 1px dashed var(--pow-3); }
+.lista-def dt { color: var(--tekst-2); }
+.lista-def dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 36rem) { .lista-def > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------- Formularze ---------- */
+.formularz { max-width: 46rem; }
+fieldset { border: 1px solid var(--obr); border-radius: var(--promien); padding: .75rem 1rem 1rem; margin: 0 0 1rem; background: var(--pow); }
+legend { font-weight: 700; padding: 0 .4rem; }
+.grupa-pol { margin-bottom: 1rem; }
+.pole { margin-bottom: .85rem; }
+.pole label, .pole > div > label:first-child { display: block; font-weight: 600; margin-bottom: .25rem; }
+.pole--checkbox > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pole--checkbox label { display: inline; margin: 0; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select, textarea {
+  width: 100%; min-height: 2.6rem; padding: .45rem .65rem; border-radius: 4px;
+  border: 1px solid var(--obr-pole); background: var(--pow-2); color: var(--tekst); font: inherit;
+}
+input[type="file"] { color: var(--tekst); max-width: 100%; }
+textarea { min-height: 6rem; resize: vertical; }
+input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; accent-color: var(--akcent); }
+input[type="range"] { width: 100%; accent-color: var(--akcent); }
+.helptext, .pole .helptext { display: block; color: var(--tekst-2); font-size: .88rem; margin-top: .2rem; }
+.errorlist { list-style: none; padding: 0; margin: .25rem 0; color: var(--blad); font-weight: 600; font-size: .92rem; }
+.pole--blad input, .pole--blad select, .pole--blad textarea { border-color: var(--blad); }
+.pole ul:not(.errorlist) { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.pole ul:not(.errorlist) label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 400; }
+.filtry { display: grid; gap: .75rem 1rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); align-items: end; margin-bottom: 1rem; }
+.filtry .pole { margin: 0; }
+.filtry label { display: block; font-weight: 600; margin-bottom: .25rem; }
+
+/* Wybór rodzaju / decyzje jako kafelki */
+.decyzja { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); margin: 1rem 0; }
+.decyzja__opcja {
+  display: block; padding: 1rem; border-radius: var(--promien); border: 2px solid var(--obr);
+  background: var(--pow); color: var(--tekst); text-decoration: none; text-align: left; font: inherit; cursor: pointer;
+}
+.decyzja__opcja strong { display: block; color: var(--akcent); font-size: 1.05rem; }
+.decyzja__opcja span { color: var(--tekst-2); font-size: .92rem; }
+.decyzja__opcja:hover { border-color: var(--akcent); background: var(--pow-2); }
+.pytanie { font-weight: 700; font-size: 1.1rem; margin: 1rem 0 .25rem; }
+
+/* Kroki procesu */
+.kroki { list-style: none; counter-reset: krok; display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 1.25rem; }
+.kroki li {
+  counter-increment: krok; padding: .3rem .75rem .3rem .4rem; border-radius: 999px; font-size: .88rem;
+  background: var(--pow); border: 1px solid var(--obr); color: var(--tekst-2);
+}
+.kroki li::before {
+  content: counter(krok); display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem;
+  margin-right: .35rem; border-radius: 50%; background: var(--pow-3); color: var(--tekst); font-weight: 700;
+}
+.kroki li[aria-current="step"] { border-color: var(--akcent); color: var(--tekst); font-weight: 700; }
+.kroki li[aria-current="step"]::before { background: var(--akcent); color: var(--akcent-ciemny); }
+.kroki li.kroki--zrobione::before { content: "✓"; background: var(--tlo-ok); color: var(--ok); }
+
+/* Komunikaty */
+.komunikaty { list-style: none; padding: 0; margin: 0 0 1rem; }
+.komunikat { padding: .7rem 1rem; border-radius: 8px; border: 1px solid var(--obr); background: var(--pow); margin: .5rem 0; }
+.komunikat--warning { border-color: var(--uwaga); background: var(--tlo-uwaga); }
+.komunikat--error { border-color: var(--blad); background: var(--tlo-blad); }
+.komunikat--success { border-color: var(--ok); background: var(--tlo-ok); }
+.komunikat--info { border-color: var(--akcent); background: var(--tlo-info); }
+.komunikat ul { margin: .25rem 0 0; }
+.wynik-zapisu { max-width: 46rem; }
+
+/* Postęp */
+.postep { display: flex; align-items: center; gap: .6rem; }
+progress { flex: 1; min-width: 6rem; height: .7rem; appearance: none; border: 0; border-radius: 99px; background: var(--pow-3); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--pow-3); border-radius: 99px; }
+progress::-webkit-progress-value { background: var(--akcent); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--akcent); border-radius: 99px; }
+meter { width: 100%; }
+
+details { background: var(--pow); border: 1px solid var(--obr); border-radius: var(--promien); padding: .5rem .9rem; margin: .75rem 0; }
+summary { cursor: pointer; font-weight: 700; padding: .25rem 0; }
+
+/* Okno dialogowe */
+.nf-dialog {
+  width: min(42rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--pow); color: var(--tekst); border: 1px solid var(--obr); border-radius: 14px;
+}
+.nf-dialog::backdrop { background: rgba(3, 8, 5, .8); }
+.dialog__naglowek { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.dialog__naglowek h2 { margin: 0; }
+.fragment-strona { max-width: 46rem; }
+
+/* HTMX */
+.htmx-indicator { opacity: 0; color: var(--tekst-2); transition: opacity .2s; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+.htmx-swapping { opacity: .5; transition: opacity .15s; }
+
+/* Pomocnicze */
+.flex { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.miedzy { justify-content: space-between; }
+.tekst-2 { color: var(--tekst-2); }
+.ok { color: var(--ok); } .uwaga { color: var(--uwaga); } .blad { color: var(--blad); }
+.wyroznij { font-weight: 700; }
+.bez-marginesu { margin: 0; }
+.link-wstecz { display: inline-block; margin-top: 1rem; }
+.diagram-strzalka { color: var(--tekst-2); }
+.puste { color: var(--tekst-2); font-style: italic; padding: 1rem 0; }
+.legenda { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0 1rem; }
+.drzewo, .drzewo ul { list-style: none; margin: 0; padding-left: 1.1rem; }
+.drzewo { padding-left: 0; }
+.drzewo li { padding: .15rem 0; }
+.drzewo ul { border-left: 1px dashed var(--obr); margin-left: .4rem; }
+.slupki { display: grid; gap: .4rem; }
+.slupek { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .6rem; align-items: center; font-size: .92rem; }
+.slupek__pasek { height: .7rem; border-radius: 99px; background: var(--pow-3); overflow: hidden; }
+.slupek__pasek > span { display: block; height: 100%; background: var(--akcent); }
+.slupek__pasek > span.ponad { background: var(--blad); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media print {
+  .naglowek, .podmenu, .akcje, .pasek-narzedzi { display: none !important; }
+  .uklad { display: block; }
+  body { background: #fff; color: #000; }
+}
+
+/* =====================================================================
+   Motyw „Kuźnia Nocturne” — zieleń smoczej łuski, obsydian i żar.
+   Same gradienty CSS, bez obrazków i zewnętrznych fontów.
+   ===================================================================== */
+::selection { background: var(--akcent-2); color: var(--akcent-ciemny); }
+
+body {
+  background-color: var(--tlo);
+  background-image:
+    radial-gradient(ellipse 120% 45% at 50% 115%, rgba(255, 110, 40, .14), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(95, 220, 127, .08), transparent 70%),
+    radial-gradient(circle at 50% 100%, transparent 56%, rgba(95, 220, 127, .07) 59%, rgba(0, 0, 0, .25) 64%, transparent 66%),
+    radial-gradient(circle at 50% 100%, transparent 56%, rgba(95, 220, 127, .07) 59%, rgba(0, 0, 0, .25) 64%, transparent 66%);
+  background-size: 100% 100%, 100% 100%, 28px 16px, 28px 16px;
+  background-position: 0 0, 0 0, 0 0, 14px 8px;
+  background-attachment: fixed;
+}
+
+h1, h2, .logo, .kal-pasek__tytul, legend {
+  font-family: var(--font-naglowki);
+  letter-spacing: .03em;
+}
+h1 {
+  font-weight: 700; letter-spacing: .04em;
+  position: relative; padding-bottom: .35rem;
+}
+/* Pod tytułem: grzbiet smoka — rząd kolców */
+h1 { padding-bottom: .6rem; }
+h1::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 7rem; height: 8px;
+  background: conic-gradient(from 135deg at 50% 0, var(--zar) 90deg, transparent 0) 0 0 / 12px 8px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent);
+          mask: linear-gradient(90deg, #000 40%, transparent);
+}
+h1.sr-only::after { display: none; }
+h2 { color: #d6ead9; }
+/* Łuska przed nagłówkiem sekcji */
+.sekcja > h2::before, .naglowek-sekcji h2::before {
+  content: ""; display: inline-block; width: .7em; height: .8em; margin-right: .45em; vertical-align: -.05em;
+  background: linear-gradient(160deg, var(--zar-2), var(--zar));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* Nagłówek strony: płyta pancerza z pasem żaru */
+.naglowek {
+  background: linear-gradient(180deg, #152a1c 0%, #0d1911 100%);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 rgba(95, 220, 127, .18), 0 6px 18px rgba(0, 0, 0, .45);
+}
+.naglowek::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--zar) 20%, var(--zar-2) 50%, var(--zar) 80%, transparent);
+  opacity: .85;
+}
+.logo { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.2rem; font-weight: 700; letter-spacing: .06em; color: var(--akcent); }
+.logo__tekst { color: var(--akcent); line-height: 1.1; }
+.logo__tekst > span { color: var(--zar); }
+.logo__znak { width: 1.6rem; height: 1.6rem; flex: none; filter: drop-shadow(0 0 6px rgba(255, 122, 47, .45)); }
+
+
+/* Podmenu: aktywna zakładka z żarem */
+.podmenu { border-bottom-color: var(--obr); }
+.podmenu a[aria-current="page"] { border-bottom-color: var(--zar); color: #fff; }
+
+/* Karty: płyty z nitem żaru w rogu */
+.karta, .statystyka, fieldset, details, .kal-dzien {
+  background:
+    linear-gradient(135deg, rgba(255, 122, 47, .7) 0 6px, transparent 6.5px) no-repeat,
+    linear-gradient(180deg, #14231a, var(--pow));
+  border-color: var(--obr);
+  border-radius: var(--promien);
+  box-shadow: inset 0 1px 0 rgba(95, 220, 127, .10), 0 2px 10px rgba(0, 0, 0, .35);
+}
+.karta--link:hover { border-color: var(--akcent); background: linear-gradient(180deg, #1a2f21, #12201a); box-shadow: 0 0 0 1px rgba(95, 220, 127, .25), 0 0 22px rgba(255, 122, 47, .12); }
+.statystyka__wartosc { color: var(--akcent); font-family: var(--font-naglowki); }
+.decyzja__opcja { border-radius: var(--promien); background: linear-gradient(180deg, #14231a, var(--pow)); border-color: var(--obr-pole); }
+.decyzja__opcja:hover { border-color: var(--zar); box-shadow: 0 0 18px rgba(255, 122, 47, .15); }
+.decyzja__opcja strong { color: var(--akcent); }
+
+/* Przyciski: zielona stal, żar przy najechaniu */
+.przycisk {
+  background: linear-gradient(180deg, var(--akcent), var(--akcent-2));
+  border-color: var(--akcent-2); color: var(--akcent-ciemny);
+  border-radius: 4px; letter-spacing: .02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.przycisk:hover { filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 0 3px rgba(95, 220, 127, .2), 0 0 16px rgba(255, 122, 47, .3); }
+.przycisk--drugorzedny { background: transparent; color: var(--akcent); border-color: var(--akcent-2); box-shadow: none; }
+.przycisk--drugorzedny:hover { background: var(--pow-2); }
+.przycisk--niebezpieczny { background: linear-gradient(180deg, #ff9a8a, var(--blad)); border-color: var(--blad); color: #2a0606; }
+.przycisk--ikona { background: transparent; border-color: var(--obr-pole); color: var(--tekst); box-shadow: none; }
+.przycisk--ikona:hover { border-color: var(--zar); color: var(--zar-2); }
+.przycisk[aria-pressed="true"], .przycisk--aktywny { background: var(--pow-3); color: var(--tekst); border-color: var(--zar); }
+.przycisk:disabled, .przycisk[aria-disabled="true"] { opacity: .55; cursor: not-allowed; box-shadow: none; }
+
+/* Pola formularzy */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+select:focus-visible, textarea:focus-visible { border-color: var(--akcent); }
+legend { color: var(--akcent); font-weight: 700; }
+input[type="range"] { accent-color: var(--zar); }
+
+/* Tabele */
+.tabela-wrap { border-color: var(--obr); border-radius: var(--promien); }
+.tabela th { background: linear-gradient(180deg, #1c3123, var(--pow-2)); color: #d6ead9; font-family: var(--font-naglowki); letter-spacing: .03em; }
+.tabela tbody tr:hover { background: rgba(95, 220, 127, .06); }
+
+/* Kroki procesu i postęp: żar dla bieżącego kroku */
+.kroki li { border-radius: 4px; }
+.kroki li[aria-current="step"] { border-color: var(--zar); }
+.kroki li[aria-current="step"]::before { background: var(--zar); color: #1a0800; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--akcent-2), var(--akcent)); }
+progress::-moz-progress-bar { background: linear-gradient(90deg, var(--akcent-2), var(--akcent)); }
+.slupek__pasek > span { background: linear-gradient(90deg, var(--akcent-2), var(--akcent)); }
+.slupek__pasek > span.ponad { background: linear-gradient(90deg, var(--zar), var(--blad)); }
+
+/* Okno dialogowe */
+.nf-dialog {
+  background: linear-gradient(180deg, #152519, var(--pow));
+  border: 1px solid var(--obr-pole); border-top: 3px solid var(--zar); border-radius: var(--promien);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(255, 122, 47, .12);
+}
+
+@media print {
+  body { background-image: none; }
+}
+
+/* Strona startowa: najbliższe przypomnienia */
+.przyp-lista { list-style: none; margin: 0; padding: 0; }
+.przyp-lista li { display: grid; grid-template-columns: 10.5rem 1fr auto; gap: .75rem; align-items: center; padding: .6rem .9rem; border-bottom: 1px solid var(--obr); }
+.przyp-lista li:last-child { border-bottom: 0; }
+.przyp-lista { --odcien: var(--akcent); }  /* domyślny; klasy .przyp--<modul> na <li> go nadpisują */
+.przyp-lista time { color: var(--odcien); font-variant-numeric: tabular-nums; font-weight: 600; display: inline-flex; align-items: center; gap: .45rem; }
+.przyp-lista time::before { content: ""; width: .6rem; height: .7rem; flex: none; background: var(--odcien); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+/* Odcień zieleni zależny od modułu, z którego pochodzi przypomnienie */
+.przyp--kalendarz { --odcien: #b8f28a; }
+.przyp--planowanie { --odcien: #93d94f; }
+.przyp--rzeczy_okresowe { --odcien: #7ee2a8; }
+.przyp--magazyn { --odcien: #5fdc7f; }
+.przyp--jedzenie { --odcien: #cde86a; }
+.przyp--trening { --odcien: #3fcf5f; }
+.przyp--finanse { --odcien: #33dfa0; }
+.przyp--praca { --odcien: #8fd9b6; }
+.przyp--wiedza { --odcien: #b3f5d0; }
+.przyp--biblioteka { --odcien: #e0f7b8; }
+.przyp--projekty { --odcien: #76c95f; }
+.przyp--wycieczki { --odcien: #45d0b5; }
+.przyp--nieruchomosc { --odcien: #a8c98a; }
+.przyp--homebase { --odcien: #6fe6d6; }
+.przyp--elektronika { --odcien: #2ee86f; }
+.przyp--wspolne { --odcien: #c4e8d0; }
+.przyp-lista .przyp-modul { font-size: .85rem; color: var(--odcien); }
+@media (max-width: 40rem) { .przyp-lista li { grid-template-columns: 1fr; gap: .15rem; } }
+
+
+/* =====================================================================
+   Plaster heksagonów (strona startowa).
+   Na wąskich ekranach układ zawijany (shape-outside), od 48rem stałe rzędy 5/6/5.
+   ===================================================================== */
+.plaster { display: flex; --s: 10.5rem; --m: .3rem; --f: calc(var(--s) * 1.732 + 4 * var(--m) - 1px); margin-bottom: 2.5rem; }
+.plaster__siatka { font-size: 0; list-style: none; margin: 0; padding: 0; width: 100%; }
+.plaster__siatka::before {
+  content: ""; width: calc(var(--s) / 2 + var(--m)); float: left; height: 120%;
+  shape-outside: repeating-linear-gradient(#0000 0 calc(var(--f) - 3px), #000 0 var(--f));
+}
+.heks {
+  --ramka: var(--zar);
+  display: inline-block; position: relative; font-size: 1rem; vertical-align: top;
+  width: var(--s); height: calc(var(--s) * 1.1547);
+  margin: var(--m); margin-bottom: calc(var(--m) - var(--s) * .2885);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, var(--zar-2), var(--ramka) 45%, #b8481a);
+  transition: background .15s, filter .15s;
+}
+.heks::before { /* wnętrze: łuska z poświatą */
+  content: ""; position: absolute; inset: 2px;
+  clip-path: inherit;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(255, 122, 47, .22), transparent 70%),
+    radial-gradient(circle at 50% 100%, transparent 56%, rgba(95, 220, 127, .08) 59%, transparent 66%) 0 0 / 18px 11px,
+    linear-gradient(180deg, #17301f, #0d1a12);
+}
+.heks__link {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  padding: 0 15%; text-align: center; text-decoration: none; color: var(--tekst);
+}
+.heks__nazwa { font-family: var(--font-naglowki); font-weight: 700; font-size: .95rem; color: var(--akcent); letter-spacing: .01em; line-height: 1.2; }
+.heks__opis { font-size: .76rem; line-height: 1.3; color: var(--tekst-2); }
+.heks:hover { --ramka: var(--zar-2); filter: drop-shadow(0 0 12px rgba(255, 122, 47, .5)); }
+.heks:hover .heks__nazwa { color: #fff; }
+/* clip-path przycina obrys focusu, więc focus to bursztynowa ramka heksa */
+.heks:has(.heks__link:focus-visible) { --ramka: var(--focus); background: var(--focus); }
+.heks__link:focus-visible { outline: none; }
+.heks__link:focus-visible .heks__nazwa { color: #fff; text-decoration: underline; }
+@media (max-width: 40rem) {
+  .plaster { --s: 8.6rem; --m: .2rem; }
+  .heks__opis { display: none; }
+}
+
+/* Od 48rem: stałe rzędy 5 / 6 / 5 (16 heksów = 16 modułów; tylko .plaster--pelny).
+   Siatka ma 12 kolumn po pół heksa; rzędy po 5 zaczynają się o pół heksa dalej,
+   a rzędy nachodzą na siebie o 1/4 wysokości — powstaje plaster miodu. */
+@media (min-width: 48rem) {
+  .plaster--pelny { display: block; --s: min(10.5rem, calc((100vw - 5rem) / 6.4)); --g: .55rem; --h: calc(var(--s) * 1.1547); }
+  .plaster--pelny .plaster__siatka {
+    display: grid; justify-content: center; font-size: 1rem;
+    grid-template-columns: repeat(12, calc((var(--s) + var(--g)) / 2));
+    grid-template-rows: repeat(3, calc(var(--h) * .75 + var(--g) * .866));
+    padding-bottom: calc(var(--h) * .25);
+  }
+  .plaster--pelny .plaster__siatka::before { display: none; }
+  .plaster--pelny .heks { margin: 0; justify-self: center; align-self: start; }
+  .plaster--pelny .heks:nth-child(1) { grid-row: 1; grid-column: 2 / span 2; }
+  .plaster--pelny .heks:nth-child(2) { grid-row: 1; grid-column: 4 / span 2; }
+  .plaster--pelny .heks:nth-child(3) { grid-row: 1; grid-column: 6 / span 2; }
+  .plaster--pelny .heks:nth-child(4) { grid-row: 1; grid-column: 8 / span 2; }
+  .plaster--pelny .heks:nth-child(5) { grid-row: 1; grid-column: 10 / span 2; }
+  .plaster--pelny .heks:nth-child(6) { grid-row: 2; grid-column: 1 / span 2; }
+  .plaster--pelny .heks:nth-child(7) { grid-row: 2; grid-column: 3 / span 2; }
+  .plaster--pelny .heks:nth-child(8) { grid-row: 2; grid-column: 5 / span 2; }
+  .plaster--pelny .heks:nth-child(9) { grid-row: 2; grid-column: 7 / span 2; }
+  .plaster--pelny .heks:nth-child(10) { grid-row: 2; grid-column: 9 / span 2; }
+  .plaster--pelny .heks:nth-child(11) { grid-row: 2; grid-column: 11 / span 2; }
+  .plaster--pelny .heks:nth-child(12) { grid-row: 3; grid-column: 2 / span 2; }
+  .plaster--pelny .heks:nth-child(13) { grid-row: 3; grid-column: 4 / span 2; }
+  .plaster--pelny .heks:nth-child(14) { grid-row: 3; grid-column: 6 / span 2; }
+  .plaster--pelny .heks:nth-child(15) { grid-row: 3; grid-column: 8 / span 2; }
+  .plaster--pelny .heks:nth-child(16) { grid-row: 3; grid-column: 10 / span 2; }
+}
+/* Mało heksów (gość: 2–5 modułów): jeden wyśrodkowany rząd, który zawija się na telefonie. */
+.plaster--maly .plaster__siatka { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; font-size: 1rem; }
+.plaster--maly .plaster__siatka::before { display: none; }
+.plaster--maly .heks { margin: 0; }
+
+@media (min-width: 48rem) and (max-width: 68rem) {
+  .plaster--pelny .heks__opis { display: none; }
+  .plaster--pelny .heks__nazwa { font-size: .85rem; }
+}
+
+/* Przycisk powrotu na start (każda strona poza startem) */
+.wroc-start {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: .5rem;
+  margin: 0 0 1rem; padding: .45rem 1.25rem .45rem 1rem;
+  color: var(--akcent-ciemny); font-weight: 700; text-decoration: none; letter-spacing: .02em;
+}
+.wroc-start::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(0 50%, .9rem 0, 100% 0, 100% 100%, .9rem 100%);
+  background: linear-gradient(180deg, var(--akcent), var(--akcent-2));
+}
+.wroc-start:hover::before { background: linear-gradient(180deg, var(--zar-2), var(--zar)); }
+.wroc-start__ikona { width: 1.05rem; height: 1.05rem; }
+
+/* =====================================================================
+   Szuflada logowania — szafirowy granat ze złotem, przechodzący
+   w smoczą zieleń i żar u dołu. Kontrasty: tekst 14:1, złoto 9.4:1,
+   ramki pól 4.7:1, biały na przyciskach ≥ 5.3:1.
+   ===================================================================== */
+:root {
+  --szafir-granat: #0e1f45;
+  --szafir-pole: #13254d;
+  --szafir-niebieski: #2350c4;
+  --szafir-blekit: #8fb4ff;
+  --szafir-ramka: #6f8fd6;
+  --szafir-zloto: #e8c25a;
+  --szafir-zloto-2: #b8892a;
+}
+
+/* Uchwyt w prawym górnym rogu (w nagłówku) */
+.naglowek__akcje { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.szuflada-uchwyt {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .4rem .9rem; text-decoration: none; color: #f3e3b0;
+  background: linear-gradient(90deg, #1a3a8a, #12306e 60%, #145a32);
+  border: 2px solid var(--szafir-zloto); border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  transition: box-shadow .15s;
+}
+.szuflada-uchwyt:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 0 14px rgba(255, 122, 47, .35); }
+.szuflada-uchwyt[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(232, 194, 90, .35); }
+.szuflada-uchwyt__ikona { width: 1.2rem; height: 1.2rem; color: var(--szafir-zloto); flex: none; }
+.szuflada-uchwyt__tekst { font-family: var(--font-naglowki); font-weight: 700; letter-spacing: .08em; font-size: .85rem; }
+@media (max-width: 30rem) { .szuflada-uchwyt__tekst { display: none; } .szuflada-uchwyt { padding: .4rem .55rem; } }
+
+/* Tło pod szufladą */
+.szuflada-tlo { position: fixed; inset: 0; z-index: 45; background: rgba(4, 8, 18, .6); }
+
+/* Sama szuflada */
+.szuflada {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+  width: min(24rem, 92vw); overflow-y: auto;
+  padding: 1.25rem 1.4rem 2rem;
+  color: var(--tekst);
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 108%, rgba(255, 122, 47, .22), transparent 70%),
+    radial-gradient(circle at 50% 100%, transparent 56%, rgba(143, 180, 255, .06) 59%, transparent 66%) 0 0 / 22px 13px,
+    linear-gradient(170deg, #142c66 0%, var(--szafir-granat) 40%, #0c2a2a 75%, #0f2618 100%);
+  border-left: 3px solid;
+  border-image: linear-gradient(180deg, var(--szafir-zloto), var(--szafir-zloto-2) 55%, var(--zar)) 1;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, .6);
+  transform: translateX(105%);
+  transition: transform .25s ease;
+}
+.szuflada--otwarta { transform: none; }
+.szuflada__naglowek { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 1px solid rgba(232, 194, 90, .35); }
+.szuflada__naglowek h2 { margin: 0; color: var(--szafir-zloto); font-size: 1.35rem; }
+.szuflada__naglowek h2::before { background: linear-gradient(160deg, var(--szafir-blekit), var(--szafir-niebieski)); }
+.szuflada .przycisk--ikona { border-color: var(--szafir-ramka); color: var(--tekst); }
+.szuflada .przycisk--ikona:hover { border-color: var(--szafir-zloto); color: var(--szafir-zloto); }
+
+/* Formularz logowania (w szufladzie i na stronie /logowanie/) */
+.logowanie .grupa-pol, .logowanie fieldset { background: none; border: 0; box-shadow: none; padding: 0; }
+.logowanie label { color: #dbe5fb; }
+.logowanie input:not([type="checkbox"]) { background: var(--szafir-pole); border-color: var(--szafir-ramka); color: var(--tekst); }
+.logowanie input:not([type="checkbox"]):focus-visible { border-color: var(--szafir-zloto); }
+.logowanie input[type="checkbox"] { accent-color: var(--szafir-zloto); }
+.logowanie .przycisk:not(.przycisk--drugorzedny) {
+  width: 100%; justify-content: center; color: #fff; border-color: var(--szafir-zloto);
+  background: linear-gradient(90deg, var(--szafir-niebieski), #1b7a43);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.logowanie .przycisk:not(.przycisk--drugorzedny):hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 3px rgba(232, 194, 90, .25), 0 0 18px rgba(255, 122, 47, .3); }
+.logowanie .przycisk--drugorzedny { color: var(--szafir-blekit); border-color: var(--szafir-ramka); }
+.logowanie .akcje { flex-wrap: wrap; }
+.logowanie__uwaga { color: #b9c8e6; margin-top: 1rem; }
+.logowanie .komunikat--info { background: rgba(35, 80, 196, .18); border-color: var(--szafir-blekit); }
+
+.logowanie-strona {
+  max-width: 26rem; margin: 1rem auto; padding: 1.5rem;
+  background: linear-gradient(170deg, #142c66, var(--szafir-granat) 45%, #0f2618);
+  border: 1px solid var(--szafir-ramka); border-top: 3px solid var(--szafir-zloto); border-radius: var(--promien);
+}
+.logowanie-strona h1 { color: var(--szafir-zloto); }
+
+/* =====================================================================
+   Poziomy dostępu: wizytówka, 403, etykieta widoczności, Dostępy, podgląd roli.
+   Kontrasty: --tekst na --pow 14.9:1, --tekst-2 na --pow 8.1:1,
+   --zar-2 na --pow-2 9.6:1 (etykieta), obwódka --zar na --pow 6.3:1.
+   ===================================================================== */
+.odmowa { max-width: 32rem; margin: 3rem auto; text-align: center; }
+.odmowa h1::after { left: 50%; transform: translateX(-50%); }
+.odmowa p { color: var(--tekst-2); }
+.widocznosc {
+  display: inline-flex; align-items: center; gap: .45rem; margin: 0 0 .9rem;
+  padding: .25rem .7rem; font-size: .85rem; color: var(--zar-2);
+  background: var(--pow-2); border: 1px solid var(--zar); border-radius: 999px;
+}
+.widocznosc svg { width: 1rem; height: 1rem; flex: none; }
+.osoba-dostep .formularz { margin-top: .6rem; }
+.osoba-dostep .akcje form { display: inline; }
+.podglad-roli { margin-top: 1.25rem; }
+.podglad-roli fieldset { border: 1px dashed var(--szafir-ramka); border-radius: var(--promien); padding: .75rem; background: none; }
+.podglad-roli legend { color: var(--szafir-zloto); font-size: .85rem; padding: 0 .3rem; }
+.podglad-roli select { width: 100%; margin: .3rem 0 .6rem; background: var(--szafir-pole); border-color: var(--szafir-ramka); color: var(--tekst); }
+
+/* =====================================================================
+   Szuflada agentów — lustro szuflady logowania: uchwyt w lewym dolnym
+   rogu, panel wysuwa się z lewej. Barwy motywu: zieleń i żar.
+   Kontrasty: --tekst na #0f2618 14.6:1, --akcent na --pow 10.2:1,
+   --zar-2 (tytuł) na #0f2618 10.1:1, obwódka uchwytu --zar na --pow 6.3:1.
+   ===================================================================== */
+/* Stos w lewym dolnym rogu: „Start” nad uchwytem „Stan agentów”. */
+.dolne-akcje {
+  position: fixed; z-index: 40;
+  left: calc(.75rem + env(safe-area-inset-left));
+  bottom: calc(.75rem + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+}
+.dolne-akcje .wroc-start { margin: 0; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
+.uchwyt-agentow {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .35rem .7rem .35rem .5rem; text-decoration: none;
+  color: var(--tekst); font-size: .8rem;
+  background: linear-gradient(180deg, var(--pow-2), var(--pow));
+  border: 2px solid var(--zar); border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .55);
+  transition: box-shadow .15s;
+}
+.uchwyt-agentow:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .55), 0 0 14px rgba(255, 122, 47, .45); color: var(--tekst); }
+.uchwyt-agentow[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(255, 179, 71, .4); }
+.uchwyt-agentow__ikona { width: 1.1rem; height: 1.1rem; color: var(--akcent); flex: none; }
+.uchwyt-agentow__tekst { font-family: var(--font-naglowki); font-weight: 700; letter-spacing: .06em; }
+/* Na telefonie sama ikona — uchwyt nie zasłania treści ani przycisków. */
+@media (max-width: 30rem) {
+  .uchwyt-agentow { padding: .4rem; }
+  .uchwyt-agentow__tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Miejsce na uchwyt pod treścią, żeby nie przykrywał ostatnich przycisków. */
+body.ma-dolne-akcje .tresc { padding-bottom: 6.5rem; }
+
+.szuflada--lewa {
+  right: auto; left: 0;
+  transform: translateX(-105%);
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 108%, rgba(255, 122, 47, .22), transparent 70%),
+    linear-gradient(190deg, #0f2618 0%, var(--pow) 55%, var(--tlo) 100%);
+  border-left: 0; border-right: 3px solid;
+  border-image: linear-gradient(180deg, var(--akcent), var(--akcent-2) 55%, var(--zar)) 1;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, .6);
+}
+.szuflada--lewa.szuflada--otwarta { transform: none; }
+.szuflada--lewa .szuflada__naglowek { border-bottom-color: rgba(255, 122, 47, .4); }
+.szuflada--lewa .szuflada__naglowek h2 { color: var(--zar-2); }
+.szuflada--lewa .szuflada__naglowek h2::before { background: linear-gradient(160deg, var(--zar-2), var(--zar)); }
+.szuflada--lewa .przycisk--ikona { border-color: var(--obr-pole); }
+.szuflada--lewa .przycisk--ikona:hover { border-color: var(--zar); color: var(--zar-2); }
+.szuflada--lewa .siatka--2 { grid-template-columns: 1fr; }
+.szuflada--lewa .karta h2 { font-size: 1.05rem; }
+.szuflada__stopka { margin-top: 1rem; }
+
+body.szuflada-aktywna { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .szuflada, .szuflada-uchwyt, .uchwyt-agentow { transition: none; } }
+@media print { .szuflada, .szuflada-uchwyt, .szuflada-tlo, .dolne-akcje { display: none !important; } }
+
+/* Start niezalogowanego: dwa panele dla gości (tekst --tekst-2 na --tlo 9.2:1). */
+.start-goscie__uwaga { text-align: center; color: var(--tekst-2); }
+
+
+/* ---------------------------------------------------------------------------
+   Dla rekrutera: uchwyt (zieleń + żar), szuflada i strona /o-projekcie/.
+   Tekst #e9f5ec na #14321f 12.6:1; --akcent na --pow ≥ 7:1.
+   --------------------------------------------------------------------------- */
+.szuflada-uchwyt--rekruter {
+  color: #e9f5ec;
+  background: linear-gradient(90deg, #14321f, #1d4a2c);
+  border-color: var(--zar);
+}
+.szuflada-uchwyt--rekruter .szuflada-uchwyt__ikona { color: var(--zar-2); }
+.szuflada--rekruter {
+  background:
+    radial-gradient(120% 50% at 100% 100%, rgba(255, 122, 47, .14), transparent 60%),
+    linear-gradient(180deg, #112418 0%, #0b150e 100%);
+  border-left: 2px solid var(--zar);
+}
+.szuflada--rekruter .szuflada__naglowek h2 { color: var(--akcent); }
+.rekruter p { color: var(--tekst); }
+.rekruter__stos { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 1rem 0; padding: 0; }
+.rekruter__stos li {
+  padding: .2rem .55rem; font-size: .8rem; color: var(--akcent);
+  border: 1px solid rgba(95, 220, 127, .45); border-radius: 999px; background: rgba(95, 220, 127, .07);
+}
+.rekruter__punkty { margin: 0; padding-left: 1.1rem; color: var(--tekst-2); font-size: .92rem; }
+.rekruter__punkty li + li { margin-top: .45rem; }
+
+.rekruter-liczby { margin-bottom: 1.5rem; list-style: none; padding: 0; }
+.rekruter-spis { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0 0 1.5rem; padding: .6rem 0; border-block: 1px solid var(--obr); }
+.rekruter-spis a { font-size: .9rem; }
+.rekruter-lista { padding-left: 1.1rem; max-width: 60rem; }
+.rekruter-lista li + li { margin-top: .6rem; }
+.rekruter-lista strong, .rekruter-moduly strong { color: var(--akcent); }
+.rekruter-moduly { columns: 2 22rem; column-gap: 2rem; padding-left: 1.1rem; }
+.rekruter-moduly li { break-inside: avoid; margin-bottom: .4rem; }
+.rekruter-schemat { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1.4rem; max-width: 40rem; }
+.rekruter-schemat > li { position: relative; display: flex; flex-direction: column; gap: .2rem; text-align: center; }
+.rekruter-schemat > li span { color: var(--tekst-2); font-size: .9rem; }
+.rekruter-schemat > li + li::before {
+  content: "▼"; position: absolute; top: -1.3rem; left: 50%; transform: translateX(-50%);
+  color: var(--zar); font-size: .8rem; line-height: 1;
+}
+.rekruter-schemat__para { display: grid !important; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left !important; }
+@media (max-width: 34rem) { .rekruter-schemat__para { grid-template-columns: 1fr; } }
+
+
+/* ---------------------------------------------------------------------------
+   Plan budowy (szuflada i strona): odhaczanie kroków.
+   --------------------------------------------------------------------------- */
+.uchwyt-planu .uchwyt-agentow__ikona { color: var(--zar-2); }
+.plan-strona { max-width: 48rem; }
+.plan-podsumowanie { margin-bottom: 1rem; }
+.plan-podsumowanie p { margin: .2rem 0; }
+.plan-pasek { height: .5rem; border-radius: 999px; background: var(--pow-2); border: 1px solid var(--obr); overflow: hidden; }
+.plan-pasek span { display: block; height: 100%; background: linear-gradient(90deg, var(--akcent-2), var(--akcent), var(--zar)); }
+.plan-grupa { margin: 0 0 .5rem; padding: 0; }
+.plan-grupa summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .5rem .75rem; cursor: pointer; font-weight: 700;
+}
+.plan-licznik { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--tekst-2); white-space: nowrap; }
+.plan-licznik--gotowe { color: var(--akcent); }
+.plan-licznik--gotowe::before { content: "✓ "; }
+.plan-sekcja { margin: 0 .75rem .6rem; padding: .35rem .6rem .5rem; border: 1px solid var(--obr); border-radius: var(--promien); background: none; box-shadow: none; }
+.plan-sekcja legend { padding: 0 .35rem; font-size: .78rem; letter-spacing: .04em; color: var(--zar-2); }
+.plan-kroki { list-style: none; margin: 0; padding: 0; }
+.plan-kroki code { font-size: .8rem; color: var(--akcent); background: rgba(95, 220, 127, .07); padding: 0 .25rem; border-radius: 3px; }
+.plan-krok__opis { font-size: .88rem; }
+.plan-kroki li + li { margin-top: .25rem; }
+.plan-kroki label { display: flex; align-items: flex-start; gap: .55rem; cursor: pointer; }
+.plan-kroki input { margin-top: .2rem; accent-color: var(--akcent); width: 1.05rem; height: 1.05rem; flex: none; }
+.plan-kroki label:has(input:checked), .plan-kroki label:has(input:checked) code { color: var(--tekst-2); text-decoration: line-through; text-decoration-color: rgba(95, 220, 127, .6); }

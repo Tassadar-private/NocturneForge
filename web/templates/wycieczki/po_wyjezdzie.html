@@ -1,0 +1,12 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Po wyjeździe: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w (zdjecia [str], notatki), form (PoWyjezdzieForm). TODO(backend): zapis notatek i zdjęć{% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<h2>Zdjęcia i notatki</h2>
+{% if w.zdjecia %}
+  <ul class="pasek-narzedzi" aria-label="Zdjęcia">{% for z in w.zdjecia %}<li class="karta drobne">🖼 {{ z }}</li>{% endfor %}</ul>
+{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="form-po" przycisk="Zapisz" %}
+<p class="tekst-2">Następnie: <a href="{% url 'wycieczki:rozliczenie' w.id %}">rozliczenie kosztów</a>.</p>
+{% endblock %}

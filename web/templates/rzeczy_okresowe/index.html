@@ -1,0 +1,41 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Rzeczy okresowe{% endblock %}
+{% block content %}
+{% comment %}
+Dziś i zaległe. Kontekst: dzis_zalegle [ZadanieOkresowe], najblizsze [ZadanieOkresowe], kategorie, rodzaje, dawki [Dawka]
+TODO(backend): rzeczy_okresowe.mock.get_today_and_overdue(), get_upcoming(dni), get_dose_schedule()
+{% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Dziś i zaległe</h1>
+  <a class="przycisk" href="{% url 'rzeczy_okresowe:dodaj' %}">+ Dodaj</a>
+</div>
+
+<section class="sekcja" aria-labelledby="h-dzis">
+  <h2 id="h-dzis" class="sr-only">Zadania na dziś i zaległe</h2>
+  <ul class="lista karta">
+    {% for z in dzis_zalegle %}
+      {% include "rzeczy_okresowe/partials/zadanie_pozycja.html" with akcje=True %}
+    {% empty %}
+      <li class="puste">Nic na dziś. 🎉</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="sekcja" aria-labelledby="h-leki">
+  <div class="naglowek-sekcji"><h2 id="h-leki">Dawki dziś</h2><a href="{% url 'rzeczy_okresowe:leki' %}">Wszystkie leki →</a></div>
+  <ul class="lista karta">
+    {% for d in dawki %}{% include "rzeczy_okresowe/partials/dawka_pozycja.html" %}{% endfor %}
+  </ul>
+</section>
+
+<section class="sekcja" aria-labelledby="h-najbl">
+  <h2 id="h-najbl">Najbliższe 30 dni</h2>
+  <ul class="lista karta">
+    {% for z in najblizsze %}
+      {% include "rzeczy_okresowe/partials/zadanie_pozycja.html" with akcje=False %}
+    {% empty %}
+      <li class="puste">Brak.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

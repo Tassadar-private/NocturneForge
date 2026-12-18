@@ -1,0 +1,13 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Zwrot: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w (Wypozyczenie), form (ZwrotForm). TODO(backend): close_loan(id, cleaned_data){% endcomment %}
+{% url 'magazyn:wypozyczenia' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Wypożyczenia" sekcja_url=u biezaca="Zwrot" %}
+<h1>Zwrot: {{ w.nazwa }}</h1>
+<dl class="lista-def">
+  <div><dt>Osoba</dt><dd>{{ w.kontakt|osoba_skrot }}</dd></div>
+  <div><dt>Wydano</dt><dd>{{ w.data_wydania|date:"d.m.Y" }}</dd></div>
+  <div><dt>Stan przy wydaniu</dt><dd>{{ w.stan_przy_wydaniu|default:"—" }}</dd></div>
+</dl>
+{% include "wspolne/partials/formularz.html" with przycisk="Zamknij wypożyczenie" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% comment %}Fragment: koszty roczne. Kontekst: rok, pozycje [PozycjaKosztu], sumy, razem, kategorie{% endcomment %}
+<div id="koszty" aria-live="polite">
+  <div class="statystyki">
+    <div class="statystyka"><span class="statystyka__wartosc">{{ razem|pln:0 }}</span><span class="statystyka__opis">razem w {{ rok }}</span></div>
+    <div class="statystyka"><span class="statystyka__wartosc">{{ pozycje|length }}</span><span class="statystyka__opis">pozycji z kosztem</span></div>
+  </div>
+  <h2>Wg kategorii</h2>
+  <div class="slupki karta">
+    {% for nazwa, kwota, proc in sumy %}
+      <div class="slupek"><span>{{ nazwa }}</span><span class="slupek__pasek" aria-hidden="true"><span style="width:{{ proc }}%"></span></span><span>{{ kwota|pln:0 }}</span></div>
+    {% endfor %}
+  </div>
+  <h2>Pozycje</h2>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th scope="col">Zadanie</th><th scope="col">Kategoria</th><th scope="col" class="liczba">Kwota / rok</th></tr></thead>
+    <tbody>{% for p in pozycje %}<tr><td>{{ p.zadanie }}</td><td>{{ kategorie|get_item:p.kategoria }}</td><td class="liczba">{{ p.kwota|pln }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>

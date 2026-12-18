@@ -1,0 +1,13 @@
+/* Moduł jedzenie: zmiana makro i plan tygodnia. */
+.makro-uklad { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.makro-suwak { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: .25rem .75rem; align-items: center; }
+.makro-suwak > label[for^="suwak-"] { grid-column: 1; }
+.makro-suwak > input[type="range"] { grid-column: 1; grid-row: 2; }
+.makro-suwak > label:not([for^="suwak-"]) { grid-column: 2; grid-row: 1; font-size: .85em; }
+.makro-suwak > input[type="number"] { grid-column: 2; grid-row: 2; }
+.makro-suwak > .errorlist { grid-column: 1 / -1; }
+.podglad tr.zmieniony td { background: color-mix(in srgb, var(--akcent) 12%, transparent); }
+.podglad.htmx-request { opacity: .6; transition: opacity .2s; }
+.plan-dni { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.tabela--formularz select, .tabela--formularz input { width: 100%; }
+@media (max-width: 52rem) { .makro-uklad { grid-template-columns: 1fr; } }

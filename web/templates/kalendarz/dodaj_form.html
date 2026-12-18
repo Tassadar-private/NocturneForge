@@ -1,0 +1,17 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}{{ nazwa_rodzaju }}{% endblock %}
+{% block content %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'kalendarz:index' %}">Kalendarz</a></li>
+  <li><a href="{% url 'kalendarz:dodaj' %}">Dodaj</a></li>
+  <li aria-current="page">{{ nazwa_rodzaju }}</li>
+</ol></nav>
+<h1>{{ nazwa_rodzaju }}</h1>
+<ol class="kroki" aria-label="Przebieg zapisu">
+  <li aria-current="step">Formularz</li>
+  <li>Weryfikacja: czas, strefa, duplikaty</li>
+  <li>Sprawdzenie konfliktów</li>
+  <li>Zapis (etag, kolejka)</li>
+</ol>
+{% include "kalendarz/partials/formularz_wydarzenia.html" %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% comment %}Fragment gościa: lista przepisów. Kontekst: przepisy [PrzepisGoscia: id, nazwa, porcje, tagi]{% endcomment %}
+<ul id="przepisy-gosc" class="lista karta">
+  {% for p in przepisy %}
+    <li><a href="{% url 'jedzenie:przepis' p.id %}">{{ p.nazwa }}</a>
+      <span class="drobne">· {{ p.porcje }} porcj{{ p.porcje|pluralize:"a,e" }}{% if p.tagi %} · {{ p.tagi|join:", " }}{% endif %}</span></li>
+  {% empty %}
+    <li class="puste">Brak udostępnionych przepisów.</li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,18 @@
+{% extends "praca/base.html" %}
+{% block title %}Zapisane aplikacje{% endblock %}
+{% block content %}
+{% comment %}Zapisane aplikacje: jedna karta na każdą aplikację. TODO(backend): praca.mock.get_applications(status){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Zapisane aplikacje</h1>
+  <a class="przycisk" href="{% url 'praca:aplikacja_nowa' %}">+ Aplikacja</a>
+</div>
+<form class="pasek-narzedzi" method="get" action="{% url 'praca:aplikacje' %}">
+  <label for="f-status">Status</label>
+  <select id="f-status" name="status" style="max-width:16rem" hx-get="{% url 'praca:aplikacje' %}" hx-trigger="change" hx-target="#aplikacje-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    {% for k, n in statusy.items %}<option value="{{ k }}"{% if k == wybrany %} selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "praca/partials/aplikacje_lista.html" %}
+{% endblock %}

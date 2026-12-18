@@ -1,0 +1,18 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Archiwum gwarancji{% endblock %}
+{% block content %}
+{% comment %}Archiwum: wygasłe i zakończone. TODO(backend): get_warranties(archiwum=True), get_claims(){% endcomment %}
+{% url 'magazyn:gwarancje' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Gwarancje" sekcja_url=u biezaca="Archiwum" %}
+<h1>Archiwum</h1>
+{% include "magazyn/partials/gwarancje_podmenu.html" %}
+<h2>Wygasłe gwarancje</h2>
+<ul class="lista karta">
+  {% for g in gwarancje %}<li><span class="lista__glowne">{{ g.nazwa }}</span><span class="etykieta etykieta--wygasla">wygasła {{ g.koniec_ochrony|date:"d.m.Y" }}</span></li>
+  {% empty %}<li class="puste">Brak.</li>{% endfor %}
+</ul>
+<h2>Zakończone reklamacje</h2>
+<ul class="lista karta">
+  {% for r in zakonczone_reklamacje %}<li><span class="lista__glowne">{{ r.opis }}{% if r.notatka %} — {{ r.notatka }}{% endif %}</span><span class="etykieta {{ r.status|status_klasa }}">{{ statusy_reklamacji|get_item:r.status }}</span></li>
+  {% empty %}<li class="puste">Brak.</li>{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/kalendarz.css' %}?v=2">{% endblock %}
+{% block podmenu %}
+{% comment %}Kalendarz gościa: tylko tydzień i miesiąc (zajęty / wolny).{% endcomment %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Kalendarz">
+  <ul>
+    <li><a href="{% url 'kalendarz:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Tydzień</a></li>
+    <li><a href="{% url 'kalendarz:miesiac' %}"{% if v == 'miesiac' %} aria-current="page"{% endif %}>Miesiąc</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

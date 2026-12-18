@@ -1,0 +1,6 @@
+{% comment %}Skala 1–10 z opisami (okno). Kontekst: skala, w_dialogu. TODO(backend): get_rating_scale(){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Skala ocen 1–10" %}
+<dl class="lista-def">
+  {% for n, opis in skala.items %}<div><dt>{{ n }}</dt><dd>{{ opis }}</dd></div>{% endfor %}
+</dl>
+<p class="drobne">Raz w roku sprawdź skalę na miejscach wzorcowych: <a href="{% url 'wycieczki:kalibracja' %}">kalibracja</a>.</p>

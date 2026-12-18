@@ -1,0 +1,40 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}{{ m.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Miejsce z wizytami i decyzjami przed kolejnym wyjazdem.
+Kontekst: m (Miejsce), oceny [Ocena], ostatnia, stara (bool), dziala, statusy, wrocilbym, typy, kryteria {klucz: nazwa}, skala
+TODO(backend): get_place(id), get_ratings(id)
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'wycieczki:baza' %}">Baza ocen</a></li><li aria-current="page">{{ m.nazwa }}</li>
+</ol></nav>
+<div class="naglowek-strony">
+  <h1>{{ m.nazwa }} <span class="etykieta {% if m.status == 'zamkniete' %}etykieta--blad{% elif m.status == 'do_sprawdzenia' %}etykieta--uwaga{% else %}etykieta--dziala{% endif %}">{{ statusy|get_item:m.status }}</span></h1>
+  <p>{{ typy|get_item:m.typ }} · {{ m.miasto }}{% if m.place_id %} · Place ID: <span class="mono">{{ m.place_id }}</span>{% endif %}</p>
+</div>
+<section class="karta sekcja" aria-labelledby="h-decyzja">
+  <h2 id="h-decyzja">Przed kolejnym wyjazdem</h2>
+  {% include "wycieczki/partials/decyzja_miejsca.html" %}
+</section>
+<section class="sekcja" aria-labelledby="h-wizyty">
+  <div class="naglowek-sekcji"><h2 id="h-wizyty">Wizyty ({{ oceny|length }})</h2>
+    <a class="przycisk przycisk--maly" href="{% url 'wycieczki:ocena' m.typ %}?miejsce={{ m.id }}">+ Oceń kolejną wizytę</a></div>
+  {% for o in oceny %}
+    <article class="karta sekcja" aria-labelledby="o-{{ o.id }}">
+      <h3 id="o-{{ o.id }}" class="bez-marginesu">{{ o.data|date:"d.m.Y" }}: <strong>{{ o.ocena }}/10</strong> <small class="tekst-2">({{ skala|get_item:o.ocena }})</small></h3>
+      <p>Wróciłbym: <strong>{{ wrocilbym|get_item:o.wrocilbym }}</strong> · {{ o.sezon }}{% if o.z_kim %} · z: {{ o.z_kim }}{% endif %}{% if o.zaplacone %} · {{ o.zaplacone|pln }}{% endif %}</p>
+      {% if o.zamowione %}<p class="drobne">Zamówione: {{ o.zamowione }}</p>{% endif %}
+      <div class="slupki" role="list">
+        {% for k, v in o.kryteria.items %}
+          <div class="slupek" role="listitem"><span>{{ kryteria|get_item:k }}</span>
+            <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ v|procent:10 }}%"></span></span><span>{{ v }}/10</span></div>
+        {% endfor %}
+      </div>
+      {% if o.opis %}<p>{{ o.opis }}</p>{% endif %}
+    </article>
+  {% empty %}
+    <p class="puste">Brak ocen.</p>
+  {% endfor %}
+</section>
+{% endblock %}

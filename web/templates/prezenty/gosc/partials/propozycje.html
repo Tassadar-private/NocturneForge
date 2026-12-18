@@ -1,0 +1,23 @@
+{% load prezenty_url %}
+{% comment %}Fragment: propozycje „Nie wiem, co kupić”. Kontekst: form, propozycje | None, token, podglad_wlasciciela, moje_pomysly.{% endcomment %}
+<section id="propozycje" class="sekcja" aria-live="polite">
+  {% if form.errors %}
+    <p class="komunikat komunikat--error" role="alert">Podaj budżet w złotych (liczba nieujemna).</p>
+  {% elif propozycje is not None %}
+    <h2>Propozycje</h2>
+    {% if propozycje %}
+      <div class="siatka siatka--2">
+        {% for p in propozycje %}
+          <article class="karta prez-karta" aria-labelledby="n-{{ p.id }}">
+            <h3 id="n-{{ p.id }}" class="prez-nazwa"><a href="{% purl 'pozycja' p.id %}">{{ p.nazwa }}</a></h3>
+            <p class="tekst-2">{{ p.kategoria }} · {% include "prezenty/partials/cena.html" %}</p>
+            {% if p.notatka %}<p>{{ p.notatka }}</p>{% endif %}
+            {% include "prezenty/gosc/partials/rezerwacja.html" %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="puste">W tym budżecie nic z listy nie pasuje. Zobacz <a href="{% purl 'pomysly' %}">pomysły ogólne</a>.</p>
+    {% endif %}
+  {% endif %}
+</section>

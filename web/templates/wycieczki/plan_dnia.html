@@ -1,0 +1,24 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Plan dnia: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w, dni [(date, [(PunktPlanu, Miejsce|None)])], form (PunktPlanuForm). TODO(backend): get_day_plan(id){% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<h2>Plan dnia: atrakcje i godziny</h2>
+{% for dzien, punkty in dni %}
+  <section class="karta sekcja" aria-labelledby="dz-{{ forloop.counter }}">
+    <h3 id="dz-{{ forloop.counter }}">{{ dzien|date:"l, d.m.Y"|capfirst }}</h3>
+    <ul class="lista">
+      {% for p, m in punkty %}
+        <li><span class="lista__glowne"><strong class="mono">{{ p.godzina|time:"H:i" }}</strong> {{ p.nazwa }}
+          {% if m %}: <a href="{% url 'wycieczki:miejsce' m.id %}">{{ m.nazwa }}</a>{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% empty %}
+  <p class="puste">Najpierw ustal termin w <a href="{% url 'wycieczki:planowanie' w.id %}">planowaniu</a>.</p>
+{% endfor %}
+<section class="sekcja" aria-labelledby="h-dodaj">
+  <h2 id="h-dodaj">Dodaj punkt</h2>
+  {% include "wspolne/partials/formularz.html" with form_id="form-punkt" przycisk="Dodaj" %}
+</section>
+{% endblock %}

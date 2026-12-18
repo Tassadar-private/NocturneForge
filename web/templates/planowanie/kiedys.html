@@ -1,0 +1,8 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Kiedyś / może{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): planowanie.mock.get_tasks("kiedys"){% endcomment %}
+<h1>Kiedyś / może</h1>
+<p class="tekst-2">Rzeczy niepilne. Przejrzyj je przy przeglądzie tygodnia.</p>
+<ul class="lista karta">{% for z in zadania %}{% include "planowanie/partials/zadanie.html" %}{% empty %}<li class="puste">Pusto.</li>{% endfor %}</ul>
+{% endblock %}

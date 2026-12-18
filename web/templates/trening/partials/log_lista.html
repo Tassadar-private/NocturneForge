@@ -1,0 +1,27 @@
+{% comment %}Fragment: lista treningów z filtrem. Kontekst: logi, typ, typy, bez_filtra (bool){% endcomment %}
+{% url 'trening:log' as baza %}
+<div id="log-lista">
+  {% if not bez_filtra %}
+  <div class="pasek-narzedzi" role="group" aria-label="Filtr rodzaju">
+    <a class="przycisk przycisk--maly{% if typ %} przycisk--drugorzedny{% endif %}" href="{{ baza }}" hx-get="{{ baza }}"
+       hx-target="#log-lista" hx-swap="outerHTML" hx-push-url="true"{% if not typ %} aria-current="true"{% endif %}>Wszystko</a>
+    {% for k, nazwa in typy.items %}{% if k != "wolne" %}
+      <a class="przycisk przycisk--maly{% if typ != k %} przycisk--drugorzedny{% endif %}" href="{{ baza }}?typ={{ k }}" hx-get="{{ baza }}?typ={{ k }}"
+         hx-target="#log-lista" hx-swap="outerHTML" hx-push-url="true"{% if typ == k %} aria-current="true"{% endif %}>{{ nazwa }}</a>
+    {% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  <ul class="lista karta">
+    {% for l in logi %}
+      <li>
+        <span class="lista__glowne">
+          <a href="{% url 'trening:log_wpis' l.id %}" hx-get="{% url 'trening:log_wpis' l.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ l.data|date:"d.m.Y" }}: {{ typy|get_item:l.typ }}</a>
+          <br><small>{% for c in l.cwiczenia %}{% include "trening/partials/cwiczenie.html" %}{% if not forloop.last %}; {% endif %}{% endfor %}</small>
+        </span>
+        <span class="lista__meta">{{ l.czas_min }} min · samopoczucie {{ l.samopoczucie }}/5</span>
+      </li>
+    {% empty %}
+      <li class="puste">Brak treningów.</li>
+    {% endfor %}
+  </ul>
+</div>

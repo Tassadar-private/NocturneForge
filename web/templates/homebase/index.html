@@ -1,0 +1,33 @@
+{% extends "homebase/base.html" %}
+{% block title %}HomeBase: dziś w domu{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: pozycje [PozycjaDashboardu], baza (LokalizacjaBazowa)
+TODO(backend): homebase.mock.get_today_dashboard(), get_base_location()
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Dziś w domu</h1>
+  <p>{{ baza.adres }} · strefa {{ baza.strefa_czasowa }}</p>
+</div>
+<ul class="siatka" style="list-style:none;padding:0">
+  {% for p in pozycje %}
+    <li class="karta karta--link{% if p.pilne %} karta--uwaga{% endif %}">
+      <a href="{% url p.modul|add:':index' %}">{{ p.tytul }}</a>
+      <p>{{ p.szczegol }}</p>
+      {% if p.pilne %}<p><span class="etykieta etykieta--uwaga">wymaga uwagi</span></p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>
+<section class="sekcja" aria-labelledby="h-powiazania">
+  <h2 id="h-powiazania">Powiązane moduły</h2>
+  <p class="flex">
+    <a href="{% url 'kalendarz:index' %}">Kalendarz</a>
+    <a href="{% url 'jedzenie:index' %}">Jedzenie</a>
+    <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a>
+    <a href="{% url 'magazyn:index' %}">Magazyn</a>
+    <a href="{% url 'wycieczki:index' %}">Wycieczki</a>
+    <a href="{% url 'elektronika:index' %}">Elektronika</a>
+    <a href="{% url 'wspolne:agenci' %}">Security / agenci</a>
+  </p>
+</section>
+{% endblock %}

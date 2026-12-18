@@ -1,0 +1,10 @@
+{% load prezenty_url %}
+{% comment %}Wynik cofnięcia rezerwacji. Kontekst: komunikat, w_dialogu, token.{% endcomment %}
+<section class="wynik-zapisu" role="status" aria-live="polite">
+  <p class="komunikat komunikat--warning"><strong>{{ komunikat }}</strong></p>
+  <p>Rezerwacja cofnięta — pozycja jest znowu wolna.</p>
+  <p class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{% purl 'index' %}">Wróć do listy</a>
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Zamknij</button>{% endif %}
+  </p>
+</section>

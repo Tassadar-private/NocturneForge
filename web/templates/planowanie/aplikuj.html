@@ -1,0 +1,9 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Aplikacja: {{ o.stanowisko }}{% endblock %}
+{% block content %}
+{% comment %}Dopasowanie CV pod ofertę → aplikacja wysłana (data, link, kontakt, status). TODO(backend): zapis aplikacji (create_application){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:oferty' %}">Oferty</a></li><li><a href="{% url 'planowanie:oferta' o.id %}">{{ o.stanowisko }}</a></li><li aria-current="page">Aplikacja</li></ol></nav>
+<h1>Dopasowanie CV: {{ o.stanowisko }}</h1>
+{% if ocena.braki %}<p class="komunikat komunikat--info">Braki w wymaganiach: {{ ocena.braki|join:", " }}. Podkreśl pokrewne doświadczenie.</p>{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="aplikuj-form" przycisk="Zapisz aplikację" %}
+{% endblock %}

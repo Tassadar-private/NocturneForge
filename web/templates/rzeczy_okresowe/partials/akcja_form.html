@@ -1,0 +1,7 @@
+{% comment %}Okno akcji: zrobione / przełóż / pomiń. Kontekst: z, form (AkcjaForm), w_dialogu{% endcomment %}
+<div id="akcja-zadania">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul=z.nazwa %}
+  <p class="tekst-2">Termin: {{ z.nastepny_termin|date:"d.m.Y" }}</p>
+  {% url 'rzeczy_okresowe:akcja' z.id as akcja_url %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-akcja" akcja=akcja_url cel="#akcja-zadania" przycisk="Zapisz" %}
+</div>

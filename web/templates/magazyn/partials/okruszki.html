@@ -1,0 +1,6 @@
+{% comment %}Okruszki. Kontekst: sekcja_url, sekcja (nazwa), biezaca{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'magazyn:index' %}">Magazyn</a></li>
+  {% if sekcja %}<li><a href="{{ sekcja_url }}">{{ sekcja }}</a></li>{% endif %}
+  <li aria-current="page">{{ biezaca }}</li>
+</ol></nav>

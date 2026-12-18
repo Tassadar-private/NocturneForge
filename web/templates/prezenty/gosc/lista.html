@@ -1,0 +1,39 @@
+{% extends "prezenty/gosc/base.html" %}
+{% load prezenty_url %}
+{% block title %}Lista życzeń{% endblock %}
+{% block content %}
+{% comment %}
+Widok gościa. Kontekst: pozycje [PomyslGoscia], filtr (FiltrGosciaForm), okazja (Okazja), preferencje (Preferencje),
+pusta, token, podglad_wlasciciela, moje_pomysly {pomysl_id: rezerwacja_id}.
+TODO(backend): prezenty.mock.get_gift_ideas_guest(), get_next_occasion(), get_preferences()
+{% endcomment %}
+<header class="naglowek-strony">
+  <h1>Lista życzeń</h1>
+  {% if not podglad_wlasciciela %}<p>Wybierz coś z listy i kliknij „Kupuję to” — inni goście zobaczą, że pozycja jest zajęta. Solenizant tego nie widzi.</p>{% endif %}
+</header>
+{% if okazja %}
+  <p class="karta prez-okazja"><strong>Najbliższa okazja:</strong> {{ okazja.nazwa }}, {{ okazja.data|date:"j E" }}
+    {% if okazja.za_dni == 0 %}(dziś){% else %}(za {{ okazja.za_dni }} dni){% endif %}</p>
+{% endif %}
+{% if pusta %}
+  <p class="puste">Lista jest teraz pusta. Zajrzyj do <a href="{% purl 'pomysly' %}">pomysłów ogólnych</a>.</p>
+{% else %}
+  {% purl 'index' as adres_listy %}
+  <form class="pasek-narzedzi" method="get" action="{{ adres_listy }}" hx-get="{{ adres_listy }}"
+        hx-trigger="change, submit" hx-target="#prezenty-lista" hx-swap="outerHTML" hx-push-url="true">
+    <label for="f-kategoria">{{ filtr.kategoria.label }}</label>
+    <select id="f-kategoria" name="kategoria" class="prez-filtr">
+      {% for k, n in filtr.fields.kategoria.choices %}<option value="{{ k }}"{% if filtr.kategoria.value == k %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+    <label for="f-budzet">{{ filtr.budzet.label }}</label>
+    <input id="f-budzet" name="budzet" type="number" min="0" step="1" inputmode="numeric" class="prez-budzet" value="{{ filtr.budzet.value|default_if_none:'' }}">
+    <button class="przycisk przycisk--maly" type="submit">Filtruj</button>
+  </form>
+  {% include "prezenty/gosc/partials/lista.html" %}
+{% endif %}
+<section class="sekcja" aria-labelledby="h-pref">
+  <h2 id="h-pref">Rozmiary i preferencje</h2>
+  {% include "prezenty/gosc/partials/preferencje.html" %}
+</section>
+<p class="drobne">Nie masz pomysłu? <a href="{% purl 'nie_wiem' %}">Nie wiem, co kupić</a> · <a href="{% purl 'mam' %}">Tego już mam</a></p>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}{{ naglowek_strony }}{% endblock %}
+{% block content %}
+{% comment %}Dodawanie pozycji. Kontekst: form (KsiazkaForm|FilmForm|SerialForm|GraForm), kategoria, naglowek_strony, krok_decyzji
+TODO(backend): zapis POZYCJI; uzupełnienie danych z ISBN / TMDB / IGDB / Steam (agent Biblioteka).{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'biblioteka:lista' kategoria %}">{% if kategoria == 'ksiazki' %}Książki{% elif kategoria == 'filmy' %}Filmy i seriale{% else %}Gry{% endif %}</a></li>
+  {% if krok_decyzji %}<li><a href="{% url 'biblioteka:dodaj_ekran' %}">Film czy serial?</a></li>{% endif %}
+  <li aria-current="page">{{ naglowek_strony }}</li>
+</ol></nav>
+<h1>{{ naglowek_strony }}</h1>
+{% if kategoria == 'gry' %}
+  <p class="komunikat komunikat--info">Import biblioteki Steam: <button class="przycisk przycisk--maly" type="button" disabled aria-describedby="steam-info">Importuj ze Steam</button>
+    <span id="steam-info">— wymaga backendu (agent Biblioteka).</span></p>
+{% endif %}
+{% include "wspolne/partials/formularz.html" with form_id="form-pozycja" przycisk="Zapisz" %}
+{% endblock %}

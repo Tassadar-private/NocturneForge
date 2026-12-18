@@ -1,0 +1,32 @@
+{% extends "prezenty/base.html" %}
+{% block title %}Linki dla gości · Prezenty{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: wiersze [{link: LinkDlaGosci, url, uniewazniony}].
+TODO(backend): prezenty.mock.get_guest_links(), get_revoked_links(). Token: prezenty.tokeny.utworz_token(link).
+{% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Linki dla gości</h1>
+  <a class="przycisk" href="{% url 'prezenty:link_dodaj' %}" hx-get="{% url 'prezenty:link_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Nowy link</a>
+</div>
+<p class="drobne">Link otwiera listę życzeń bez logowania (tylko w Prezentach). Po upływie ważności albo unieważnieniu pokazuje „Link wygasł lub jest nieprawidłowy”.</p>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <caption class="sr-only">Linki dla gości</caption>
+    <thead><tr><th scope="col">Etykieta</th><th scope="col">Utworzono</th><th scope="col">Ważny do</th><th scope="col">Adres</th><th scope="col">Akcje</th></tr></thead>
+    <tbody>
+      {% for w in wiersze %}
+        <tr>
+          <td>{{ w.link.etykieta }}</td>
+          <td>{{ w.link.utworzono|date:"d.m.Y" }}</td>
+          <td>{{ w.link.wazny_do|date:"d.m.Y" }}</td>
+          <td>{% if w.uniewazniony %}<span class="etykieta etykieta--szary">unieważniony</span>{% else %}<input class="prez-url" type="text" readonly value="{{ w.url }}" aria-label="Adres linku {{ w.link.etykieta }}">{% endif %}</td>
+          <td>{% if not w.uniewazniony %}<a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'prezenty:link_uniewaznij' w.link.id %}" hx-get="{% url 'prezenty:link_uniewaznij' w.link.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Unieważnij</a>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="puste">Brak linków.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+# Worker: flowy Prefect, agenci modułów, integracje zewnętrzne
+-r base.txt
+
+prefect==3.9.6
+
+# Google: Kalendarz (syncToken), Gmail (tylko odczyt)
+google-api-python-client==2.202.0
+google-auth==2.63.1
+google-auth-oauthlib==1.5.0
+# Push na telefon: FCM HTTP v1 API wywoływane przez httpx z tokenem z google-auth.
+# Bez firebase-admin, bo wymaga dokładnie httpx==0.28.1.
+
+# Azure: kopia plików w Blob, OCR paragonów
+azure-identity==1.27.0
+azure-storage-blob==12.31.1
+azure-ai-documentintelligence==1.0.2
+
+# Scrapery ofert (nieruchomości, działki, praca)
+beautifulsoup4==4.15.0
+lxml==6.2.1

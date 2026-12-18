@@ -1,0 +1,34 @@
+{% extends "projekty/base.html" %}
+{% block title %}Kombucza: {{ nazwa_kroku }}{% endblock %}
+{% block content %}
+{% comment %}
+Jeden krok cyklu kombuczy. Kontekst: slug, nazwa_kroku, kroki, partia, form (opcjonalnie),
+lista / brakujace (sprawdzenie, dokup). POST → „Zapis niezaimplementowany (backend)”.
+TODO(backend): zapis kroku (save_batch_step) — patrz BACKEND_TODO.md
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'projekty:index' %}">Projekty</a></li>
+  <li><a href="{% url 'projekty:kombucza' %}">Kombucza</a></li>
+  <li aria-current="page">{{ nazwa_kroku }}</li>
+</ol></nav>
+<h1>{{ nazwa_kroku }}</h1>
+{% include "projekty/partials/kroki_cyklu.html" %}
+{% include "projekty/partials/instrukcja.html" %}
+{% if form %}
+  <div id="krok-form">
+    {% if slug == "kontrola" %}
+      {% include "wspolne/partials/formularz.html" with form_id="form-pomiar" przycisk="Zapisz pomiar" %}
+      <section class="karta" aria-labelledby="h-podp" style="margin-top:1rem;max-width:46rem">
+        <h2 id="h-podp">Podpowiedź</h2>
+        <div id="podpowiedz" aria-live="polite"
+             hx-get="{% url 'projekty:podpowiedz' %}" hx-trigger="load, change from:body delay:200ms, keyup from:#id_ph delay:400ms"
+             hx-include="#form-pomiar" hx-swap="innerHTML">
+          <p class="tekst-2">Wpisz pH, aby zobaczyć następny krok.</p>
+        </div>
+      </section>
+    {% else %}
+      {% include "wspolne/partials/formularz.html" with form_id="form-krok" przycisk="Zapisz" %}
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

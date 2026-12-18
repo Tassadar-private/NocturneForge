@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Projekty">
+  <ul>
+    <li><a href="{% url 'projekty:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Wszystkie projekty</a></li>
+    <li><a href="{% url 'projekty:kombucza' %}"{% if v == 'kombucza' or v == 'krok' %} aria-current="page"{% endif %}>Kombucza: cykl</a></li>
+    <li><a href="{% url 'projekty:dziennik' %}"{% if v == 'dziennik' %} aria-current="page"{% endif %}>Dziennik partii</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

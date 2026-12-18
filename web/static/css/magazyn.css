@@ -1,0 +1,11 @@
+/* Magazyn: karta przedmiotu, podpowiedzi. */
+.mag-karta__tytul { font-size: 1.5rem; margin-top: 0; }
+.mag-sciezka { font-weight: 700; font-size: 1.05rem; }
+.mag-zdjecia { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+.mag-zdjecia li { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.mag-zdjecie { display: grid; place-items: center; width: 6rem; height: 4.5rem; border-radius: 8px; background: var(--pow-3); border: 1px solid var(--obr); font-size: 1.6rem; }
+.mag-podpowiedzi { list-style: none; margin: .35rem 0 0; padding: .25rem; border: 1px solid var(--obr); border-radius: 8px; background: var(--pow-2); }
+.mag-podpowiedzi a { display: block; padding: .35rem .5rem; border-radius: 6px; }
+.mag-podpowiedzi a:hover, .mag-podpowiedzi a:focus-visible { background: var(--pow-3); }
+.etykieta--zgloszone { background: var(--tlo-info); color: var(--akcent); border-color: var(--obr-ok); }
+.etykieta--naprawione { background: var(--tlo-ok); color: var(--ok); border-color: var(--obr-ok); }

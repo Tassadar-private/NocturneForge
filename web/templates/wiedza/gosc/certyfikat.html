@@ -1,0 +1,14 @@
+{% extends "wiedza/gosc/base.html" %}
+{% block title %}{{ c.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Certyfikat z portfolio (gość). Kontekst: c (CertyfikatGoscia). TODO(backend): get_portfolio_certificate(slug){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'wiedza:index' %}">Portfolio</a></li><li aria-current="page">{{ c.nazwa }}</li></ol></nav>
+<h1>{{ c.nazwa }}</h1>
+<dl class="lista-def karta">
+  <div><dt>Wystawca</dt><dd>{{ c.dostawca }}</dd></div>
+  <div><dt>Egzamin</dt><dd>{{ c.egzamin }}</dd></div>
+  <div><dt>Zdany</dt><dd>{{ c.zdany|date:"d.m.Y"|default:"—" }}</dd></div>
+  <div><dt>Ważny do</dt><dd>{{ c.wazny_do|date:"d.m.Y"|default:"bezterminowo" }}</dd></div>
+  {% if c.link_odznaki %}<div><dt>Odznaka</dt><dd><a href="{{ c.link_odznaki }}" rel="noopener noreferrer" target="_blank">Zweryfikuj odznakę</a></dd></div>{% endif %}
+</dl>
+{% endblock %}

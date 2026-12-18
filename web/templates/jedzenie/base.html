@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/jedzenie.css' %}">{% endblock %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Jedzenie">
+  <ul>
+    <li><a href="{% url 'jedzenie:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'jedzenie:przepisy' %}"{% if v == 'przepisy' or v == 'przepis' or v == 'przepis_dodaj' or v == 'makro' %} aria-current="page"{% endif %}>Przepisy</a></li>
+    <li><a href="{% url 'jedzenie:produkty' %}"{% if v == 'produkty' %} aria-current="page"{% endif %}>Tabela składników</a></li>
+    <li><a href="{% url 'jedzenie:plan' %}"{% if v == 'plan' %} aria-current="page"{% endif %}>Plan posiłków</a></li>
+    <li><a href="{% url 'jedzenie:spizarnia' %}"{% if v == 'spizarnia' %} aria-current="page"{% endif %}>Spiżarnia i lodówka</a></li>
+    <li><a href="{% url 'jedzenie:zakupy' %}"{% if v == 'zakupy' %} aria-current="page"{% endif %}>Lista zakupów</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

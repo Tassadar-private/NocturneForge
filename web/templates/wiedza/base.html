@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Wiedza">
+  <ul>
+    <li><a href="{% url 'wiedza:index' %}"{% if v == 'index' or v == 'sciezka' or v == 'certyfikat' or v == 'samoocena' %} aria-current="page"{% endif %}>Program nauki</a></li>
+    <li><a href="{% url 'wiedza:umiejetnosci' %}"{% if v == 'umiejetnosci' %} aria-current="page"{% endif %}>Mapa umiejętności</a></li>
+    <li><a href="{% url 'wiedza:platformy' %}"{% if v == 'platformy' %} aria-current="page"{% endif %}>Platformy ćwiczeń</a></li>
+    <li><a href="{% url 'wiedza:homelab' %}"{% if v == 'homelab' %} aria-current="page"{% endif %}>Projekty i homelab</a></li>
+    <li><a href="{% url 'wiedza:runbooki' %}"{% if v == 'runbooki' %} aria-current="page"{% endif %}>Runbooki</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

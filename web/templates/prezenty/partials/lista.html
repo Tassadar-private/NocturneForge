@@ -1,0 +1,30 @@
+{% comment %}Fragment: lista pozycji właściciela. Kontekst: pozycje, zrodla, priorytety. Bez rezerwacji.{% endcomment %}
+<div id="prezenty-lista">
+  {% if pozycje %}
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <caption class="sr-only">Pozycje listy życzeń</caption>
+      <thead><tr><th scope="col">Pozycja</th><th scope="col">Kategoria</th><th scope="col" class="liczba">Cena</th>
+        <th scope="col">Priorytet</th><th scope="col">Źródło</th><th scope="col">Status</th><th scope="col">Akcje</th></tr></thead>
+      <tbody>
+        {% for p in pozycje %}
+          <tr>
+            <td><strong>{{ p.nazwa }}</strong>{% if p.link %}<br><a href="{{ p.link }}" rel="noopener noreferrer" target="_blank">sklep<span class="sr-only"> (nowa karta)</span></a>{% endif %}
+              {% if p.notatka %}<br><small class="tekst-2">{{ p.notatka }}</small>{% endif %}</td>
+            <td>{{ p.kategoria }}</td>
+            <td class="liczba">{% include "prezenty/partials/cena.html" %}</td>
+            <td>{{ priorytety|get_item:p.priorytet }}</td>
+            <td>{{ zrodla|get_item:p.zrodlo }}</td>
+            <td><span class="etykieta prez-status--{{ p.status }}">{{ p.status }}</span></td>
+            <td class="prez-akcje">
+              <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'prezenty:edytuj' p.id %}" hx-get="{% url 'prezenty:edytuj' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Edytuj</a>
+              <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'prezenty:status' p.id %}" hx-get="{% url 'prezenty:status' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Status</a>
+              {% if not p.otrzymany %}<a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'prezenty:otrzymalem' p.id %}" hx-get="{% url 'prezenty:otrzymalem' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Otrzymałem</a>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="puste">Brak pozycji o tym statusie.</p>{% endif %}
+</div>

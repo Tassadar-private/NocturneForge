@@ -1,0 +1,69 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Magazyn{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: ponizej_minimum [Przedmiot], konczace_sie [(Przedmiot, Partia)], po_terminie [Wypozyczenie],
+gwarancje_konczace [Gwarancja], liczba_przedmiotow
+TODO(backend): magazyn.mock.get_low_stock(), get_expiring(dni), get_loans(), get_warranties(), get_items()
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Magazyn</h1>
+  <p>Przedmioty, partie, wypożyczenia i gwarancje.</p>
+</div>
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc">{{ liczba_przedmiotow }}</span><span class="statystyka__opis">przedmiotów</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ ponizej_minimum|length }}</span><span class="statystyka__opis">poniżej minimum</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ konczace_sie|length }}</span><span class="statystyka__opis">kończy się termin (7 dni)</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ po_terminie|length }}</span><span class="statystyka__opis">wypożyczeń po terminie</span></div>
+</div>
+
+<h2>Co chcesz zrobić?</h2>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'magazyn:szukaj' %}"><strong>Szukanie rzeczy</strong><span>Nazwa, skan QR/EAN, filtr.</span></a>
+  <a class="decyzja__opcja" href="{% url 'magazyn:dodaj' %}"><strong>Dodawanie do magazynu</strong><span>Maile, link, paragon, ręcznie, lista zakupów.</span></a>
+  <a class="decyzja__opcja" href="{% url 'magazyn:usun_wybor' %}"><strong>Usuwanie z magazynu</strong><span>Zużycie, wyrzucenie, sprzedaż, korekta.</span></a>
+  <a class="decyzja__opcja" href="{% url 'magazyn:wypozyczenia' %}"><strong>Wypożyczenia</strong><span>Ode mnie i od kogoś, zwroty, terminy.</span></a>
+  <a class="decyzja__opcja" href="{% url 'magazyn:gwarancje' %}"><strong>Rzeczy z gwarancją</strong><span>Terminy ochrony, reklamacje, archiwum.</span></a>
+</div>
+
+<div class="siatka siatka--2">
+  <section class="karta{% if ponizej_minimum %} karta--uwaga{% endif %}" aria-labelledby="h-min">
+    <h2 id="h-min">Poniżej minimum</h2>
+    <ul class="lista">
+      {% for p in ponizej_minimum %}
+        <li><a class="lista__glowne" href="{% url 'magazyn:karta' p.id %}">{{ p.nazwa }}</a>
+          <span class="lista__meta">{{ p.ilosc|liczba:2 }} / min. {{ p.minimum|liczba:2 }} {{ p.jednostka }}</span></li>
+      {% empty %}<li class="puste">Wszystko powyżej minimum.</li>{% endfor %}
+    </ul>
+    <p><a href="{% url 'magazyn:lista_zakupow' %}">Lista zakupów →</a></p>
+  </section>
+  <section class="karta{% if konczace_sie %} karta--uwaga{% endif %}" aria-labelledby="h-term">
+    <h2 id="h-term">Kończy się termin</h2>
+    <ul class="lista">
+      {% for p, b in konczace_sie %}
+        <li><a class="lista__glowne" href="{% url 'magazyn:karta' p.id %}">{{ p.nazwa }}</a>
+          <span class="lista__meta">{{ b.ilosc|liczba:2 }} {{ p.jednostka }}, do {{ b.data_waznosci|date:"d.m.Y" }}</span></li>
+      {% empty %}<li class="puste">Nic nie kończy się w tym tygodniu.</li>{% endfor %}
+    </ul>
+    <p><a href="{% url 'jedzenie:index' %}">Plan posiłków (Jedzenie) →</a></p>
+  </section>
+  <section class="karta{% if po_terminie %} karta--alarm{% endif %}" aria-labelledby="h-wyp">
+    <h2 id="h-wyp">Wypożyczenia po terminie</h2>
+    <ul class="lista">
+      {% for w in po_terminie %}
+        <li><span class="lista__glowne">{{ w.nazwa }} — {{ w.kontakt|osoba_skrot }}</span>
+          <span class="etykieta etykieta--po_terminie">termin {{ w.termin_zwrotu|date:"d.m.Y" }}</span></li>
+      {% empty %}<li class="puste">Brak.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="karta" aria-labelledby="h-gw">
+    <h2 id="h-gw">Kończące się gwarancje</h2>
+    <ul class="lista">
+      {% for g in gwarancje_konczace %}
+        <li><span class="lista__glowne">{{ g.nazwa }}</span><span class="etykieta etykieta--konczy_sie">do {{ g.koniec_ochrony|date:"d.m.Y" }}</span></li>
+      {% empty %}<li class="puste">Brak.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<p class="drobne">Powiązane: <a href="{% url 'finanse:index' %}">Finanse</a> (ceny z partii), <a href="{% url 'homebase:index' %}">HomeBase</a> (pokoje i schowki), <a href="{% url 'wspolne:lokalizacje' %}">drzewo lokalizacji</a>.</p>
+{% endblock %}

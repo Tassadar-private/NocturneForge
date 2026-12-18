@@ -1,0 +1,22 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Wolne terminy{% endblock %}
+{% block content %}
+{% comment %}
+Sprawdzanie dostępności: wolne terminy w zakresie → wybór terminu → formularz (wypełniony).
+TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do)
+{% endcomment %}
+<h1>Wolne terminy</h1>
+<p class="tekst-2">Wybierz zakres i długość. Kliknięcie terminu otwiera formularz z wpisaną datą.</p>
+<form class="filtry" method="get" action="{% url 'kalendarz:wolne' %}"
+      hx-get="{% url 'kalendarz:wolne' %}" hx-target="#sloty" hx-swap="outerHTML" hx-push-url="true">
+  {% for pole in form %}
+    <div class="pole">
+      <label for="{{ pole.id_for_label }}">{{ pole.label }}</label>
+      {{ pole }}
+      {{ pole.errors }}
+    </div>
+  {% endfor %}
+  <div class="pole"><button class="przycisk" type="submit">Sprawdź</button></div>
+</form>
+{% include "kalendarz/partials/sloty.html" %}
+{% endblock %}

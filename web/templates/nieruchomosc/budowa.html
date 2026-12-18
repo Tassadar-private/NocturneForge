@@ -1,0 +1,23 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Budowa{% endblock %}
+{% block content %}
+{% comment %}Kontekst: etapy [EtapBudowy], suma, plan. TODO(backend): get_build_stages(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'nieruchomosc:dom' %}">Własny dom</a></li><li aria-current="page">Budowa / zakup</li></ol></nav>
+<div class="naglowek-sekcji">
+  <h1>Budowa / zakup</h1>
+  <a class="przycisk" href="{% url 'nieruchomosc:budowa_dodaj' %}" hx-get="{% url 'nieruchomosc:budowa_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj etap</a>
+</div>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Etap</th><th scope="col">Wykonawca</th><th scope="col" class="liczba">Koszt plan</th><th scope="col" class="liczba">Koszt fakt.</th><th scope="col">Odbiór</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for e in etapy %}
+        <tr><td>{{ e.nazwa }}</td><td>{{ e.wykonawca }}</td><td class="liczba">{{ e.koszt_plan|pln:0 }}</td><td class="liczba">{{ e.koszt_fakt|pln:0 }}</td>
+          <td>{{ e.odbior|date:"d.m.Y"|default:"—" }}</td><td><span class="etykieta {{ e.status|status_klasa }}">{{ e.status }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row" colspan="2">Razem / budżet</th><td class="liczba wyroznij">{{ suma|pln:0 }}</td><td class="liczba" colspan="3">{{ plan.budzet|pln:0 }}</td></tr></tfoot>
+  </table>
+</div>
+<p><a class="przycisk przycisk--drugorzedny" href="{% url 'nieruchomosc:przeprowadzka' %}">Protokół przeprowadzki →</a></p>
+{% endblock %}

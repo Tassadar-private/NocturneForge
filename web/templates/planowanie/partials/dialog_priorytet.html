@@ -1,0 +1,6 @@
+{% comment %}Okno decyzji „Priorytet?”. Kontekst: pozycja, form (PriorytetForm), w_dialogu{% endcomment %}
+<div id="prio-wrap">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Priorytet?" %}
+  <p><strong>{{ pozycja.tekst }}</strong></p>
+  {% include "wspolne/partials/formularz.html" with form_id="prio-form" cel="#prio-wrap" akcja=request.get_full_path przycisk="Przypisz" %}
+</div>

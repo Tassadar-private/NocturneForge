@@ -1,0 +1,52 @@
+{% comment %}
+Karta przedmiotu: lokalizacja → zdjęcia → status → Co dalej?
+Kontekst: p (Przedmiot), ruchy [Ruch], wypozyczenie (Wypozyczenie|None), gwarancja (Gwarancja|None), typy_ruchu
+{% endcomment %}
+<article class="mag-karta" aria-labelledby="karta-{{ p.id }}">
+  <h2 id="karta-{{ p.id }}" class="mag-karta__tytul">{{ p.nazwa }}</h2>
+  <p><span class="etykieta">{{ p.kategoria }}</span> {% for t in p.tagi %}<span class="etykieta etykieta--szary">#{{ t }}</span> {% endfor %}</p>
+  <div class="siatka siatka--2">
+    <section class="karta" aria-label="Lokalizacja i zdjęcia">
+      <h3>Lokalizacja</h3>
+      <p class="mag-sciezka">{{ p.lokalizacja }}</p>
+      <h3>Zdjęcia przedmiotu i miejsca</h3>
+      {% if p.zdjecia %}
+        <ul class="mag-zdjecia">{% for z in p.zdjecia %}<li><span class="mag-zdjecie" role="img" aria-label="Zdjęcie: {{ z }}">🖼</span><small>{{ z }}</small></li>{% endfor %}</ul>
+      {% else %}<p class="puste">Brak zdjęć.</p>{% endif %}
+    </section>
+    <section class="karta" aria-label="Status">
+      <h3>Status</h3>
+      <dl class="lista-def">
+        <div><dt>Ilość</dt><dd><strong>{{ p.ilosc|liczba:2 }} {{ p.jednostka }}</strong>{% if p.ponizej_minimum %} <span class="etykieta etykieta--uwaga">poniżej minimum ({{ p.minimum|liczba:2 }})</span>{% endif %}</dd></div>
+        <div><dt>Wypożyczone</dt><dd>{% if wypozyczenie %}{{ wypozyczenie.kontakt|osoba_skrot }}, do {{ wypozyczenie.termin_zwrotu|date:"d.m.Y" }}{% else %}nie{% endif %}</dd></div>
+        <div><dt>Gwarancja</dt><dd>{% if gwarancja %}do {{ gwarancja.koniec_ochrony|date:"d.m.Y" }}{% else %}—{% endif %}</dd></div>
+        {% if p.ean %}<div><dt>EAN</dt><dd class="mono">{{ p.ean }}</dd></div>{% endif %}
+        {% if p.kod_qr %}<div><dt>QR</dt><dd class="mono">{{ p.kod_qr }}</dd></div>{% endif %}
+      </dl>
+      <h3>Partie</h3>
+      <ul class="lista">
+        {% for b in p.partie %}
+          <li><span class="lista__glowne">{{ b.ilosc|liczba:2 }} {{ p.jednostka }}{% if b.data_waznosci %}, ważne do {{ b.data_waznosci|date:"d.m.Y" }}{% endif %}</span>
+            <span class="lista__meta">{{ b.cena|pln }} · kupione {{ b.data_zakupu|date:"d.m.Y" }}</span></li>
+        {% empty %}<li class="puste">Brak partii.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+  <h3 id="co-dalej-{{ p.id }}">Co dalej?</h3>
+  <div class="decyzja" role="group" aria-labelledby="co-dalej-{{ p.id }}">
+    <a class="decyzja__opcja" href="{% url 'magazyn:szukaj' %}"><strong>Tylko sprawdzenie</strong><span>Zamknij, bez zmian.</span></a>
+    <a class="decyzja__opcja" href="{% url 'magazyn:usun' p.id %}"><strong>Zużyj / wydaj</strong><span>Ilość, powód.</span></a>
+    <a class="decyzja__opcja" href="{% url 'magazyn:przenies' p.id %}" hx-get="{% url 'magazyn:przenies' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Przenieś</strong><span>Nowa lokalizacja.</span></a>
+    <a class="decyzja__opcja" href="{% url 'magazyn:wypozyczenie_nowe' %}?kierunek=ode_mnie&amp;przedmiot={{ p.id }}"><strong>Wypożycz</strong><span>Komu, termin zwrotu.</span></a>
+    <a class="decyzja__opcja" href="{% url 'magazyn:przenies' p.id %}?tryb=popraw" hx-get="{% url 'magazyn:przenies' p.id %}?tryb=popraw" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie ma tam</strong><span>Popraw lokalizację.</span></a>
+  </div>
+  <details>
+    <summary>Historia ({{ ruchy|length }})</summary>
+    <ul class="lista">
+      {% for r in ruchy %}
+        <li><span class="lista__glowne">{{ typy_ruchu|get_item:r.typ }} {{ r.ilosc|liczba:2 }}{% if r.notatka %} — {{ r.notatka }}{% endif %}{% if not r.do_statystyk %} <small>(nie liczy się do statystyk)</small>{% endif %}</span>
+          <span class="lista__meta">{{ r.data|date:"d.m.Y" }}</span></li>
+      {% empty %}<li class="puste">Brak ruchów.</li>{% endfor %}
+    </ul>
+  </details>
+</article>

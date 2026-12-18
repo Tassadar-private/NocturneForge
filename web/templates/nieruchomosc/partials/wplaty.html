@@ -1,0 +1,20 @@
+{% comment %}Fragment: wpłaty najmu. Kontekst: m, wplaty [Wplata], status_wplat{% endcomment %}
+<div id="wplaty">
+  <table class="tabela">
+    <caption class="sr-only">Wpłaty{% if status_wplat == "zalegle" %} zaległe{% endif %}</caption>
+    <thead><tr><th scope="col">Za miesiąc</th><th scope="col" class="liczba">Kwota</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Akcja</span></th></tr></thead>
+    <tbody>
+      {% for w in wplaty %}
+        <tr>
+          <td>{{ w.za_miesiac|date:"m.Y" }}</td>
+          <td class="liczba">{{ w.kwota|pln }}</td>
+          <td>{% if w.status == "zalegle" %}<span class="etykieta etykieta--zalegle">zaległa</span>{% else %}<span class="etykieta etykieta--zaplacone">zapłacona {{ w.data_wplaty|date:"d.m" }}</span>{% endif %}</td>
+          <td>{% if w.status == "zalegle" %}<a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'nieruchomosc:przypomnij' w.id %}"
+                 hx-get="{% url 'nieruchomosc:przypomnij' w.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Przypomnij<span class="sr-only"> o wpłacie za {{ w.za_miesiac|date:"m.Y" }}</span></a>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="puste">Brak wpłat.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

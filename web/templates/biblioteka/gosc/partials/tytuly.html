@@ -1,0 +1,14 @@
+{% comment %}Fragment gościa: lista tytułów. Kontekst: tytuly [TytulGoscia: typ, tytul, tworca, rok], typy{% endcomment %}
+<div id="tytuly" class="tabela-wrap">
+  <table class="tabela">
+    <caption class="sr-only">Tytuły, które już mam</caption>
+    <thead><tr><th scope="col">Tytuł</th><th scope="col">Typ</th><th scope="col">Autor / twórca</th><th scope="col">Rok</th></tr></thead>
+    <tbody>
+      {% for t in tytuly %}
+        <tr><td>{{ t.tytul }}</td><td>{{ typy|get_item:t.typ }}</td><td>{{ t.tworca }}</td><td>{{ t.rok }}</td></tr>
+      {% empty %}
+        <tr><td colspan="4" class="puste">Nic w tej kategorii.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

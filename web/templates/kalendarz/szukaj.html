@@ -1,0 +1,22 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Szukaj wydarzeń{% endblock %}
+{% block content %}
+{% comment %}
+Wyszukiwarka: tekst, zakres dat, kategoria. Wyniki odświeżane na żywo (HTMX), wybór z wyników → akcja.
+TODO(backend): kalendarz.mock.search_events(tekst, od, do, kategoria_id)
+{% endcomment %}
+<h1>Szukaj wydarzeń</h1>
+<form class="filtry" method="get" action="{% url 'kalendarz:szukaj' %}" role="search"
+      hx-get="{% url 'kalendarz:szukaj' %}" hx-target="#wyniki" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="input changed delay:350ms from:#id_tekst, change, submit">
+  {% for pole in form %}
+    <div class="pole">
+      <label for="{{ pole.id_for_label }}">{{ pole.label }}</label>
+      {{ pole }}
+      {{ pole.errors }}
+    </div>
+  {% endfor %}
+  <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+</form>
+{% include "kalendarz/partials/wyniki.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Sprzęt{% endblock %}
+{% block content %}
+{% comment %}Kontekst: typ, typy, urzadzenia [Urzadzenie]. TODO(backend): elektronika.mock.get_devices(typ){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Sprzęt</h1>
+  <a class="przycisk" href="{% url 'elektronika:urzadzenie_dodaj' %}">Dodaj urządzenie</a>
+</div>
+<nav class="podmenu" aria-label="Typ sprzętu">
+  <ul>
+    <li><a href="{% url 'elektronika:sprzet' %}" hx-get="{% url 'elektronika:sprzet' %}" hx-target="#sprzet-lista" hx-swap="outerHTML" hx-push-url="true"{% if not typ %} aria-current="page"{% endif %}>Wszystko</a></li>
+    {% for k, n in typy.items %}
+      <li><a href="?typ={{ k }}" hx-get="{% url 'elektronika:sprzet' %}?typ={{ k }}" hx-target="#sprzet-lista" hx-swap="outerHTML" hx-push-url="true"{% if typ == k %} aria-current="page"{% endif %}>{{ n }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% include "elektronika/partials/sprzet_lista.html" %}
+{% endblock %}

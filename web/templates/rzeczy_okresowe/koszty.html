@@ -1,0 +1,14 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Koszty roczne{% endblock %}
+{% block content %}
+{% comment %}Koszty roczne: podsumowanie. Kontekst: form, rok, pozycje, sumy [(kategoria, kwota, procent)], razem
+TODO(backend): rzeczy_okresowe.mock.get_annual_costs(rok){% endcomment %}
+<h1>Koszty roczne</h1>
+<form class="filtry" method="get" action="{% url 'rzeczy_okresowe:koszty' %}"
+      hx-get="{% url 'rzeczy_okresowe:koszty' %}" hx-target="#koszty" hx-swap="outerHTML" hx-push-url="true">
+  <div class="pole"><label for="{{ form.rok.id_for_label }}">{{ form.rok.label }}</label>{{ form.rok }}{{ form.rok.errors }}</div>
+  <div class="pole"><button class="przycisk" type="submit">Pokaż</button></div>
+</form>
+{% include "rzeczy_okresowe/partials/koszty_tabela.html" %}
+<p class="tekst-2">Pełny budżet: <a href="{% url 'finanse:index' %}">Finanse</a>.</p>
+{% endblock %}

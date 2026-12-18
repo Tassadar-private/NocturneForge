@@ -1,0 +1,13 @@
+{% comment %}Fragment: lista ofert z oceną. Kontekst: oferty [(Oferta, ocena dict)], zrodla{% endcomment %}
+<div id="oferty-lista" class="siatka siatka--2">
+  {% for o, ocena in oferty %}
+    <article class="karta{% if o.status == 'odrzucona' %} karta--alarm{% endif %}" aria-labelledby="of-{{ o.id }}">
+      <h2 id="of-{{ o.id }}" class="bez-marginesu"><a href="{% url 'planowanie:oferta' o.id %}">{{ o.stanowisko }}</a></h2>
+      <p class="bez-marginesu">{{ o.firma }} · {{ o.lokalizacja }} · {{ o.umowa }}</p>
+      <p class="drobne">{{ zrodla|get_item:o.zrodlo }}{% if o.dodano %} · {{ o.dodano|date:"d.m.Y" }}{% endif %}</p>
+      <p>{% if o.widelki_od %}{{ o.widelki_od|pln:0 }} – {{ o.widelki_do|pln:0 }}{% else %}widełki nieznane{% endif %}</p>
+      <div class="postep"><progress max="100" value="{{ ocena.pokrycie }}" aria-label="Dopasowanie wymagań">{{ ocena.pokrycie }}%</progress> {{ ocena.pokrycie }}% wymagań</div>
+      {% if o.status == "odrzucona" %}<p><span class="etykieta etykieta--odrzucone">odrzucona</span> {{ o.powod_odrzucenia }}</p>{% endif %}
+    </article>
+  {% empty %}<p class="puste">Brak ofert.</p>{% endfor %}
+</div>

@@ -1,0 +1,13 @@
+{% comment %}
+Fragment: wynik rozpoznania + wspólny formularz wypełniony danymi.
+Kontekst: wynik (WynikSzybkiegoDodania), rodzaj, nazwa_rodzaju, form
+{% endcomment %}
+<div id="fw" class="kal-formularz">
+  <div class="komunikat komunikat--info" role="status">
+    <p class="bez-marginesu"><strong>Rozpoznano:</strong> {{ nazwa_rodzaju }}, {{ wynik.start|date:"d.m.Y H:i" }} – {{ wynik.koniec|date:"H:i" }}.</p>
+    {% if wynik.rozpoznane %}<p class="bez-marginesu drobne">Fragmenty: {{ wynik.rozpoznane|join:", " }}</p>{% endif %}
+  </div>
+  {% url 'kalendarz:dodaj_rodzaj' rodzaj as akcja_dodaj %}
+  {% include "wspolne/partials/formularz.html" with form_id="formularz-wydarzenia" cel="#fw" akcja=akcja_dodaj przycisk="Zapisz wydarzenie" %}
+  <p><a href="{% url 'kalendarz:szybkie' %}">← Zacznij od nowa</a></p>
+</div>

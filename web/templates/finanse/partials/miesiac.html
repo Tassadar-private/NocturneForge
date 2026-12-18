@@ -1,0 +1,15 @@
+{% comment %}Fragment: podsumowanie miesiąca (plan vs wykonanie). TODO(backend): finanse.mock.get_month_summary(m){% endcomment %}
+{% url 'finanse:miesiac' as baza %}
+<section id="miesiac" aria-live="polite">
+  {% include "finanse/partials/nawigacja_miesiaca.html" with cel="miesiac" %}
+  <div class="statystyki">
+    <div class="statystyka"><span class="statystyka__wartosc ok">{{ s.przychody|pln:0 }}</span><span class="statystyka__opis">przychody</span></div>
+    <div class="statystyka"><span class="statystyka__wartosc">{{ s.stale|pln:0 }}</span><span class="statystyka__opis">stałe</span></div>
+    <div class="statystyka"><span class="statystyka__wartosc">{{ s.zmienne|pln:0 }}</span><span class="statystyka__opis">zmienne</span></div>
+    <div class="statystyka"><span class="statystyka__wartosc">{{ s.oszczednosci|pln:0 }}</span><span class="statystyka__opis">oszczędności</span></div>
+    <div class="statystyka"><span class="statystyka__wartosc">{{ s.saldo|pln:0 }}</span><span class="statystyka__opis">saldo</span></div>
+  </div>
+  <h2>Plan vs wykonanie</h2>
+  <p>Wydatki {{ s.wykonanie|pln:0 }} przy planie {{ s.plan|pln:0 }} ({{ s.wykonanie|procent:s.plan }}%).</p>
+  {% include "finanse/partials/slupki_budzetu.html" with budzet=s.budzet %}
+</section>

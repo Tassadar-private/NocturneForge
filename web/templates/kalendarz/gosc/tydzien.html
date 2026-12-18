@@ -1,0 +1,13 @@
+{% extends "kalendarz/gosc/base.html" %}
+{% block title %}Kalendarz: kiedy mam czas{% endblock %}
+{% block content %}
+{% comment %}
+Widok gościa (tydzień). Kontekst: dni [{data, nazwa, dzis, bloki: [ZajetyBlok]}], pn, nd, poprzedni, nastepny,
+nr_tygodnia, tytul_okresu. TODO(backend): kalendarz.mock.get_shared_busy(start, end)
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Kiedy mam czas</h1>
+  <p>Widać tylko, kiedy jestem zajęty. Tytuły mają wyłącznie wydarzenia, które udostępniłem.</p>
+</div>
+{% include "kalendarz/gosc/partials/siatka_tydzien.html" %}
+{% endblock %}

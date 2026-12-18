@@ -1,0 +1,16 @@
+{% extends "jedzenie/gosc/base.html" %}
+{% block title %}Przepisy{% endblock %}
+{% block content %}
+{% comment %}Lista udostępnionych przepisów (gość). Kontekst: przepisy [PrzepisGoscia], q. TODO(backend): get_shared_recipes(q){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Przepisy</h1>
+  <p>Przepisy, którymi się dzielę.</p>
+</div>
+<form class="filtry" role="search" method="get" action="{% url 'jedzenie:przepisy' %}"
+      hx-get="{% url 'jedzenie:przepisy' %}" hx-target="#przepisy-gosc" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="submit, input changed delay:300ms from:#q-gosc">
+  <div class="pole"><label for="q-gosc">Szukaj</label><input id="q-gosc" type="search" name="q" value="{{ q }}"></div>
+  <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+</form>
+{% include "jedzenie/gosc/partials/przepisy_lista.html" %}
+{% endblock %}

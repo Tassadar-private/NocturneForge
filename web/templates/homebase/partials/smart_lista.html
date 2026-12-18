@@ -1,0 +1,12 @@
+{% comment %}Fragment: lista urządzeń smart. Kontekst: urzadzenia{% endcomment %}
+<ul id="smart-lista" class="lista karta">
+  {% for u in urzadzenia %}
+    <li>
+      <span class="lista__glowne"><strong>{{ u.nazwa }}</strong><br><small>{{ u.pokoj }} · {{ u.rodzaj }}</small></span>
+      <span class="lista__meta"><span class="etykieta {{ u.status|status_klasa }}">{{ u.status }}</span>
+        {% if u.elektronika_id %} <a href="{% url 'elektronika:index' %}">karta w Elektronice</a>{% endif %}</span>
+    </li>
+  {% empty %}
+    <li class="puste">Brak urządzeń o tym stanie.</li>
+  {% endfor %}
+</ul>

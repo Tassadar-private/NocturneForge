@@ -1,0 +1,39 @@
+{% load l10n %}
+{% comment %}
+Formularz zmiany makro (suwaki bez name + pola liczbowe z name, sparowane data-nf-para).
+POST = zapis wersji; podmienia sam <form>. Kontekst: p, form, pola
+{% endcomment %}
+<form id="form-makro" class="formularz karta" method="post" action="{% url 'jedzenie:makro' p.id %}"
+      hx-post="{% url 'jedzenie:makro' p.id %}" hx-target="this" hx-swap="outerHTML" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="komunikat komunikat--error" role="alert">{{ form.non_field_errors }}</div>
+  {% elif form.errors %}
+    <p class="komunikat komunikat--error" role="alert">Formularz zawiera błędy. Sprawdź pola oznaczone poniżej.</p>
+  {% endif %}
+  <fieldset>
+    <legend>Docelowe makro na porcję</legend>
+    {% for x in pola %}
+      <div class="makro-suwak pole{% if x.pole.errors %} pole--blad{% endif %}">
+        <label for="{{ x.suwak_id }}">Suwak: {{ x.pole.label }}</label>
+        <input type="range" id="{{ x.suwak_id }}" min="0" max="{{ x.max }}" step="1"
+               value="{{ x.pole.value|default:0|unlocalize }}" data-nf-para="{{ x.pole.id_for_label }}">
+        <label for="{{ x.pole.id_for_label }}">Wartość: {{ x.pole.label }}</label>
+        {{ x.pole }}
+        {{ x.pole.errors }}
+      </div>
+    {% endfor %}
+  </fieldset>
+  <div class="pole{% if form.tryb.errors %} pole--blad{% endif %}">{{ form.tryb.as_field_group }}</div>
+  <div class="pole{% if form.wybrane.errors %} pole--blad{% endif %}">{{ form.wybrane.as_field_group }}
+    <p class="drobne">Dotyczy trybu „wybrane składniki”. {% if p.zrodlo_makro == "reczne" %}Przy makro wpisanym ręcznie dostępne jest tylko skalowanie porcji.{% endif %}</p>
+  </div>
+  <div class="pole{% if form.nazwa_wersji.errors %} pole--blad{% endif %}">{{ form.nazwa_wersji.as_field_group }}</div>
+  <div class="akcje">
+    <button type="submit" class="przycisk">Zapisz jako nową wersję</button>
+    <button type="submit" class="przycisk przycisk--drugorzedny" formmethod="get" formaction="{% url 'jedzenie:makro_podglad' p.id %}"
+            hx-get="{% url 'jedzenie:makro_podglad' p.id %}" hx-include="#form-makro" hx-params="not csrfmiddlewaretoken"
+            hx-target="#podglad" hx-swap="outerHTML">Przelicz podgląd</button>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'jedzenie:przepis' p.id %}">Anuluj</a>
+  </div>
+</form>

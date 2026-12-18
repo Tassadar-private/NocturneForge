@@ -1,0 +1,28 @@
+{% comment %}Fragment gościa: miesiąc zajęty / wolny. Kontekst: tygodnie [[{data, w_miesiacu, dzis, bloki}]], dni_naglowki{% endcomment %}
+<section id="kal-siatka" class="kal" aria-label="{{ nazwa_miesiaca }} {{ rok }}">
+  {% include "kalendarz/gosc/partials/nawigacja.html" %}
+  <div class="tabela-wrap">
+    <table class="kal-miesiac">
+      <caption class="sr-only">{{ nazwa_miesiaca }} {{ rok }}</caption>
+      <thead><tr>{% for d in dni_naglowki %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for tydzien in tygodnie %}
+          <tr>
+            {% for dzien in tydzien %}
+              <td class="{% if not dzien.w_miesiacu %}kal-poza{% endif %}{% if dzien.dzis %} kal-dzien--dzis{% endif %}">
+                <a class="kal-miesiac__nr" href="{% url 'kalendarz:index' %}?od={{ dzien.data|date:'Y-m-d' }}"
+                   aria-label="Tydzień z dniem {{ dzien.data|date:'d.m.Y' }}">{{ dzien.data|date:"j" }}</a>
+                <ul class="kal-miesiac__lista">
+                  {% for b in dzien.bloki|slice:":3" %}
+                    <li class="kal-zajety{% if b.tytul %} kal-zajety--udostepnione{% endif %}">{% if not b.caly_dzien %}{{ b.start|date:"H:i" }} {% endif %}{{ b.tytul|default:"zajęty" }}</li>
+                  {% endfor %}
+                  {% if dzien.bloki|length > 3 %}<li>+{{ dzien.bloki|length|add:"-3" }} więcej</li>{% endif %}
+                </ul>
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

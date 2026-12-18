@@ -1,0 +1,13 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Zakup: {{ o.tytul }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: o (Oferta), form (ZakupForm). TODO(backend): zapis zakupu, dopisanie MIESZKANIE do „Moje mieszkania”{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:oferty' %}">Zakup kolejnych</a></li>
+  <li><a href="{% url 'nieruchomosc:oferta' o.id %}">{{ o.tytul }}</a></li>
+  <li aria-current="page">Zakup</li>
+</ol></nav>
+<h1>Zakup: finansowanie i notariusz</h1>
+<p class="tekst-2">Po zakupie mieszkanie zostanie dopisane do <a href="{% url 'nieruchomosc:wynajem' %}">moich mieszkań</a>.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-zakup" przycisk="Zapisz zakup" %}
+{% endblock %}

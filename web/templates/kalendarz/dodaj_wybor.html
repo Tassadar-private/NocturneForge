@@ -1,0 +1,22 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Dodaj wydarzenie{% endblock %}
+{% block content %}
+<div class="naglowek-strony">
+  <h1>Dodaj wydarzenie</h1>
+  <p>Wybierz rodzaj. Każdy rodzaj kończy się wspólnym formularzem: pliki, przypomnienia, kategoria, kalendarz.</p>
+</div>
+<div class="decyzja" role="list">
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkugodzinne' %}">
+    <strong>Kilkugodzinne</strong><span>Start i koniec tego samego dnia, domyślnie w domu (HomeBase).</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:dodaj_rodzaj' 'okresowe' %}">
+    <strong>Jednodniowe okresowe</strong><span>Jak kilkugodzinne + reguła powtarzania.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkudniowe' %}">
+    <strong>Kilkudniowe</strong><span>Start i koniec z godziną, miejsce pobytu.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:dodaj_rodzaj' 'calodniowe' %}">
+    <strong>Całodniowe</strong><span>Zakres dat bez godzin, miejsce pobytu.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:szybkie' %}">
+    <strong>Szybkie dodanie</strong><span>Z tekstu („jutro 18:00 kino”) albo z szablonu.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'kalendarz:wolne' %}">
+    <strong>Z wolnego terminu</strong><span>Najpierw sprawdź dostępność, potem wybierz termin.</span></a>
+</div>
+{% endblock %}

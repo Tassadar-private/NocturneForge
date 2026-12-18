@@ -1,0 +1,31 @@
+{% comment %}
+Fragment decyzji: „Miejsce nadal działa?” → zamknięte, albo „Ocena starsza niż 2–3 lata?” → do sprawdzenia / użyj w planie.
+Kontekst: m, ostatnia, stara, dziala ("" | "tak" | "nie")
+{% endcomment %}
+{% url 'wycieczki:miejsce' m.id as baza %}
+<div id="decyzja-miejsca" aria-live="polite">
+  {% if m.status == "zamkniete" %}
+    <p class="komunikat komunikat--error">Miejsce oznaczone jako zamknięte. Nie pojawi się w planach.</p>
+  {% elif not dziala %}
+    <p class="pytanie">Miejsce nadal działa?</p>
+    <div class="decyzja">
+      <a class="decyzja__opcja" href="{{ baza }}?dziala=tak" hx-get="{{ baza }}?dziala=tak" hx-target="#decyzja-miejsca" hx-swap="outerHTML"><strong>Tak</strong><span>Sprawdź wiek oceny.</span></a>
+      <a class="decyzja__opcja" href="{% url 'wycieczki:zamknij' m.id %}" hx-get="{% url 'wycieczki:zamknij' m.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie</strong><span>Oznacz jako zamknięte.</span></a>
+    </div>
+  {% elif dziala == "nie" %}
+    <p><a class="przycisk przycisk--niebezpieczny" href="{% url 'wycieczki:zamknij' m.id %}" hx-get="{% url 'wycieczki:zamknij' m.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Oznacz jako zamknięte</a></p>
+  {% else %}
+    <ol class="kroki kroki--zrobione"><li>Działa: tak</li><li aria-current="step">Ocena starsza niż 2–3 lata?</li></ol>
+    {% if stara %}
+      <p class="komunikat komunikat--warning">Ostatnia ocena z {{ ostatnia.data|date:"d.m.Y" }}: starsza niż 2 lata. Mogła się zmienić kuchnia, właściciel lub ceny.</p>
+      <div class="decyzja">
+        <a class="decyzja__opcja" href="{% url 'wycieczki:uzyj' m.id %}"><strong>Do sprawdzenia</strong><span>Sprawdź aktualne opinie, potem użyj w planie.</span></a>
+        <a class="decyzja__opcja" href="{% url 'wycieczki:ocena' m.typ %}?miejsce={{ m.id }}"><strong>Oceń ponownie</strong><span>Po wizycie dodaj nową ocenę.</span></a>
+      </div>
+    {% else %}
+      <p class="komunikat komunikat--success">Ocena aktualna{% if ostatnia %} ({{ ostatnia.data|date:"d.m.Y" }}){% endif %}.</p>
+      <p><a class="przycisk" href="{% url 'wycieczki:uzyj' m.id %}">Użyj w planie</a></p>
+    {% endif %}
+    <p><a href="{{ baza }}" hx-get="{{ baza }}" hx-target="#decyzja-miejsca" hx-swap="outerHTML">← Wróć do pytania</a></p>
+  {% endif %}
+</div>

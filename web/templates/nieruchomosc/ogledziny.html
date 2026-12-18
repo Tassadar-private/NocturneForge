@@ -1,0 +1,14 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Oględziny: {{ o.tytul }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: o (Oferta), form (OgledzinyForm). TODO(backend): zapis oględzin, zmiana statusu oferty{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:oferty' %}">Zakup kolejnych</a></li>
+  <li><a href="{% url 'nieruchomosc:oferta' o.id %}">{{ o.tytul }}</a></li>
+  <li aria-current="page">Oględziny</li>
+</ol></nav>
+<h1>Oględziny i sprawdzenie</h1>
+<p class="tekst-2">{{ o.adres }}. Po oględzinach: zakup albo odrzucenie.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-ogledziny" przycisk="Zapisz oględziny" %}
+<p><a class="przycisk przycisk--drugorzedny" href="{% url 'nieruchomosc:zakup' o.id %}">Przejdź do zakupu →</a></p>
+{% endblock %}

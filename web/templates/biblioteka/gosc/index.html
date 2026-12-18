@@ -1,0 +1,24 @@
+{% extends "biblioteka/gosc/base.html" %}
+{% block title %}Biblioteka: co już mam{% endblock %}
+{% block content %}
+{% comment %}
+Widok gościa. Kontekst: tytuly [TytulGoscia], kategoria, nazwy_kat, typy.
+TODO(backend): biblioteka.mock.get_owned_titles(kategoria)
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Co już mam</h1>
+  <p>Książki, filmy, seriale i gry, które już mam — żeby nie kupować drugi raz.</p>
+</div>
+<form class="filtry" method="get" action="{% url 'biblioteka:index' %}"
+      hx-get="{% url 'biblioteka:index' %}" hx-target="#tytuly" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change">
+  <div class="pole">
+    <label for="f-kat">Kategoria</label>
+    <select id="f-kat" name="kategoria">
+      <option value="">wszystko</option>
+      {% for k, n in nazwy_kat.items %}<option value="{{ k }}"{% if k == kategoria %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><div class="pole"><button class="przycisk" type="submit">Pokaż</button></div></noscript>
+</form>
+{% include "biblioteka/gosc/partials/tytuly.html" %}
+{% endblock %}

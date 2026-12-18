@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Kalendarz: sprawdź termin{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/kalendarz.css' %}?v=2">{% endblock %}
+{% block podmenu %}
+{% comment %}Dla wszystkich, także niezalogowanych. Pełny widok gościa — po zalogowaniu.{% endcomment %}
+<nav class="podmenu" aria-label="Kalendarz">
+  <ul>
+    <li><a href="{% url 'kalendarz:sprawdz' %}" aria-current="page">Sprawdź termin</a></li>
+    {% if nf_rola != "anonim" %}<li><a href="{% url 'kalendarz:index' %}">Pełny kalendarz</a></li>{% endif %}
+  </ul>
+</nav>
+{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: dni [{data, nazwa, dzis, bloki: [ZajetyBlok bez tytułów]}], dzis, pn, nd, poprzedni, nastepny,
+nr_tygodnia, tytul_okresu, url_tygodnia. TODO(backend): kalendarz.mock.get_public_busy(start, end)
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Kiedy mam czas</h1>
+  <p>Widać tylko, kiedy jestem zajęty — bez szczegółów. Wybierz wolny dzień i zaproś mnie na wydarzenie.</p>
+  {% if nf_rola == "anonim" %}<p class="drobne">Pełny kalendarz gościa i Prezenty są dostępne po <a href="{% url 'wspolne:logowanie' %}?next={{ request.path|urlencode }}">zalogowaniu</a>.</p>{% endif %}
+</div>
+{% include "kalendarz/gosc/partials/siatka_tydzien.html" %}
+{% endblock %}

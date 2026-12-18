@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Nieruchomość">
+  <ul>
+    <li><a href="{% url 'nieruchomosc:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'nieruchomosc:obecne' %}"{% if v == 'obecne' %} aria-current="page"{% endif %}>Obecne mieszkanie</a></li>
+    <li><a href="{% url 'nieruchomosc:usterki' %}"{% if v == 'usterki' %} aria-current="page"{% endif %}>Usterki i remonty</a></li>
+    <li><a href="{% url 'nieruchomosc:wynajem' %}"{% if v == 'wynajem' or v == 'mieszkanie' or v == 'wplaty' or v == 'najem' %} aria-current="page"{% endif %}>Mieszkania na wynajem</a></li>
+    <li><a href="{% url 'nieruchomosc:oferty' %}"{% if v == 'oferty' or v == 'oferta' or v == 'kalkulator' or v == 'ogledziny' or v == 'zakup' %} aria-current="page"{% endif %}>Zakup kolejnych</a></li>
+    <li><a href="{% url 'nieruchomosc:dom' %}"{% if v == 'dom' or v == 'dzialka' or v == 'plan' or v == 'budowa' or v == 'przeprowadzka' %} aria-current="page"{% endif %}>Własny dom</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

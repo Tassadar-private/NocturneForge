@@ -1,0 +1,6 @@
+{% comment %}Okno z formularzem (sesja, egzamin próbny, rejestracja, wynik, dowód, runbook).
+Kontekst: form, tytul_okna, akcja_url, w_dialogu{% endcomment %}
+<div id="okno-wiedza">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul=tytul_okna %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-okno" akcja=akcja_url cel="#okno-wiedza" %}
+</div>

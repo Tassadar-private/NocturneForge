@@ -1,0 +1,21 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Reklamacje{% endblock %}
+{% block content %}
+{% comment %}Kontekst: reklamacje [Reklamacja], statusy, gwarancje {id: Gwarancja}. TODO(backend): get_claims(){% endcomment %}
+{% url 'magazyn:gwarancje' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Gwarancje" sekcja_url=u biezaca="Reklamacje" %}
+<h1>Reklamacje i naprawy</h1>
+{% include "magazyn/partials/gwarancje_podmenu.html" %}
+<ul class="lista karta">
+  {% for r in reklamacje %}
+    {% with g=gwarancje|get_item:r.gwarancja_id %}
+    <li>
+      <span class="lista__glowne"><strong>{{ g.nazwa }}</strong> — {{ r.opis }}<br>
+        <small>{{ r.gdzie }}, {{ r.data|date:"d.m.Y" }}{% if r.nr_zgloszenia %}, nr {{ r.nr_zgloszenia }}{% endif %}{% if r.notatka %} · {{ r.notatka }}{% endif %}</small></span>
+      <span class="etykieta {{ r.status|status_klasa }}">{{ statusy|get_item:r.status }}</span>
+      <a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'magazyn:reklamacja_status' r.id %}"
+         hx-get="{% url 'magazyn:reklamacja_status' r.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Zmień status</a>
+    </li>
+    {% endwith %}
+  {% empty %}<li class="puste">Brak reklamacji.</li>{% endfor %}
+</ul>
+{% endblock %}

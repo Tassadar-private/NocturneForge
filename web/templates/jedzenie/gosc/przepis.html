@@ -1,0 +1,18 @@
+{% extends "jedzenie/gosc/base.html" %}
+{% block title %}{{ p.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Przepis dla gościa. Kontekst: p (PrzepisGoscia: nazwa, porcje, tagi, skladniki [nazwa, gramy], kroki). TODO(backend): get_shared_recipe(id){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'jedzenie:przepisy' %}">Przepisy</a></li><li aria-current="page">{{ p.nazwa }}</li></ol></nav>
+<h1>{{ p.nazwa }}</h1>
+<p class="tekst-2">{{ p.porcje }} porcj{{ p.porcje|pluralize:"a,e" }}{% if p.tagi %} · {{ p.tagi|join:", " }}{% endif %}</p>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-skl">
+    <h2 id="h-skl">Składniki</h2>
+    <ul>{% for s in p.skladniki %}<li>{{ s.nazwa }} — {{ s.gramy|floatformat:"-1" }} g</li>{% empty %}<li class="puste">Według opisu w krokach.</li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-kroki">
+    <h2 id="h-kroki">Kroki</h2>
+    <ol>{% for k in p.kroki %}<li>{{ k }}</li>{% endfor %}</ol>
+  </section>
+</div>
+{% endblock %}

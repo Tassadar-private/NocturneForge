@@ -1,0 +1,29 @@
+{% extends "praca/base.html" %}
+{% block title %}W jaką ofertę celować{% endblock %}
+{% block content %}
+{% comment %}Kalkulator: moje minimum + forma umowy + widełki rynkowe → kwota docelowa → ile podać w rekrutacji.
+Przeliczenie na żywo (hx-get fragmentu). TODO(backend): praca.mock.target_salary, opening_amount, get_market_ranges, get_my_minimum{% endcomment %}
+<h1>W jaką ofertę celować</h1>
+<p class="tekst-2">Wyliczenia są uproszczone (przybliżone stawki, bez progów podatkowych i ulg).</p>
+<div class="siatka siatka--2" style="align-items:start">
+  <form id="celowanie-form" class="formularz" method="get" action="{% url 'praca:celowanie' %}"
+        hx-get="{% url 'praca:celowanie' %}" hx-trigger="input changed delay:400ms, change, submit"
+        hx-target="#celowanie-wynik" hx-swap="outerHTML">
+    {% for legenda, pola in form.grupy %}
+      <fieldset><legend>{{ legenda }}</legend>
+        {% for pole in pola %}<div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>{% endfor %}
+      </fieldset>
+    {% endfor %}
+    <noscript><button class="przycisk" type="submit">Przelicz</button></noscript>
+  </form>
+  {% include "praca/partials/celowanie_wynik.html" %}
+</div>
+<section class="sekcja" aria-labelledby="h-rynek">
+  <h2 id="h-rynek">Widełki rynkowe (brutto UoP / mies.)</h2>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th scope="col">Stanowisko</th><th scope="col">Poziom</th><th scope="col" class="liczba">25%</th><th scope="col" class="liczba">Mediana</th><th scope="col" class="liczba">75%</th><th scope="col">Źródło</th></tr></thead>
+    <tbody>{% for w in rynek %}<tr><td>{{ w.stanowisko }}</td><td>{{ w.poziom }}</td><td class="liczba">{{ w.p25|pln:0 }}</td><td class="liczba">{{ w.mediana|pln:0 }}</td><td class="liczba">{{ w.p75|pln:0 }}</td><td>{{ w.zrodlo }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="drobne">Koszty życia pochodzą z <a href="{% url 'finanse:index' %}">Finansów</a>; poza pensją warto porównać benefity, tryb pracy, dojazd i rozwój.</p>
+</section>
+{% endblock %}

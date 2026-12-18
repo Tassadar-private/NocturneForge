@@ -1,0 +1,12 @@
+{% comment %}Lista urządzeń. Kontekst: urzadzenia, typy{% endcomment %}
+<section id="sprzet-lista" aria-live="polite" aria-label="Urządzenia">
+  <div class="siatka">
+    {% for u in urzadzenia %}
+      <a class="karta karta--link" href="{% url 'elektronika:karta' u.id %}">
+        <span class="etykieta etykieta--szary">{{ typy|get_item:u.typ }}</span>
+        <h2 class="ele-nazwa">{{ u.nazwa }}</h2>
+        <p class="tekst-2">{{ u.model }}</p>
+      </a>
+    {% empty %}<p class="puste">Brak urządzeń tego typu.</p>{% endfor %}
+  </div>
+</section>

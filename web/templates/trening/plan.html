@@ -1,0 +1,11 @@
+{% extends "trening/base.html" %}
+{% block title %}Plan tygodnia{% endblock %}
+{% block content %}
+{% comment %}Kontekst: plan [DzienPlanu], typ, typy, dni. TODO(backend): trening.mock.get_week_plan(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Plan tygodnia</h1>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'trening:zmien_plan' %}">Zmień plan</a>
+</div>
+{% include "trening/partials/plan_lista.html" %}
+<p class="tekst-2">Bloki treningów są w <a href="{% url 'kalendarz:index' %}">Kalendarzu</a>; cel tygodniowy i serie w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a> (nawyki).</p>
+{% endblock %}

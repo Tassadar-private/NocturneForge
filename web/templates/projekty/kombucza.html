@@ -1,0 +1,42 @@
+{% extends "projekty/base.html" %}
+{% block title %}Kombucza{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: partia (PartiaKombuczy|None), decyzja (Decyzja|None), kroki, statusy
+TODO(backend): projekty.mock.get_current_batch(), next_step_for_measurement(...)
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Kombucza</h1>
+  <p>Cykl ok. 1–2 tygodni, powtarzalny. Zacznij od sprawdzenia składników albo kontynuuj bieżącą partię.</p>
+</div>
+{% include "projekty/partials/kroki_cyklu.html" %}
+
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-partia">
+    <h2 id="h-partia">Bieżąca partia</h2>
+    {% if partia %}
+      <dl class="lista-def">
+        <div><dt>Numer</dt><dd>{{ partia.numer }}</dd></div>
+        <div><dt>Status</dt><dd><span class="etykieta etykieta--w_trakcie">{{ statusy|get_item:partia.status }}</span></dd></div>
+        <div><dt>Nastawiona</dt><dd>{{ partia.data_nastawienia|date:"d.m.Y" }} (dzień {{ partia.dzien }})</dd></div>
+        <div><dt>Herbata / cukier</dt><dd>{{ partia.herbata }}, {{ partia.cukier_g }} g na {{ partia.objetosc_l }} l</dd></div>
+        {% with p=partia.pomiary|last %}{% if p %}
+        <div><dt>Ostatni pomiar</dt><dd>{{ p.data|date:"d.m.Y" }}: pH {{ p.ph }}, {{ p.temp_c }} °C</dd></div>
+        {% endif %}{% endwith %}
+      </dl>
+      <p class="akcje">
+        <a class="przycisk" href="{% url 'projekty:krok' 'kontrola' %}">Dodaj pomiar</a>
+        <a class="przycisk przycisk--drugorzedny" href="{% url 'projekty:partia' partia.id %}"
+           hx-get="{% url 'projekty:partia' partia.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Szczegóły partii</a>
+      </p>
+    {% else %}
+      <p class="puste">Brak aktywnej partii.</p>
+      <p><a class="przycisk" href="{% url 'projekty:krok' 'sprawdzenie' %}">Zacznij nową partię</a></p>
+    {% endif %}
+  </section>
+  <section class="karta" aria-labelledby="h-nastepny">
+    <h2 id="h-nastepny">Następny krok</h2>
+    {% if decyzja %}{% include "projekty/partials/decyzja.html" %}{% else %}<p class="tekst-2">Po pierwszym pomiarze pojawi się podpowiedź.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

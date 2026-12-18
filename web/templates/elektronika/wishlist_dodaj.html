@@ -1,0 +1,9 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Dodaj do listy{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): save_wishlist_item(cleaned_data); sprawdzanie cen w workerze{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'elektronika:do_kupienia' %}">Do kupienia</a></li><li aria-current="page">Nowa pozycja</li></ol></nav>
+<h1>Dodaj do listy</h1>
+{% url 'elektronika:do_kupienia' as anuluj %}
+{% include "wspolne/partials/formularz.html" with przycisk="Dodaj do listy" anuluj_url=anuluj %}
+{% endblock %}

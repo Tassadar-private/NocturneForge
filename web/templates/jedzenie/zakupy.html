@@ -1,0 +1,28 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Lista zakupów{% endblock %}
+{% block content %}
+{% comment %}Kontekst: do_kupienia, kupione [PozycjaZakupow]. TODO(backend): get_shopping_list() — ta sama lista co w MAGAZYNIE{% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Lista zakupów</h1>
+  <a class="przycisk" href="{% url 'jedzenie:zakupy_dodaj' %}" hx-get="{% url 'jedzenie:zakupy_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj</a>
+</div>
+<p class="tekst-2">Lista wspólna z <a href="{% url 'magazyn:index' %}">Magazynem</a>. Po zakupach: nowa partia w spiżarni, wydatek w <a href="{% url 'finanse:index' %}">Finansach</a>.</p>
+<section class="karta" aria-labelledby="h-kupic">
+  <h2 id="h-kupic">Do kupienia ({{ do_kupienia|length }})</h2>
+  <ul class="lista">
+    {% for z in do_kupienia %}
+      <li><span class="lista__glowne"><strong>{{ z.nazwa }}</strong> — {{ z.ilosc }}<br><small>z: {{ z.zrodlo }}</small></span>
+        <span class="lista__meta"><a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'jedzenie:zakupy_odhacz' z.id %}"
+           hx-get="{% url 'jedzenie:zakupy_odhacz' z.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Kupione<span class="sr-only">: {{ z.nazwa }}</span></a></span></li>
+    {% empty %}
+      <li class="puste">Wszystko kupione.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% if kupione %}
+<details class="sekcja">
+  <summary>Kupione ({{ kupione|length }})</summary>
+  <ul class="lista">{% for z in kupione %}<li><span class="lista__glowne"><s>{{ z.nazwa }}</s> — {{ z.ilosc }}</span></li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+<div id="plan-podsumowanie" class="plan-podsumowanie" role="status">
+  <p><strong>{{ gotowych }}</strong> z {{ wszystkich }} kroków · {{ procent }}%</p>
+  <div class="plan-pasek" aria-hidden="true"><span style="width: {{ procent }}%"></span></div>
+  <p class="drobne">{% if nastepna %}Teraz: <strong>{{ nastepna.nazwa }}</strong>{% else %}Wszystko zrobione.{% endif %}</p>
+</div>

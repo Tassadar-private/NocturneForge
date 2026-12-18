@@ -1,0 +1,16 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Analiza opłacalności{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (AnalizaForm), analiza (AnalizaOferty|None), liczono. TODO(backend): analyze_offer(...){% endcomment %}
+<h1>Analiza opłacalności</h1>
+<p class="tekst-2">Wynik przelicza się przy każdej zmianie pola.</p>
+<div class="siatka siatka--2">
+  <form id="form-analiza" class="formularz karta" method="get" action="{% url 'nieruchomosc:kalkulator' %}"
+        hx-get="{% url 'nieruchomosc:kalkulator' %}" hx-target="#analiza" hx-swap="outerHTML"
+        hx-trigger="input changed delay:400ms, submit">
+    {% for pole in form %}<div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>{% endfor %}
+    <button class="przycisk" type="submit">Przelicz</button>
+  </form>
+  {% include "nieruchomosc/partials/analiza.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% comment %}Fragment: lista przepisów. Kontekst: wiersze [{p, porcja}]{% endcomment %}
+<div id="przepisy-lista" class="tabela-wrap">
+  <table class="tabela">
+    <caption class="sr-only">Przepisy z makro na porcję</caption>
+    <thead><tr><th scope="col">Przepis</th><th scope="col" class="liczba">Porcje</th><th scope="col" class="liczba">kcal</th><th scope="col" class="liczba">B</th><th scope="col" class="liczba">T</th><th scope="col" class="liczba">W</th></tr></thead>
+    <tbody>
+      {% for w in wiersze %}
+        <tr>
+          <td><a href="{% url 'jedzenie:przepis' w.p.id %}">{{ w.p.nazwa }}</a>
+            {% for t in w.p.tagi %}<span class="etykieta">{{ t }}</span> {% endfor %}
+            {% if w.p.zrodlo_makro == "reczne" %}<small>(makro ręcznie)</small>{% endif %}</td>
+          <td class="liczba">{{ w.p.porcje }}</td>
+          <td class="liczba">{{ w.porcja.kcal|liczba:0 }}</td><td class="liczba">{{ w.porcja.bialko|liczba:1 }}</td>
+          <td class="liczba">{{ w.porcja.tluszcz|liczba:1 }}</td><td class="liczba">{{ w.porcja.wegle|liczba:1 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="puste">Brak przepisów.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="drobne">Makro na porcję (B – białko, T – tłuszcz, W – węglowodany, w gramach).</p>
+</div>

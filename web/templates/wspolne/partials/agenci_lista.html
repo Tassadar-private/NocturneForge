@@ -1,0 +1,21 @@
+{% comment %}Fragment listy agentów (podmieniany przez filtr). Kontekst: agenci, statusy{% endcomment %}
+<div id="agenci-lista" class="siatka siatka--2">
+  {% for a in agenci %}
+    <article class="karta" aria-labelledby="ag-{{ a.slug }}">
+      <div class="flex miedzy">
+        <h2 id="ag-{{ a.slug }}" class="bez-marginesu">
+          <a href="{% url 'wspolne:agent' a.slug %}" hx-get="{% url 'wspolne:agent' a.slug %}"
+             hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ a.nazwa }}</a>
+        </h2>
+        <span class="etykieta {{ a.status|status_klasa }}">{{ statusy|get_item:a.status }}</span>
+      </div>
+      <p>{{ a.opis }}</p>
+      {% if a.zrodla %}<p class="drobne">Źródła: {{ a.zrodla|join:", " }}</p>{% endif %}
+      <p class="drobne">Ostatnie uruchomienie:
+        {% if a.ostatnie_uruchomienie %}<time datetime="{{ a.ostatnie_uruchomienie|date:'c' }}">{{ a.ostatnie_uruchomienie|date:"d.m.Y H:i" }}</time>{% else %}nigdy{% endif %}
+      </p>
+    </article>
+  {% empty %}
+    <p class="puste">Brak agentów o tym statusie.</p>
+  {% endfor %}
+</div>

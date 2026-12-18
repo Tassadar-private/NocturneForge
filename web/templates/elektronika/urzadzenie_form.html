@@ -1,0 +1,13 @@
+{% extends "elektronika/base.html" %}
+{% block title %}{{ tytul }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (UrzadzenieForm), u (przy edycji), tytul. TODO(backend): save_device(id|None, cleaned_data){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'elektronika:sprzet' %}">Sprzęt</a></li>
+  {% if u %}<li><a href="{% url 'elektronika:karta' u.id %}">{{ u.nazwa }}</a></li>{% endif %}
+  <li aria-current="page">{% if u %}Edycja{% else %}Nowe{% endif %}</li>
+</ol></nav>
+<h1>{{ tytul }}</h1>
+{% if u %}{% url 'elektronika:karta' u.id as anuluj %}{% else %}{% url 'elektronika:sprzet' as anuluj %}{% endif %}
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz" anuluj_url=anuluj %}
+{% endblock %}

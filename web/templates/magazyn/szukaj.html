@@ -1,0 +1,46 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Szukanie rzeczy{% endblock %}
+{% block content %}
+{% comment %}
+SZUKANIE RZECZY → Sposób szukania (nazwa / skan / filtr) → Ile wyników? 0 / 1 / wiele.
+Kontekst: sposob, q, kod, kategoria, tag, lokalizacja, kategorie, tagi, lokalizacje, szukano, wyniki, historia, podpowiedzi
+TODO(backend): search_items(q), suggest_names(q), find_by_code(kod), get_items(kategoria, tag, lokalizacja_id), get_past_history(q)
+{% endcomment %}
+{% include "magazyn/partials/okruszki.html" with biezaca="Szukanie" %}
+<h1>Szukanie rzeczy</h1>
+<nav class="podmenu" aria-label="Sposób szukania">
+  <ul>
+    <li><a href="?sposob=nazwa"{% if sposob == 'nazwa' %} aria-current="page"{% endif %}>Nazwa</a></li>
+    <li><a href="?sposob=skan"{% if sposob == 'skan' %} aria-current="page"{% endif %}>Skan QR / EAN</a></li>
+    <li><a href="?sposob=filtr"{% if sposob == 'filtr' %} aria-current="page"{% endif %}>Filtr</a></li>
+  </ul>
+</nav>
+<form class="filtry" method="get" action="{% url 'magazyn:szukaj' %}" role="search"
+      hx-get="{% url 'magazyn:szukaj' %}" hx-target="#szukaj-wyniki" hx-swap="outerHTML" hx-push-url="true">
+  <input type="hidden" name="sposob" value="{{ sposob }}">
+  {% if sposob == "nazwa" %}
+    <div class="pole">
+      <label for="s-q">Nazwa</label>
+      <input id="s-q" type="search" name="q" value="{{ q }}" autocomplete="off" aria-describedby="s-q-pomoc"
+             hx-get="{% url 'magazyn:podpowiedzi' %}" hx-trigger="input changed delay:250ms" hx-target="#podpowiedzi" hx-swap="innerHTML">
+      <small id="s-q-pomoc">Podpowiedzi przy pisaniu, literówki OK.</small>
+      <div id="podpowiedzi" aria-live="polite"></div>
+    </div>
+  {% elif sposob == "skan" %}
+    <div class="pole">
+      <label for="s-kod">Kod QR lub EAN (przedmiot albo pudełko / półka)</label>
+      <input id="s-kod" type="text" name="kod" value="{{ kod }}" autocomplete="off">
+      <small>Np. QR-WIERT, QR-SP-1, 5900001000011.</small>
+    </div>
+  {% else %}
+    <div class="pole"><label for="s-kat">Kategoria</label>
+      <select id="s-kat" name="kategoria"><option value="">wszystkie</option>{% for k in kategorie %}<option{% if k == kategoria %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
+    <div class="pole"><label for="s-tag">Tag</label>
+      <select id="s-tag" name="tag"><option value="">wszystkie</option>{% for t in tagi %}<option{% if t == tag %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="pole"><label for="s-lok">Lokalizacja</label>
+      <select id="s-lok" name="lokalizacja"><option value="">wszystkie</option>{% for id, nazwa in lokalizacje %}<option value="{{ id }}"{% if id == lokalizacja %} selected{% endif %}>{{ nazwa }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+</form>
+{% include "magazyn/partials/szukaj_wyniki.html" %}
+{% endblock %}

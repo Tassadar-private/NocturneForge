@@ -1,0 +1,15 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Przegląd tygodnia{% endblock %}
+{% block content %}
+{% comment %}Przegląd tygodnia: co zrobione, co przenieść → korekta planu. TODO(backend): planowanie.mock.get_week_review(pn){% endcomment %}
+<h1>Przegląd tygodnia</h1>
+<p class="tekst-2">{{ p.od|date:"d.m" }} – {{ p.do|date:"d.m.Y" }}</p>
+<div class="siatka siatka--2">
+  <section class="karta"><h2>Zrobione ({{ p.zrobione|length }})</h2>
+    <ul>{% for z in p.zrobione %}<li>{{ z.tytul }}</li>{% empty %}<li class="puste">Nic.</li>{% endfor %}</ul></section>
+  <section class="karta"><h2>Niezrobione ({{ p.niezrobione|length }})</h2>
+    <ul>{% for z in p.niezrobione %}<li>{{ z.tytul }}{% if z.termin %} <small>({{ z.termin|date:"d.m" }})</small>{% endif %}</li>{% empty %}<li class="puste">Wszystko zrobione.</li>{% endfor %}</ul></section>
+</div>
+<h2>Co przenieść</h2>
+{% include "planowanie/partials/przeglad_form.html" %}
+{% endblock %}

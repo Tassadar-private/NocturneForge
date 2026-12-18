@@ -1,0 +1,13 @@
+{% comment %}Fragment: budżet miesiąca. TODO(backend): finanse.mock.get_budget(m). Kontekst: budzet, plan, wykonanie, m…{% endcomment %}
+{% url 'finanse:budzet' as baza %}
+<section id="budzet" aria-live="polite">
+  {% include "finanse/partials/nawigacja_miesiaca.html" with cel="budzet" %}
+  <p>Wydano <strong>{{ wykonanie|pln:0 }}</strong> z planu {{ plan|pln:0 }} ({{ wykonanie|procent:plan }}%).</p>
+  {% include "finanse/partials/slupki_budzetu.html" %}
+  <div class="tabela-wrap sekcja"><table class="tabela">
+    <caption class="sr-only">Plan i wykonanie: {{ m_nazwa }}</caption>
+    <thead><tr><th scope="col">Kategoria</th><th scope="col" class="liczba">Plan</th><th scope="col" class="liczba">Wykonanie</th><th scope="col" class="liczba">Zostało</th></tr></thead>
+    <tbody>{% for b in budzet %}<tr><td>{{ b.kategoria }}</td><td class="liczba">{{ b.plan|pln }}</td><td class="liczba">{{ b.wykonanie|pln }}</td>
+      <td class="liczba{% if b.przekroczony %} blad{% endif %}">{% if b.przekroczony %}przekroczono{% else %}{{ b.zostalo|pln }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

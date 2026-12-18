@@ -1,0 +1,14 @@
+# Agenci i LLM: tylko Claude API + MCP; RAG na pgvector z lokalnymi embeddingami
+-r base.txt
+
+anthropic==2.15.0
+mcp==2.3.0                     # serwer MCP NocturneForge
+
+# Embeddingi lokalnie (Claude API ich nie generuje).
+# sentence-transformers ściąga torch. Na VM bez GPU instaluj wersję CPU, np.:
+#   pip install -r llm.txt --extra-index-url https://download.pytorch.org/whl/cpu
+sentence-transformers==6.3.0
+
+# Śledzenie i ewaluacja zapytań LLM w Phoenix
+arize-phoenix-otel==0.17.3
+openinference-instrumentation-anthropic==3.3.9

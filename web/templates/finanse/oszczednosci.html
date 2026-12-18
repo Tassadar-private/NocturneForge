@@ -1,0 +1,22 @@
+{% extends "finanse/base.html" %}
+{% block title %}Oszczędności i cele{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_savings_goals(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Oszczędności i cele</h1>
+  <a class="przycisk" href="{% url 'finanse:formularz' 'cel' %}" hx-get="{% url 'finanse:formularz' 'cel' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Cel</a>
+</div>
+<div class="siatka siatka--2">
+  {% for c in cele %}
+    <article class="karta" aria-labelledby="cel-{{ c.id }}">
+      <h2 id="cel-{{ c.id }}">{{ c.nazwa }}</h2>
+      <div class="postep"><progress max="100" value="{{ c.procent }}" aria-label="Postęp: {{ c.nazwa }}">{{ c.procent }}%</progress> {{ c.procent }}%</div>
+      <dl class="lista-def">
+        <div><dt>Zebrane</dt><dd>{{ c.zebrane|pln:0 }} z {{ c.cel|pln:0 }}</dd></div>
+        <div><dt>Odkładam</dt><dd>{{ c.miesiecznie|pln:0 }} / mies.</dd></div>
+        <div><dt>Termin</dt><dd>{{ c.termin|date:"d.m.Y"|default:"bez terminu" }}</dd></div>
+      </dl>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

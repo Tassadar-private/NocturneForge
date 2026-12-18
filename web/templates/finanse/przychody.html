@@ -1,0 +1,9 @@
+{% extends "finanse/base.html" %}
+{% block title %}Przychody{% endblock %}
+{% block content %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Przychody</h1>
+  <a class="przycisk" href="{% url 'finanse:transakcja_dodaj' %}?typ=przychod" hx-get="{% url 'finanse:formularz' 'transakcja' %}?typ=przychod" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Przychód</a>
+</div>
+{% include "finanse/partials/przychody.html" %}
+{% endblock %}

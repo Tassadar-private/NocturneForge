@@ -1,0 +1,21 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Pakowanie: {{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: w, pozycje [PozycjaPakowania], form (PakowanieForm). TODO(backend): get_packing_list(id){% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<h2>Pakowanie z checklisty</h2>
+<p class="tekst-2">Lista z szablonu wyjazdu w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>. Lokalizacje z <a href="{% url 'magazyn:index' %}">Magazynu</a>.</p>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Rzecz</th><th scope="col">Kategoria</th><th scope="col">Gdzie leży</th><th scope="col">Stan</th></tr></thead>
+    <tbody>{% for p in pozycje %}
+      <tr><td>{{ p.nazwa }}</td><td>{{ p.kategoria }}</td><td>{{ p.z_magazynu|default:"—" }}</td>
+        <td>{% if p.spakowane %}<span class="etykieta etykieta--ok">spakowane</span>{% else %}<span class="etykieta etykieta--uwaga">do spakowania</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+<section class="sekcja" aria-labelledby="h-odhacz">
+  <h2 id="h-odhacz">Odhacz</h2>
+  {% include "wspolne/partials/formularz.html" with form_id="form-pakowanie" przycisk="Zapisz" %}
+</section>
+{% endblock %}

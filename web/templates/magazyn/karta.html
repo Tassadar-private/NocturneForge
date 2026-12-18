@@ -1,0 +1,7 @@
+{% extends "magazyn/base.html" %}
+{% block title %}{{ p.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): get_item(id), get_movements(id), get_item_loan(id), get_item_warranty(id){% endcomment %}
+{% url 'magazyn:szukaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Szukanie" sekcja_url=u biezaca=p.nazwa %}
+{% include "magazyn/partials/karta_tresc.html" %}
+{% endblock %}

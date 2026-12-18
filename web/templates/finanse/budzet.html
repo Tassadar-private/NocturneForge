@@ -1,0 +1,9 @@
+{% extends "finanse/base.html" %}
+{% block title %}Budżet miesięczny{% endblock %}
+{% block content %}
+<h1>Budżet miesięczny</h1>
+{% include "finanse/partials/budzet.html" %}
+<details class="sekcja"><summary>Zmień plan budżetu</summary>
+  {% include "finanse/partials/budzet_form.html" %}
+</details>
+{% endblock %}

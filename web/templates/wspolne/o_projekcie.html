@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}O projekcie{% endblock %}
+{% block content %}
+{% comment %}
+Opis techniczny dla rekrutera. Dostępny dla każdego (DLA_WSZYSTKICH), bez danych użytkownika.
+Kontekst: liczby {moduly, adresy, testy (None, gdy brak katalogu tests/), szablony}, moduly (lista Modul z nav.py).
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>O projekcie</h1>
+  <p>NocturneForge — osobisty system do zarządzania domem i codziennymi sprawami. Strona opisuje, jak aplikacja jest zbudowana.</p>
+</div>
+
+<ul class="statystyki rekruter-liczby" aria-label="Projekt w liczbach">
+  <li class="statystyka"><span class="statystyka__wartosc">{{ liczby.moduly }}</span><span class="statystyka__opis">modułów</span></li>
+  <li class="statystyka"><span class="statystyka__wartosc">{{ liczby.adresy }}</span><span class="statystyka__opis">nazwanych adresów URL</span></li>
+  <li class="statystyka"><span class="statystyka__wartosc">{{ liczby.szablony }}</span><span class="statystyka__opis">szablonów HTML</span></li>
+  {% if liczby.testy %}<li class="statystyka"><span class="statystyka__wartosc">{{ liczby.testy }}</span><span class="statystyka__opis">funkcji testowych</span></li>{% endif %}
+</ul>
+
+<nav class="rekruter-spis" aria-label="Spis treści">
+  <a href="#architektura">Architektura</a>
+  <a href="#stos">Stos</a>
+  <a href="#frontend">Frontend</a>
+  <a href="#bezpieczenstwo">Bezpieczeństwo</a>
+  <a href="#jakosc">Jakość</a>
+  <a href="#moduly">Moduły</a>
+  <a href="#status">Stan prac</a>
+</nav>
+
+<section class="sekcja" id="architektura" aria-labelledby="h-architektura">
+  <h2 id="h-architektura">Architektura</h2>
+  <p>Jeden serwer VPS, usługi w Docker Compose. Z internetu dostępny jest tylko port 443 przez Caddy (TLS).</p>
+  <ol class="rekruter-schemat" aria-label="Przepływ żądań">
+    <li class="karta"><strong>Przeglądarka / PWA</strong><span>HTML + HTMX, powiadomienia push</span></li>
+    <li class="karta"><strong>Caddy</strong><span>reverse proxy, HTTPS, jedyny publiczny port</span></li>
+    <li class="karta rekruter-schemat__para">
+      <span><strong>Django 6.1</strong> — interfejs WWW, logowanie, formularze, panel admina</span>
+      <span><strong>FastAPI</strong> — API dla agentów, aplikacji mobilnej i serwera MCP</span>
+    </li>
+    <li class="karta"><strong>PostgreSQL</strong><span>jedna baza; schematem zarządzają wyłącznie migracje Django</span></li>
+  </ol>
+  <p>Obok działają procesy w tle (integracje kalendarza, ofert, filmów i gier) oraz agenci korzystający z modeli Claude przez API i MCP.
+    Osobny program na PC obsługuje przepisy w SQL Server Express.</p>
+</section>
+
+<section class="sekcja" id="stos" aria-labelledby="h-stos">
+  <h2 id="h-stos">Stos technologiczny</h2>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">Warstwa</th><th scope="col">Technologie</th><th scope="col">Dlaczego</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Interfejs</th><td>Django 6.1, szablony, HTMX 2 (django-htmx)</td><td>Logika i walidacja w jednym miejscu, zero kroku budowania.</td></tr>
+        <tr><th scope="row">API</th><td>FastAPI</td><td>Szybkie, typowane API dla agentów i telefonu, niezależne od interfejsu.</td></tr>
+        <tr><th scope="row">Dane</th><td>PostgreSQL</td><td>Jedna baza, jeden właściciel schematu (migracje Django).</td></tr>
+        <tr><th scope="row">AI</th><td>Claude API, MCP</td><td>Agenci i „szybkie dodawanie z tekstu” — po stronie serwera.</td></tr>
+        <tr><th scope="row">Infrastruktura</th><td>Docker Compose, Caddy, VPS</td><td>Prosto, tanio, jeden publiczny port.</td></tr>
+        <tr><th scope="row">Testy</th><td>Django test runner (SimpleTestCase)</td><td>Interfejs testowany bez bazy, na danych przykładowych.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sekcja" id="frontend" aria-labelledby="h-frontend">
+  <h2 id="h-frontend">Frontend</h2>
+  <ul class="rekruter-lista">
+    <li><strong>Renderowanie po stronie serwera.</strong> Każdy widok zwraca pełną stronę albo — dla żądania HTMX — tylko fragment
+      (lista, siatka kalendarza, okno dialogowe). Ten sam szablon częściowy służy obu ścieżkom.</li>
+    <li><strong>Progresywne ulepszanie.</strong> Bez JavaScriptu linki i formularze działają jak zwykłe strony;
+      własny skrypt ma kilkadziesiąt linii (szuflady, okna dialogowe) i nie używa frameworka.</li>
+    <li><strong>Dostępność.</strong> Kontrast tekstu co najmniej 4,5:1 (WCAG AA), pełna obsługa klawiaturą, powrót fokusu po zamknięciu okna,
+      komunikaty <code>aria-live</code>, szanowanie <code>prefers-reduced-motion</code>.</li>
+    <li><strong>Bez zewnętrznych zasobów.</strong> HTMX z paczki Pythona, czcionki (Cinzel, Exo 2, licencja OFL) hostowane lokalnie — żadnego CDN.</li>
+    <li><strong>Wąski ekran.</strong> Układ siatek i plastra heksów dopasowuje się do szerokości; aplikacja ma działać jako PWA na telefonie.</li>
+    <li><strong>Kontrakt z backendem.</strong> Dane pochodzą z funkcji w <code>mock.py</code> każdego modułu, o ustalonych sygnaturach i typach
+      (dataclasses). Backend podmienia je bez zmiany szablonów.</li>
+  </ul>
+</section>
+
+<section class="sekcja" id="bezpieczenstwo" aria-labelledby="h-bezpieczenstwo">
+  <h2 id="h-bezpieczenstwo">Bezpieczeństwo i prywatność</h2>
+  <ul class="rekruter-lista">
+    <li><strong>Domyślnie odmów.</strong> Middleware sprawdza każdy widok przed jego wykonaniem: anonim → logowanie,
+      gość bez uprawnienia → strona 403. Widok, którego nie ma w rejestrze dostępu, jest dostępny tylko dla właściciela.</li>
+    <li><strong>Role i przydziały.</strong> Gość (rodzina, znajomi) widzi zawsze tylko wybrane moduły; kolejne właściciel przyznaje
+      konkretnym osobom, z datą wygaśnięcia.</li>
+    <li><strong>Pola prywatne nie trafiają do szablonu.</strong> Widoki gościa dostają osobne, okrojone struktury danych —
+      nic nie jest ukrywane samym CSS-em ani warunkiem w szablonie.</li>
+    <li><strong>Linki z tokenem.</strong> Lista prezentów dla gości działa przez podpisane, wygasające tokeny,
+      z <code>Referrer-Policy: no-referrer</code>, żeby token nie wyciekł do sklepów.</li>
+    <li><strong>Hasła i sesje.</strong> Hasła tylko jako hash (PBKDF2), nowa sesja po zalogowaniu, wylogowanie wyłącznie przez POST,
+      ochrona CSRF w każdym formularzu i żądaniu HTMX. Limit prób logowania (django-axes) — w backendzie.</li>
+    <li><strong>Bez indeksowania.</strong> <code>noindex</code> na każdej stronie i <code>robots.txt</code> blokujący roboty.</li>
+  </ul>
+</section>
+
+<section class="sekcja" id="jakosc" aria-labelledby="h-jakosc">
+  <h2 id="h-jakosc">Jakość i testy</h2>
+  <ul class="rekruter-lista">
+    <li><strong>Macierz dostępu z resolvera.</strong> Test przechodzi po wszystkich nazwanych adresach URL i sprawdza każdą rolę —
+      nowy widok bez wpisu w rejestrze od razu wychodzi w testach.</li>
+    <li><strong>Testy wycieku.</strong> Dla widoków gościa sprawdzane jest, że w odpowiedzi nie ma pól prywatnych
+      (np. opisów wydarzeń, cen, wyników egzaminów).</li>
+    <li><strong>Każda strona i fragment HTMX.</strong> Testy każdego modułu sprawdzają pełne strony, fragmenty i walidację formularzy.</li>
+    <li><strong>Automat po linkach.</strong> Przejście po wszystkich linkach i adresach HTMX w każdej roli — bez błędów 404 i 500.</li>
+  </ul>
+</section>
+
+<section class="sekcja" id="moduly" aria-labelledby="h-moduly">
+  <h2 id="h-moduly">Moduły</h2>
+  <ul class="rekruter-moduly">
+    {% for m in moduly %}
+      <li><strong>{{ m.nazwa }}</strong> — {{ m.opis }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="sekcja" id="status" aria-labelledby="h-status">
+  <h2 id="h-status">Stan prac</h2>
+  <p>Frontend wszystkich modułów jest gotowy i działa na danych przykładowych. Kolejny etap to backend:
+    modele i migracje, konta Django z grupami, API w FastAPI oraz integracje. Kontrakt między warstwami jest spisany
+    dla każdego modułu: funkcje do zastąpienia, kształt danych i pola formularzy.</p>
+</section>
+{% endblock %}

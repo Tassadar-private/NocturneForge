@@ -1,0 +1,17 @@
+{% extends "finanse/base.html" %}
+{% block title %}Wydatki stałe{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_fixed_expenses(m), get_subscriptions(), get_vps_cost(m){% endcomment %}
+<h1>Wydatki stałe <small class="tekst-2">{{ m_nazwa }}</small></h1>
+<p class="tekst-2">Czynsz, kredyt, media, internet. Opłaty cykliczne pochodzą z <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowych</a>.</p>
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th scope="col">Data</th><th scope="col">Opis</th><th scope="col">Kategoria</th><th scope="col">Źródło</th><th scope="col" class="liczba">Kwota</th></tr></thead>
+  <tbody>{% for t in wydatki %}{% include "finanse/partials/transakcja_wiersz.html" %}{% endfor %}</tbody>
+  <tfoot><tr><th scope="row" colspan="4">Razem</th><td class="liczba"><strong>{{ suma|pln }}</strong></td></tr></tfoot>
+</table></div>
+<div class="siatka siatka--2 sekcja">
+  <a class="karta karta--link" href="{% url 'finanse:subskrypcje' %}"><h2>Subskrypcje</h2><p>{{ subskrypcje|length }} aktywnych.</p></a>
+  <a class="karta karta--link{% if vps.alert %} karta--alarm{% endif %}" href="{% url 'finanse:vps' %}"><h2>Koszt VPS</h2>
+    <p>Prognoza {{ vps.prognoza|pln }} / budżet {{ vps.budzet|pln }}{% if vps.alert %} — <strong>przekroczony</strong>{% endif %}</p></a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Wycieczki{% endblock %}
+{% block content %}
+{% comment %}Kontekst: grupy [(status, nazwa, [Wyjazd])], statusy. TODO(backend): wycieczki.mock.get_trips(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Wyjazdy</h1>
+  <span class="akcje">
+    <a class="przycisk" href="{% url 'wycieczki:pomysl' %}">+ Pomysł na wyjazd</a>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'wycieczki:ocena_wybor' %}">Oceń miejsce</a>
+  </span>
+</div>
+{% for status, nazwa, wyjazdy in grupy %}{% if wyjazdy %}
+  <section class="sekcja" aria-labelledby="h-{{ status }}">
+    <h2 id="h-{{ status }}">{{ nazwa|capfirst }}</h2>
+    <ul class="lista karta">
+      {% for w in wyjazdy %}
+        <li>
+          <span class="lista__glowne"><a href="{% url 'wycieczki:wyjazd' w.id %}">{{ w.nazwa }}</a><br>
+            <small>{{ w.miasto }}{% if w.z_kim %}, z: {{ w.z_kim }}{% endif %}</small></span>
+          <span class="lista__meta">
+            {% if w.od %}{{ w.od|date:"d.m.Y" }} – {{ w.do|date:"d.m.Y" }}{% else %}termin nieustalony{% endif %}
+            {% if w.budzet %}<br>budżet {{ w.budzet|pln }}{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}{% endfor %}
+{% endblock %}

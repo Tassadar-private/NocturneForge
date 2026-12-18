@@ -1,0 +1,10 @@
+{% comment %}Fragment: podgląd reguły powtarzania. Kontekst: regula (RegulaPowtarzania|None), wystapienia [date]{% endcomment %}
+{% if regula %}
+  <p><strong>{{ regula.opis }}</strong></p>
+  <p class="tekst-2">Najbliższe wystąpienia:</p>
+  <ul>
+    {% for d in wystapienia %}<li><time datetime="{{ d|date:'Y-m-d' }}">{{ d|date:"l, d.m.Y" }}</time></li>{% empty %}<li>brak w najbliższym czasie</li>{% endfor %}
+  </ul>
+{% else %}
+  <p class="tekst-2">Uzupełnij datę i regułę, aby zobaczyć podgląd.</p>
+{% endif %}

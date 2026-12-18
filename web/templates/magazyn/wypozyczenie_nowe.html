@@ -1,0 +1,15 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Nowe wypożyczenie{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: kierunek (ode_mnie | od_kogos), form (WypozyczenieForm)
+Walidacja: data w przyszłości, rzecz dostępna. TODO(backend): save_loan(kierunek, cleaned_data) — tabela loans
+{% endcomment %}
+{% url 'magazyn:wypozyczenia' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Wypożyczenia" sekcja_url=u biezaca="Nowe" %}
+<h1>Nowe wypożyczenie: {% if kierunek == "ode_mnie" %}ktoś ode mnie{% else %}ja od kogoś{% endif %}</h1>
+<ol class="kroki" aria-label="Przebieg">
+  <li class="kroki--zrobione">Kto wypożycza</li><li aria-current="step">Co, komu, termin, stan</li><li>Walidacja</li><li>Zapis</li>
+</ol>
+<p><a href="{% url 'magazyn:wypozyczenie_nowe' %}">← zmień kierunek</a></p>
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz wypożyczenie" %}
+{% endblock %}

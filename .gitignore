@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Sekrety
+.env
+.env.*
+credentials.json
+token.json
+# Django / ML
+*.sqlite3
+staticfiles/
+mlruns/
+# IDE
+.idea/
+# Lokalne konto właściciela (hasło i hash) — nigdy do repozytorium
+lokalne/

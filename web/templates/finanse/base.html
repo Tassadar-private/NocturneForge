@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Finanse">
+  <ul>
+    <li><a href="{% url 'finanse:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'finanse:przychody' %}"{% if v == 'przychody' %} aria-current="page"{% endif %}>Przychody</a></li>
+    <li><a href="{% url 'finanse:budzet' %}"{% if v == 'budzet' %} aria-current="page"{% endif %}>Budżet</a></li>
+    <li><a href="{% url 'finanse:stale' %}"{% if v == 'stale' or v == 'subskrypcje' or v == 'vps' %} aria-current="page"{% endif %}>Wydatki stałe</a></li>
+    <li><a href="{% url 'finanse:zmienne' %}"{% if v == 'zmienne' %} aria-current="page"{% endif %}>Wydatki zmienne</a></li>
+    <li><a href="{% url 'finanse:oszczednosci' %}"{% if v == 'oszczednosci' %} aria-current="page"{% endif %}>Oszczędności</a></li>
+    <li><a href="{% url 'finanse:miesiac' %}"{% if v == 'miesiac' %} aria-current="page"{% endif %}>Podsumowanie miesiąca</a></li>
+    <li><a href="{% url 'finanse:rok' %}"{% if v == 'rok' %} aria-current="page"{% endif %}>Podsumowanie roku</a></li>
+    <li><a href="{% url 'finanse:transakcje' %}"{% if v == 'transakcje' or v == 'transakcja_dodaj' %} aria-current="page"{% endif %}>Transakcje</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

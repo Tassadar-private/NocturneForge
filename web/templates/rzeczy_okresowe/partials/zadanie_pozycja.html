@@ -1,0 +1,17 @@
+{% comment %}Pozycja zadania. Kontekst: z (ZadanieOkresowe), kategorie, rodzaje, akcje (bool){% endcomment %}
+<li>
+  <span class="lista__glowne">
+    <a href="{% url 'rzeczy_okresowe:zadanie' z.id %}" hx-get="{% url 'rzeczy_okresowe:zadanie' z.id %}"
+       hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>{{ z.nazwa }}</strong></a><br>
+    <small>{{ kategorie|get_item:z.kategoria }} · {% if z.wrazliwe %}szczegóły ukryte{% else %}{{ z.regula }}{% endif %}</small>
+  </span>
+  <span class="lista__meta">
+    {% if z.zalegle %}<span class="etykieta etykieta--zalegle">zaległe {{ z.dni_do_terminu|stringformat:"d"|slice:"1:" }} dni</span>
+    {% elif z.dni_do_terminu == 0 %}<span class="etykieta etykieta--uwaga">dziś</span>
+    {% else %}<time datetime="{{ z.nastepny_termin|date:'Y-m-d' }}">{{ z.nastepny_termin|date:"d.m.Y" }}</time>{% endif %}
+  </span>
+  {% if akcje %}
+    <a class="przycisk przycisk--maly" href="{% url 'rzeczy_okresowe:akcja' z.id %}"
+       hx-get="{% url 'rzeczy_okresowe:akcja' z.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Akcja</a>
+  {% endif %}
+</li>

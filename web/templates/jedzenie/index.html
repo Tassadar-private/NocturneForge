@@ -1,0 +1,33 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Jedzenie{% endblock %}
+{% block content %}
+{% comment %}Kontekst: liczba_przepisow, dzis_posilki [PosilekPlanu], zuzyj [PartiaSpizarni], do_kupienia:int
+TODO(backend): get_recipes(), get_meal_plan(od), get_expiring(), get_shopping_list(){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Jedzenie</h1>
+  <p>Przepisy z makro, plan posiłków, spiżarnia i lista zakupów.</p>
+</div>
+{% include "jedzenie/partials/zuzyj_alert.html" %}
+<div class="statystyki sekcja">
+  <div class="statystyka"><span class="statystyka__wartosc">{{ liczba_przepisow }}</span><span class="statystyka__opis">przepisów</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ zuzyj|length }}</span><span class="statystyka__opis">do zużycia najpierw</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ do_kupienia }}</span><span class="statystyka__opis">do kupienia</span></div>
+</div>
+<section class="sekcja karta" aria-labelledby="h-dzis">
+  <h2 id="h-dzis">Dziś</h2>
+  <ul class="lista">
+    {% for x in dzis_posilki %}
+      <li><span class="lista__glowne">{% if x.przepis_id %}<a href="{% url 'jedzenie:przepis' x.przepis_id %}">{{ x.nazwa }}</a>{% else %}{{ x.nazwa }}{% endif %}</span><span class="lista__meta">{{ x.pora }}</span></li>
+    {% empty %}
+      <li class="puste">Nic nie zaplanowano.</li>
+    {% endfor %}
+  </ul>
+</section>
+<ul class="siatka" style="list-style:none;padding:0">
+  <li class="karta karta--link"><a href="{% url 'jedzenie:przepisy' %}">Moduł przepisów</a><p>Dodawanie, makro, zmiana makro, wersje</p></li>
+  <li class="karta karta--link"><a href="{% url 'jedzenie:plan' %}">Plan posiłków</a><p>Tydzień, z alertem „zużyj najpierw”</p></li>
+  <li class="karta karta--link"><a href="{% url 'jedzenie:spizarnia' %}">Spiżarnia i lodówka</a><p>Partie i terminy z Magazynu</p></li>
+  <li class="karta karta--link"><a href="{% url 'jedzenie:zakupy' %}">Lista zakupów</a><p>Wspólna z Magazynem</p></li>
+</ul>
+<p class="tekst-2">Wersje przepisów synchronizuje <a href="{% url 'wspolne:agenci' %}">agent przepisów</a> (SHA-256).</p>
+{% endblock %}

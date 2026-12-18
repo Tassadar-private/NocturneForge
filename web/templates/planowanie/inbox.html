@@ -1,0 +1,11 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+{% comment %}Inbox: wszystko, co wpada → Priorytet? TODO(backend): planowanie.mock.get_inbox(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Inbox</h1>
+  <a class="przycisk" href="{% url 'planowanie:formularz' 'inbox' %}" hx-get="{% url 'planowanie:formularz' 'inbox' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj</a>
+</div>
+<p class="tekst-2">Dla każdej pozycji zdecyduj: dziś, plan tygodnia, kiedyś / może albo usuń.</p>
+{% include "planowanie/partials/inbox_lista.html" %}
+{% endblock %}

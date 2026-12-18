@@ -1,0 +1,17 @@
+{% comment %}Fragment: plan tygodnia. Kontekst: plan [(date, [Zadanie])], pn, nd, poprzedni, nastepny, dzis{% endcomment %}
+{% url 'planowanie:tydzien' as baza %}
+<section id="plan-tygodnia" aria-label="Tydzień {{ pn|date:'d.m' }}–{{ nd|date:'d.m.Y' }}">
+  <div class="pasek-narzedzi">
+    <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ poprzedni|date:'Y-m-d' }}" hx-get="{{ baza }}?od={{ poprzedni|date:'Y-m-d' }}" hx-target="#plan-tygodnia" hx-swap="outerHTML" hx-push-url="true" aria-label="Poprzedni tydzień">←</a>
+    <strong>{{ pn|date:"d.m" }} – {{ nd|date:"d.m.Y" }}</strong>
+    <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ nastepny|date:'Y-m-d' }}" hx-get="{{ baza }}?od={{ nastepny|date:'Y-m-d' }}" hx-target="#plan-tygodnia" hx-swap="outerHTML" hx-push-url="true" aria-label="Następny tydzień">→</a>
+  </div>
+  <div class="siatka siatka--waska">
+    {% for d, lista in plan %}
+      <section class="karta{% if d == dzis %} karta--ok{% endif %}" aria-label="{{ d|date:'l d.m' }}">
+        <h2 class="bez-marginesu" style="font-size:1rem">{{ d|date:"l" }} <small>{{ d|date:"d.m" }}</small></h2>
+        <ul class="lista">{% for z in lista %}{% include "planowanie/partials/zadanie.html" %}{% empty %}<li class="puste">—</li>{% endfor %}</ul>
+      </section>
+    {% endfor %}
+  </div>
+</section>

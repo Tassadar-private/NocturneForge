@@ -1,0 +1,11 @@
+{% comment %}Potwierdzenie usunięcia osoby. Kontekst: osoba, tytul, w_dialogu.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<form id="usun-osobe" method="post" action="{% url 'wspolne:dostepy_usun' osoba.id %}"
+      hx-post="{% url 'wspolne:dostepy_usun' osoba.id %}" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  <p>{{ osoba.nazwa }} straci dostęp do wszystkich modułów, także do Prezentów i Kalendarza.</p>
+  <div class="akcje">
+    <button type="submit" class="przycisk przycisk--niebezpieczny">Usuń osobę</button>
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Anuluj</button>{% endif %}
+  </div>
+</form>

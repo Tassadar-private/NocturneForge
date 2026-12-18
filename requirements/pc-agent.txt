@@ -1,0 +1,7 @@
+# Agent przepisów na PC (osobne środowisko, nie wchodzi do obrazów VPS)
+# Wymaga zainstalowanego SQL Server Express i ODBC Driver for SQL Server.
+
+pyodbc==5.5.0                  # połączenie z SQL Server (T-SQL)
+sqlalchemy==2.1.9
+httpx==0.29.0                  # wysyłka do VPS przez HTTPS + token
+python-dotenv==1.2.4

@@ -1,0 +1,6 @@
+{% comment %}Okno: postęp i ocena. Kontekst: p, form (PostepForm), w_dialogu{% endcomment %}
+<div id="postep-okno">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul=p.tytul %}
+  {% url 'biblioteka:postep' p.id as akcja_url %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-postep" akcja=akcja_url cel="#postep-okno" %}
+</div>

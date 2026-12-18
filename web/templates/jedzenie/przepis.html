@@ -1,0 +1,58 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}{{ p.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Karta przepisu: makro na porcję i na całość, składniki, kroki, wersje.
+Kontekst: p (Przepis), pozycje [PozycjaSkladnika], calosc, porcja (Makro), wersje [WersjaPrzepisu]
+TODO(backend): get_recipe(id), compute_macro(p), get_recipe_versions(id)
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'jedzenie:przepisy' %}">Przepisy</a></li><li aria-current="page">{{ p.nazwa }}</li></ol></nav>
+<div class="naglowek-sekcji">
+  <h1>{{ p.nazwa }}</h1>
+  <a class="przycisk" href="{% url 'jedzenie:makro' p.id %}">Zmień makro</a>
+</div>
+<p class="tekst-2">{{ p.porcje }} porcj{{ p.porcje|pluralize:"a,e" }} · makro {% if p.zrodlo_makro == "reczne" %}wpisane ręcznie{% else %}z tabeli składników{% endif %}{% if p.udostepniony %} · <span class="etykieta etykieta--ok">udostępniony gościom</span>{% endif %}</p>
+<section class="karta" aria-labelledby="h-makro">
+  <h2 id="h-makro">Makro przepisu</h2>
+  <table class="tabela">
+    <thead><tr><th scope="col"><span class="sr-only">Zakres</span></th><th scope="col" class="liczba">kcal</th><th scope="col" class="liczba">Białko g</th><th scope="col" class="liczba">Tłuszcz g</th><th scope="col" class="liczba">Węglowodany g</th></tr></thead>
+    <tbody>
+      {% include "jedzenie/partials/makro_wiersz.html" with m=porcja opis="Na porcję" %}
+      {% include "jedzenie/partials/makro_wiersz.html" with m=calosc opis="Całość" %}
+    </tbody>
+  </table>
+</section>
+<div class="siatka siatka--2 sekcja">
+  <section class="karta" aria-labelledby="h-skl">
+    <h2 id="h-skl">Składniki</h2>
+    {% if pozycje %}
+      <table class="tabela">
+        <thead><tr><th scope="col">Składnik</th><th scope="col" class="liczba">g</th><th scope="col" class="liczba">kcal</th><th scope="col" class="liczba">B</th><th scope="col" class="liczba">T</th><th scope="col" class="liczba">W</th></tr></thead>
+        <tbody>
+          {% for x in pozycje %}
+            <tr><td>{{ x.produkt.nazwa }}</td><td class="liczba">{{ x.gramy|liczba:0 }}</td><td class="liczba">{{ x.makro.kcal|liczba:0 }}</td>
+              <td class="liczba">{{ x.makro.bialko|liczba:1 }}</td><td class="liczba">{{ x.makro.tluszcz|liczba:1 }}</td><td class="liczba">{{ x.makro.wegle|liczba:1 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="puste">Składniki bez gramatury — makro wpisane ręcznie.</p>
+    {% endif %}
+  </section>
+  <section class="karta" aria-labelledby="h-kroki">
+    <h2 id="h-kroki">Kroki</h2>
+    <ol>{% for k in p.kroki %}<li>{{ k }}</li>{% endfor %}</ol>
+  </section>
+</div>
+<section class="sekcja" aria-labelledby="h-wersje">
+  <h2 id="h-wersje">Wersje</h2>
+  <ul class="lista karta">
+    <li><span class="lista__glowne"><strong>Oryginał</strong></span><span class="lista__meta">bez zmian</span></li>
+    {% for v in wersje %}
+      <li><span class="lista__glowne">{{ v.nazwa }}<br><small>{{ v.makro_porcja.kcal|liczba:0 }} kcal · B {{ v.makro_porcja.bialko|liczba:1 }} g na porcję</small></span>
+        <span class="lista__meta">{{ v.utworzono|date:"d.m.Y" }} · <span class="mono" title="Skrót SHA-256">{{ v.skrot_sha256 }}</span></span></li>
+    {% endfor %}
+  </ul>
+  <p class="drobne"><a href="{% url 'jedzenie:plan' %}">Dodaj do planu posiłków</a></p>
+</section>
+{% endblock %}

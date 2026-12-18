@@ -1,0 +1,10 @@
+{% with v=request.resolver_match.url_name %}
+<p class="pytanie" id="co-robisz">Co robisz?</p>
+<div class="pasek-narzedzi" role="group" aria-labelledby="co-robisz">
+  <a class="przycisk{% if v != 'gwarancje' %} przycisk--drugorzedny{% endif %} przycisk--maly" href="{% url 'magazyn:gwarancje' %}"{% if v == 'gwarancje' %} aria-current="page"{% endif %}>Lista (po końcu ochrony)</a>
+  <a class="przycisk{% if v != 'gwarancja_dodaj' %} przycisk--drugorzedny{% endif %} przycisk--maly" href="{% url 'magazyn:gwarancja_dodaj' %}"{% if v == 'gwarancja_dodaj' %} aria-current="page"{% endif %}>Dodaj gwarancję</a>
+  <a class="przycisk{% if v != 'reklamacja_nowa' %} przycisk--drugorzedny{% endif %} przycisk--maly" href="{% url 'magazyn:reklamacja_nowa' %}"{% if v == 'reklamacja_nowa' %} aria-current="page"{% endif %}>Zgłoś reklamację / naprawę</a>
+  <a class="przycisk{% if v != 'reklamacje' %} przycisk--drugorzedny{% endif %} przycisk--maly" href="{% url 'magazyn:reklamacje' %}"{% if v == 'reklamacje' %} aria-current="page"{% endif %}>Reklamacje</a>
+  <a class="przycisk{% if v != 'archiwum' %} przycisk--drugorzedny{% endif %} przycisk--maly" href="{% url 'magazyn:archiwum' %}"{% if v == 'archiwum' %} aria-current="page"{% endif %}>Archiwum</a>
+</div>
+{% endwith %}

@@ -1,0 +1,28 @@
+{% extends "homebase/base.html" %}
+{% block title %}Obowiązki domowe{% endblock %}
+{% block content %}
+{% comment %}Kontekst: obowiazki [Obowiazek] (posortowane po następnym terminie). TODO(backend): homebase.mock.get_chores(){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Obowiązki domowe</h1>
+  <a class="przycisk" href="{% url 'homebase:obowiazki_dodaj' %}" hx-get="{% url 'homebase:obowiazki_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj obowiązek</a>
+</div>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Obowiązek</th><th scope="col">Rodzaj</th><th scope="col">Co ile</th><th scope="col">Ostatnio</th><th scope="col">Następny</th><th scope="col"><span class="sr-only">Akcja</span></th></tr></thead>
+    <tbody>
+      {% for o in obowiazki %}
+        <tr>
+          <td>{{ o.nazwa }}{% if o.pokoj %}<br><small>{{ o.pokoj }}</small>{% endif %}</td>
+          <td>{{ o.rodzaj }}</td>
+          <td>{{ o.co_ile_dni }} dni</td>
+          <td>{{ o.ostatnio|date:"d.m.Y" }}</td>
+          <td>{{ o.nastepny|date:"d.m.Y" }}{% if o.zalegly %} <span class="etykieta etykieta--zalegle">zaległe</span>{% endif %}</td>
+          <td><a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'homebase:obowiazki_wykonane' o.id %}"
+                 hx-get="{% url 'homebase:obowiazki_wykonane' o.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Zrobione<span class="sr-only">: {{ o.nazwa }}</span></a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="tekst-2">Terminy obowiązków trafiają do <a href="{% url 'rzeczy_okresowe:index' %}">rzeczy okresowych</a>.</p>
+{% endblock %}

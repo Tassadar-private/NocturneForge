@@ -1,0 +1,12 @@
+{% extends "trening/base.html" %}
+{% block title %}Postęp{% endblock %}
+{% block content %}
+{% comment %}Kontekst: ok (bool), slabe [str], postep [Postep]. TODO(backend): trening.mock.assess_progress(){% endcomment %}
+<h1>Postęp OK?</h1>
+{% include "trening/partials/postep_slupki.html" %}
+<p class="pytanie">Decyzja</p>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'trening:plan' %}"><strong>Tak{% if ok %} (zalecane){% endif %}</strong><span>Zostaw plan tygodnia bez zmian.</span></a>
+  <a class="decyzja__opcja" href="{% url 'trening:zmien_plan' %}"><strong>Nie{% if not ok %} (zalecane){% endif %}</strong><span>Zmień plan{% if slabe %}: {{ slabe|join:", " }}{% endif %}.</span></a>
+</div>
+{% endblock %}

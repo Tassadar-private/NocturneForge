@@ -1,0 +1,61 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Obecne mieszkanie{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: m (Mieszkanie), koszty [KosztStaly], koszty_suma, dokumenty, usterki, wyposazenie, terminy, dzis
+TODO(backend): get_current_flat(), get_fixed_costs(), get_documents(), get_faults(id), get_equipment(), get_deadlines()
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Obecne mieszkanie</h1>
+  <p>{{ m.adres }} · {{ m.metraz|liczba:1 }} m² · stan: {{ m.stan }}</p>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-koszty">
+    <h2 id="h-koszty">Koszty stałe</h2>
+    <table class="tabela">
+      <thead><tr><th scope="col">Pozycja</th><th scope="col" class="liczba">Kwota</th><th scope="col" class="liczba">Dzień</th></tr></thead>
+      <tbody>
+        {% for k in koszty %}<tr><td>{{ k.nazwa }}</td><td class="liczba">{{ k.kwota|pln }}</td><td class="liczba">{{ k.dzien_platnosci }}.</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Razem miesięcznie</th><td class="liczba wyroznij">{{ koszty_suma|pln }}</td><td></td></tr></tfoot>
+    </table>
+    <p class="drobne">Koszty trafiają do <a href="{% url 'finanse:index' %}">Finansów</a> (wydatki stałe).</p>
+  </section>
+  <section class="karta" aria-labelledby="h-terminy">
+    <h2 id="h-terminy">Terminy</h2>
+    <ul class="lista">
+      {% for t in terminy %}
+        <li><span class="lista__glowne">{{ t.nazwa }}<br><small>{{ t.rodzaj }}</small></span><span class="lista__meta">{{ t.data|date:"d.m.Y" }}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="drobne">Przypomnienia w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>.</p>
+  </section>
+  <section class="karta" aria-labelledby="h-dok">
+    <h2 id="h-dok">Dokumenty</h2>
+    <ul class="lista">
+      {% for d in dokumenty %}
+        <li><span class="lista__glowne">{{ d.nazwa }} <span class="etykieta">{{ d.typ }}</span></span>
+          <span class="lista__meta">{% if d.wazny_do %}ważny do {{ d.wazny_do|date:"d.m.Y" }}{% else %}bezterminowo{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="drobne">Koniec umowy lub polisy → termin w „Terminach”.</p>
+  </section>
+  <section class="karta" aria-labelledby="h-wyp">
+    <h2 id="h-wyp">Wyposażenie</h2>
+    <ul class="lista">
+      {% for w in wyposazenie %}
+        <li><span class="lista__glowne">{{ w.nazwa }}<br><small>{{ w.pokoj }}</small></span>
+          <span class="lista__meta">{% if w.gwarancja_do %}gwarancja do {{ w.gwarancja_do|date:"d.m.Y" }}{% else %}bez gwarancji{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="drobne">Pełna lista, partie i gwarancje w <a href="{% url 'magazyn:index' %}">Magazynie</a>.</p>
+  </section>
+</div>
+<section class="sekcja" aria-labelledby="h-usterki">
+  <div class="naglowek-sekcji">
+    <h2 id="h-usterki">Usterki i remonty</h2>
+    <a class="przycisk przycisk--maly" href="{% url 'nieruchomosc:usterki_dodaj' %}" hx-get="{% url 'nieruchomosc:usterki_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zgłoś usterkę</a>
+  </div>
+  {% include "nieruchomosc/partials/usterki_lista.html" %}
+</section>
+{% endblock %}

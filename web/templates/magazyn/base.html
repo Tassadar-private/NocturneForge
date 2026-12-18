@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/magazyn.css' %}">{% endblock %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Magazyn">
+  <ul>
+    <li><a href="{% url 'magazyn:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'magazyn:szukaj' %}"{% if v == 'szukaj' or v == 'karta' %} aria-current="page"{% endif %}>Szukaj</a></li>
+    <li><a href="{% url 'magazyn:dodaj' %}"{% if v in 'dodaj szkice czy_jest nowy partia lista_zakupow' %} aria-current="page"{% endif %}>Dodaj</a></li>
+    <li><a href="{% url 'magazyn:usun_wybor' %}"{% if v == 'usun_wybor' or v == 'usun' %} aria-current="page"{% endif %}>Usuń / zużyj</a></li>
+    <li><a href="{% url 'magazyn:wypozyczenia' %}"{% if v in 'wypozyczenia wypozyczenie_nowe zwrot_wybor zwrot' %} aria-current="page"{% endif %}>Wypożyczenia</a></li>
+    <li><a href="{% url 'magazyn:gwarancje' %}"{% if v in 'gwarancje gwarancja_dodaj reklamacja_nowa reklamacje archiwum' %} aria-current="page"{% endif %}>Gwarancje</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

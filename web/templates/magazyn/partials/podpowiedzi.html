@@ -1,0 +1,6 @@
+{% comment %}Podpowiedzi nazw. Kontekst: podpowiedzi [str]{% endcomment %}
+{% if podpowiedzi %}
+<ul class="mag-podpowiedzi" aria-label="Podpowiedzi">
+  {% for n in podpowiedzi %}<li><a href="{% url 'magazyn:szukaj' %}?sposob=nazwa&amp;q={{ n|urlencode }}">{{ n }}</a></li>{% endfor %}
+</ul>
+{% endif %}

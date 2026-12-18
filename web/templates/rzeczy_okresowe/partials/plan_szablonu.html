@@ -1,0 +1,27 @@
+{% comment %}Fragment: zadania względne z datami + checklista pakowania. Kontekst: s, plan, form{% endcomment %}
+<div id="plan-szablonu" class="siatka siatka--2" aria-live="polite">
+  <section class="karta" aria-labelledby="h-zad">
+    <h2 id="h-zad">Zadania (X dni przed i po)</h2>
+    {% if plan %}
+      <ul class="lista">
+        {% for d, z in plan %}
+          <li><span class="lista__glowne">{{ z.tresc }}</span>
+            <span class="lista__meta">{{ d|date:"d.m.Y" }} ({% if z.dni < 0 %}{{ z.dni|stringformat:"d"|slice:"1:" }} dni przed{% else %}{{ z.dni }} dni po{% endif %})</span></li>
+        {% endfor %}
+      </ul>
+      <p class="drobne">Zadania trafią do kalendarza po zapisie (backend).</p>
+    {% else %}
+      <ul>{% for z in s.zadania %}<li>{{ z.tresc }} ({{ z.dni }} dni)</li>{% endfor %}</ul>
+      <p class="tekst-2">Podaj datę, aby policzyć terminy.</p>
+    {% endif %}
+  </section>
+  <section class="karta" aria-labelledby="h-pak">
+    <h2 id="h-pak">Lista do odhaczania (pakowanie z magazynu)</h2>
+    <ul class="lista">
+      {% for rzecz in s.checklista %}
+        <li><label class="flex"><input type="checkbox" name="spakowane" value="{{ forloop.counter }}"> {{ rzecz }}</label></li>
+      {% endfor %}
+    </ul>
+    <p class="drobne">Pozycje pochodzą z <a href="{% url 'magazyn:index' %}">Magazynu</a>.</p>
+  </section>
+</div>

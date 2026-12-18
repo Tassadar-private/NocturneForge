@@ -1,0 +1,12 @@
+{% comment %}
+Fragment: formularz akcji na kilku wydarzeniach (edycja tylko wspólnych pól, przesunięcie: nowa data / +X h).
+Owinięty w #fa. Kontekst: akcja, form (EdycjaWieluForm | PrzesunForm), wydarzenia, zakres, nowe_terminy
+{% endcomment %}
+<div id="fa">
+  {% if akcja == "edytuj" %}
+    <p class="komunikat komunikat--info">Edycja kilku wydarzeń: zmieniasz tylko wspólne pola. Czas się nie zmienia, więc konflikty nie są sprawdzane.</p>
+  {% elif akcja == "przesun" %}
+    <p class="tekst-2">Przeciąganie w siatce będzie dostępne z backendem; tu podaj nowy termin albo przesunięcie w godzinach.</p>
+  {% endif %}
+  {% include "wspolne/partials/formularz.html" with form_id="formularz-akcji" cel="#fa" akcja=request.get_full_path przycisk="Zapisz zmiany" %}
+</div>

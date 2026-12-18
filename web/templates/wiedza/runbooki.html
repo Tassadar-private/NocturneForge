@@ -1,0 +1,15 @@
+{% extends "wiedza/base.html" %}
+{% block title %}Runbooki{% endblock %}
+{% block content %}
+{% comment %}Wiedza z pracy: incydent → runbook. Kontekst: runbooki [Runbook]. TODO(backend): wiedza.mock.get_runbooks(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony"><h1>Runbooki</h1>
+  <a class="przycisk" href="{% url 'wiedza:runbook_dodaj' %}" hx-get="{% url 'wiedza:runbook_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Nowy runbook</a></div>
+<ul class="lista karta">
+  {% for r in runbooki %}
+    <li><span class="lista__glowne"><a href="{% url 'wiedza:runbook' r.id %}" hx-get="{% url 'wiedza:runbook' r.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ r.tytul }}</a><br>
+      <small>{{ r.incydent }}</small></span>
+      <span class="lista__meta">{{ r.zrodlo }} · {{ r.data|date:"d.m.Y" }}</span></li>
+  {% endfor %}
+</ul>
+<p class="tekst-2">Zgłoszenia R2M: <a href="{% url 'praca:index' %}">Praca</a>.</p>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% comment %}Okno: status reklamacji. Kontekst: r (Reklamacja), form (StatusReklamacjiForm), w_dialogu{% endcomment %}
+<div id="dlg-reklamacja">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Status reklamacji" %}
+  <p>{{ r.opis }} <small>({{ r.nr_zgloszenia|default:"bez numeru" }})</small></p>
+  <ul class="drobne">
+    <li><strong>zgłoszone</strong>: przypomnienie, gdy brak odpowiedzi,</li>
+    <li><strong>naprawione / wymienione</strong>: zaktualizuj terminy gwarancji,</li>
+    <li><strong>odrzucone</strong>: notatka i dalsze kroki.</li>
+  </ul>
+  {% url 'magazyn:reklamacja_status' r.id as akcja_status %}
+  {% include "wspolne/partials/formularz.html" with akcja=akcja_status form_id="form-status" cel="#dlg-reklamacja" przycisk="Zapisz status" %}
+</div>

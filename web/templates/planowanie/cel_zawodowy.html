@@ -1,0 +1,9 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Cel zawodowy{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): planowanie.mock.get_career_goal(); zapis celu (save_career_goal){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:kariera' %}">Kariera</a></li><li aria-current="page">Cel zawodowy</li></ol></nav>
+<h1>Cel zawodowy</h1>
+<p class="tekst-2">Stanowisko, branża, widełki, tryb pracy. Zaznacz „cel roczny”, aby trafił do <a href="{% url 'planowanie:cele' %}">celów</a>.</p>
+{% include "wspolne/partials/formularz.html" with form_id="cel-zawodowy" %}
+{% endblock %}

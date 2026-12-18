@@ -1,0 +1,15 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Tabela wartości składników{% endblock %}
+{% block content %}
+{% comment %}Kontekst: produkty [Produkt], q. TODO(backend): get_products(q){% endcomment %}
+<h1>Tabela wartości składników</h1>
+<p class="tekst-2">kcal, białko (B), tłuszcz (T), węglowodany (W) na 100 g. Produkty powiązane z przedmiotami w <a href="{% url 'magazyn:index' %}">Magazynie</a>.</p>
+<form class="pasek-narzedzi" method="get" action="{% url 'jedzenie:produkty' %}" role="search">
+  <label for="f-q">Szukaj produktu</label>
+  <input id="f-q" type="search" name="q" value="{{ q }}" style="max-width:20rem"
+         hx-get="{% url 'jedzenie:produkty' %}" hx-trigger="input changed delay:300ms, search"
+         hx-target="#produkty-lista" hx-swap="outerHTML" hx-push-url="true">
+  <button class="przycisk przycisk--maly przycisk--drugorzedny" type="submit">Szukaj</button>
+</form>
+{% include "jedzenie/partials/produkty_lista.html" %}
+{% endblock %}

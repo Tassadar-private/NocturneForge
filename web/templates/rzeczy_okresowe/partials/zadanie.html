@@ -1,0 +1,21 @@
+{% comment %}Szczegóły zadania (okno). Kontekst: z, historia [Wykonanie], kategorie, rodzaje, wyniki, w_dialogu
+TODO(backend): rzeczy_okresowe.mock.get_task(id), get_task_history(id){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=z.nazwa %}
+<dl class="lista-def">
+  <div><dt>Kategoria</dt><dd>{{ kategorie|get_item:z.kategoria }}</dd></div>
+  <div><dt>Rodzaj powtarzania</dt><dd>{% with r=rodzaje|get_item:z.rodzaj %}{{ r.0 }}{% endwith %}</dd></div>
+  <div><dt>Reguła</dt><dd>{% if z.wrazliwe %}szczegóły widoczne po zalogowaniu (backend){% else %}{{ z.regula }}{% endif %}</dd></div>
+  <div><dt>Następny termin</dt><dd>{{ z.nastepny_termin|date:"d.m.Y" }}</dd></div>
+  <div><dt>Przypomnienie</dt><dd>{{ z.przypomnienie_dni }} dni wcześniej, eskalacja: {{ z.eskalacja }}</dd></div>
+  <div><dt>Powiązania</dt><dd>{% if z.wrazliwe %}ukryte{% else %}{{ z.powiazanie|default:"—" }}{% endif %}</dd></div>
+  <div><dt>Koszt roczny</dt><dd>{{ z.koszt_roczny|pln }}</dd></div>
+</dl>
+<h3>Historia</h3>
+<ul class="lista">
+  {% for w in historia %}
+    <li><span class="lista__glowne">{{ w.data|date:"d.m.Y" }}{% if w.notatka and not z.wrazliwe %} — {{ w.notatka }}{% endif %}</span>
+      <span class="etykieta etykieta--{{ w.wynik }}">{{ wyniki|get_item:w.wynik }}</span></li>
+  {% empty %}<li class="puste">Brak wykonań.</li>{% endfor %}
+</ul>
+<p class="akcje"><a class="przycisk" href="{% url 'rzeczy_okresowe:akcja' z.id %}"
+   hx-get="{% url 'rzeczy_okresowe:akcja' z.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Akcja</a></p>

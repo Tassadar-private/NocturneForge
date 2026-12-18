@@ -1,0 +1,24 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Kalibracja skali{% endblock %}
+{% block content %}
+{% comment %}Kalibracja raz w roku na miejscach wzorcowych. Kontekst: wzorce [(Miejsce, [Ocena])], form, skala. TODO(backend): get_calibration(){% endcomment %}
+<h1>Kalibracja raz w roku</h1>
+<p>Oceń ponownie miejsca wzorcowe. Jeśli dziś dałbyś inną ocenę za to samo, Twoja skala się przesunęła: uwzględnij to przy porównywaniu starych ocen. Przypomnienie w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>.</p>
+<div class="siatka siatka--2">
+  {% for m, oceny in wzorce %}
+    <section class="karta" aria-labelledby="w-{{ m.id }}">
+      <h2 id="w-{{ m.id }}"><a href="{% url 'wycieczki:miejsce' m.id %}">{{ m.nazwa }}</a></h2>
+      <div class="slupki" role="list">
+        {% for o in oceny %}
+          <div class="slupek" role="listitem"><span>{{ o.data|date:"Y" }}</span>
+            <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ o.ocena|procent:10 }}%"></span></span><span>{{ o.ocena }}/10</span></div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+<section class="sekcja" aria-labelledby="h-kal">
+  <h2 id="h-kal">Ocena kalibracyjna</h2>
+  {% include "wspolne/partials/formularz.html" with form_id="form-kalibracja" przycisk="Zapisz kalibrację" %}
+</section>
+{% endblock %}

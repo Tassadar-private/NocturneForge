@@ -1,0 +1,18 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Usuwanie z magazynu{% endblock %}
+{% block content %}
+{% comment %}Wybór rzeczy: skan, wyszukiwarka, lista. TODO(backend): search_items(q), find_by_code(kod), get_items(){% endcomment %}
+{% include "magazyn/partials/okruszki.html" with biezaca="Usuwanie" %}
+<h1>Usuwanie z magazynu</h1>
+<ol class="kroki" aria-label="Przebieg usuwania">
+  <li aria-current="step">Wybór rzeczy</li><li>Partia</li><li>Ilość</li><li>Powód</li><li>Zapis ruchu</li>
+</ol>
+<form class="filtry" method="get" action="{% url 'magazyn:usun_wybor' %}" role="search"
+      hx-get="{% url 'magazyn:usun_wybor' %}" hx-target="#usun-lista" hx-swap="outerHTML"
+      hx-trigger="input changed delay:300ms from:#u-q, submit">
+  <div class="pole"><label for="u-q">Nazwa</label><input id="u-q" type="search" name="q" value="{{ q }}" autocomplete="off"></div>
+  <div class="pole"><label for="u-kod">lub kod QR / EAN</label><input id="u-kod" type="text" name="kod" value="{{ kod }}" inputmode="numeric"></div>
+  <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+</form>
+{% include "magazyn/partials/usun_lista.html" %}
+{% endblock %}

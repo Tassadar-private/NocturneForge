@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dostępy{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: osoby [{osoba: Osoba, form: PrzyznaniaForm, dziala: [nazwy modułów działających teraz]}],
+zawsze [nazwy], do_przyznania [nazwy].
+TODO(backend): wspolne.mock.get_osoby_z_dostepem() — patrz BACKEND_TODO.md, sekcja „Dostęp”.
+{% endcomment %}
+<div class="naglowek-strony flex miedzy">
+  <div>
+    <h1>Dostępy</h1>
+    <p>Każdy gość widzi {{ zawsze|join:" i " }}. Inne moduły tylko po imiennym przyznaniu.
+       Do przyznania: {{ do_przyznania|join:", " }} (moduły z gotowym widokiem gościa).</p>
+  </div>
+  <a class="przycisk" href="{% url 'wspolne:dostepy_dodaj' %}" hx-get="{% url 'wspolne:dostepy_dodaj' %}"
+     hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj osobę</a>
+</div>
+
+<div class="siatka siatka--2">
+  {% for w in osoby %}
+    {% with o=w.osoba %}
+    <article class="karta osoba-dostep" aria-labelledby="os-{{ o.id }}">
+      <div class="flex miedzy">
+        <h2 id="os-{{ o.id }}" class="bez-marginesu">{{ o.nazwa }}</h2>
+        <span class="etykieta">{{ o.grupa }}</span>
+      </div>
+      <p class="drobne">
+        Ważne do: {% if o.wazne_do %}<time datetime="{{ o.wazne_do|date:'Y-m-d' }}">{{ o.wazne_do|date:"d.m.Y" }}</time>{% else %}bezterminowo{% endif %}
+        {% if o.wygasla %}<span class="etykieta etykieta--blad">dostęp wygasł</span>{% endif %}
+      </p>
+      <p class="drobne">Widzi teraz: {{ zawsze|join:", " }}{% for n in w.dziala %}, {{ n }}{% endfor %}</p>
+      {% url 'wspolne:dostepy_zapisz' o.id as akcja %}
+      {% include "wspolne/partials/przyznania_form.html" with form=w.form osoba=o akcja=akcja %}
+      <div class="akcje">
+        {% if podglad_roli %}
+          <form method="post" action="{% url 'wspolne:podglad_roli' %}">
+            {% csrf_token %}
+            <input type="hidden" name="widok" value="gosc:{{ o.id }}">
+            <input type="hidden" name="next" value="{% url 'wspolne:index' %}">
+            <button class="przycisk przycisk--drugorzedny przycisk--maly" type="submit">Podgląd jako {{ o.nazwa }}</button>
+          </form>
+        {% endif %}
+        <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'wspolne:dostepy_usun' o.id %}"
+           hx-get="{% url 'wspolne:dostepy_usun' o.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Usuń</a>
+      </div>
+    </article>
+    {% endwith %}
+  {% empty %}
+    <p class="puste">Nikt poza Tobą nie ma dostępu.</p>
+  {% endfor %}
+</div>
+{% endblock %}

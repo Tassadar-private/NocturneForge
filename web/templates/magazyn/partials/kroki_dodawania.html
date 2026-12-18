@@ -1,0 +1,7 @@
+{% comment %}Kroki dodawania. Kontekst: krok (metoda|czy_jest|przedmiot|partia){% endcomment %}
+<ol class="kroki" aria-label="Przebieg dodawania">
+  <li class="{% if krok != 'metoda' %}kroki--zrobione{% endif %}"{% if krok == 'metoda' %} aria-current="step"{% endif %}>Metoda dodania</li>
+  <li class="{% if krok == 'przedmiot' or krok == 'partia' %}kroki--zrobione{% endif %}"{% if krok == 'czy_jest' %} aria-current="step"{% endif %}>Przedmiot już jest?</li>
+  <li{% if krok == 'przedmiot' or krok == 'partia' %} aria-current="step"{% endif %}>Partia, lokalizacja, gwarancja</li>
+  <li>Zapis + ruch w historii</li>
+</ol>

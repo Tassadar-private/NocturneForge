@@ -1,0 +1,26 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Nawyki{% endblock %}
+{% block content %}
+{% comment %}Nawyki: cel tygodniowy, serie. Kontekst: nawyki [Nawyk], dni. TODO(backend): rzeczy_okresowe.mock.get_habits(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Nawyki</h1>
+  <a class="przycisk" href="{% url 'rzeczy_okresowe:nawyk_dodaj' %}" hx-get="{% url 'rzeczy_okresowe:nawyk_dodaj' %}"
+     hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Nowy nawyk</a>
+</div>
+<div class="siatka siatka--2">
+  {% for n, dni_tyg in nawyki %}
+    <article class="karta" aria-labelledby="naw-{{ n.id }}">
+      <h2 id="naw-{{ n.id }}">{{ n.nazwa }}</h2>
+      <div class="postep"><progress max="{{ n.cel_tygodniowy }}" value="{{ n.wykonane_w_tygodniu }}" aria-label="Postęp tygodnia: {{ n.nazwa }}"></progress>
+        <span>{{ n.wykonane_w_tygodniu }}/{{ n.cel_tygodniowy }}</span></div>
+      <p class="drobne">Seria: {{ n.seria_tygodni }} tyg. z rzędu</p>
+      <ul class="flex" style="list-style:none;padding:0" aria-label="Dni bieżącego tygodnia">
+        {% for d, zrobione in dni_tyg %}
+          <li><span class="etykieta{% if zrobione %} etykieta--ok{% endif %}">{{ d }}{% if zrobione %} ✓<span class="sr-only"> zrobione</span>{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </article>
+  {% endfor %}
+</div>
+<p class="tekst-2">Plan treningów: <a href="{% url 'trening:index' %}">Trening</a>.</p>
+{% endblock %}

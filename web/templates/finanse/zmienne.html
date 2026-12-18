@@ -1,0 +1,24 @@
+{% extends "finanse/base.html" %}
+{% block title %}Wydatki zmienne{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_variable_expenses(m), get_store_purchases(m){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Wydatki zmienne <small class="tekst-2">{{ m_nazwa }}</small></h1>
+  <a class="przycisk" href="{% url 'finanse:transakcja_dodaj' %}?typ=zmienny" hx-get="{% url 'finanse:formularz' 'transakcja' %}?typ=zmienny" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Wydatek</a>
+</div>
+<form class="pasek-narzedzi" method="get" action="{% url 'finanse:zmienne' %}">
+  <input type="hidden" name="m" value="{{ m }}">
+  <label for="f-kat">Kategoria</label>
+  <select id="f-kat" name="kategoria" style="max-width:16rem" hx-get="{% url 'finanse:zmienne' %}" hx-include="closest form" hx-trigger="change" hx-target="#zmienne-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    {% for k in kategorie %}<option value="{{ k }}"{% if k == wybrana %} selected{% endif %}>{{ k }}</option>{% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "finanse/partials/zmienne_lista.html" %}
+<section class="karta sekcja" aria-labelledby="h-mag">
+  <div class="naglowek-sekcji"><h2 id="h-mag">Zakupy z magazynu</h2><a href="{% url 'magazyn:index' %}">Magazyn</a></div>
+  <p>{{ magazyn|length }} zakupów na {{ magazyn_suma|pln }}.</p>
+  <ul class="lista">{% for t in magazyn %}<li><span class="lista__glowne">{{ t.opis }}</span><span class="lista__meta">{{ t.data|date:"d.m.Y" }} · {{ t.kwota|pln }}</span></li>{% endfor %}</ul>
+</section>
+{% endblock %}

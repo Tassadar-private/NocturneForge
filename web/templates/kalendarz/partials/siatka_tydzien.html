@@ -1,0 +1,35 @@
+{% comment %}
+Fragment: siatka tygodnia (podmieniana przy zmianie tygodnia).
+Kontekst:
+  pn, nd (date), nr_tygodnia, tytul_okresu, poprzedni, nastepny (date)
+  dni: [{data, nazwa, dzis, calodniowe: [Wydarzenie], wydarzenia: [Wydarzenie], konflikty: set(id)}]
+  kategorie {id: Kategoria}
+{% endcomment %}
+<section id="kal-siatka" class="kal" aria-label="Tydzień {{ nr_tygodnia }}">
+  {% include "kalendarz/partials/nawigacja_okresu.html" %}
+  <ol class="kal-tydzien">
+    {% for dzien in dni %}
+      <li class="kal-dzien{% if dzien.dzis %} kal-dzien--dzis{% endif %}">
+        <div class="kal-dzien__naglowek">
+          <h3 class="kal-dzien__tytul">
+            <span class="kal-dzien__nazwa">{{ dzien.nazwa }}</span>
+            <time datetime="{{ dzien.data|date:'Y-m-d' }}">{{ dzien.data|date:"d.m" }}</time>
+            {% if dzien.dzis %}<span class="etykieta etykieta--ok">dziś</span>{% endif %}
+          </h3>
+          <a class="przycisk przycisk--ikona przycisk--maly" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkugodzinne' %}?dzien={{ dzien.data|date:'Y-m-d' }}"
+             aria-label="Dodaj wydarzenie: {{ dzien.nazwa }} {{ dzien.data|date:'d.m' }}">+</a>
+        </div>
+        <ul class="kal-lista">
+          {% for e in dzien.calodniowe %}
+            {% include "kalendarz/partials/wydarzenie_pozycja.html" with dlugie=True konflikty=dzien.konflikty %}
+          {% endfor %}
+          {% for e in dzien.wydarzenia %}
+            {% include "kalendarz/partials/wydarzenie_pozycja.html" with dlugie=False konflikty=dzien.konflikty %}
+          {% empty %}
+            {% if not dzien.calodniowe %}<li class="kal-puste">Brak wydarzeń</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

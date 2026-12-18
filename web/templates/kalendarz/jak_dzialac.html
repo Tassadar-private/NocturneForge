@@ -1,0 +1,34 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Jak mi działać{% endblock %}
+{% block content %}
+<h1>Jak działa kalendarz</h1>
+<div class="siatka siatka--2">
+  <section class="karta">
+    <h2>Dodawanie</h2>
+    <ol>
+      <li>Wybierz rodzaj: kilkugodzinne, jednodniowe okresowe, kilkudniowe, całodniowe albo szybkie dodanie z tekstu.</li>
+      <li>Wypełnij wspólny formularz: pliki, przypomnienia, kategoria, kalendarz.</li>
+      <li>Weryfikacja sprawdza czas, strefę i duplikaty.</li>
+      <li>Jeśli termin koliduje, pojawi się okno konfliktu: <strong>przesuń</strong>, <strong>zapisz mimo to</strong> albo <strong>wstępne</strong>.</li>
+    </ol>
+  </section>
+  <section class="karta">
+    <h2>Edycja, przesunięcie, usuwanie</h2>
+    <ol>
+      <li>Wybierz wydarzenia z tygodnia albo z wyników wyszukiwania.</li>
+      <li>Dla cyklicznych wybierz zakres: to / to i następne / wszystkie.</li>
+      <li>Przy kilku wydarzeniach edytujesz tylko wspólne pola.</li>
+      <li>Przesunięcie: nowy termin albo +X godzin. Konflikty sprawdzane są tylko, gdy zmienia się czas.</li>
+      <li>Usunięcie wymaga potwierdzenia; po zapisie można je cofnąć (backend).</li>
+    </ol>
+  </section>
+  <section class="karta">
+    <h2>Szukanie i wolne terminy</h2>
+    <p>Wyszukiwarka filtruje po tekście, zakresie dat i kategorii. „Wolne terminy” pokazuje okna o zadanej długości; kliknięcie otwiera formularz z wpisanym terminem.</p>
+  </section>
+  <section class="karta">
+    <h2>Synchronizacja</h2>
+    <p>Zapis idzie do Google Calendar z kontrolą <code>etag</code> i kolejką offline. Zmiany z Google pobiera agent Kalendarz przez <code>syncToken</code> (<a href="{% url 'wspolne:agenci' %}">stan agentów</a>).</p>
+  </section>
+</div>
+{% endblock %}

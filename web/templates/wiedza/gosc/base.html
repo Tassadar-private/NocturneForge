@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% comment %}Wiedza gościa: tylko portfolio certyfikatów.{% endcomment %}
+<nav class="podmenu" aria-label="Wiedza">
+  <ul><li><a href="{% url 'wiedza:index' %}" aria-current="page">Portfolio certyfikatów</a></li></ul>
+</nav>
+{% endblock %}

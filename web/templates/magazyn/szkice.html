@@ -1,0 +1,18 @@
+{% extends "magazyn/base.html" %}
+{% block title %}{{ nazwa_zrodla }}{% endblock %}
+{% block content %}
+{% comment %}
+Szkice do zatwierdzenia. Kontekst: zrodlo, nazwa_zrodla, form (LinkForm | ParagonForm | None), szkice [Szkic]
+TODO(backend): magazyn.mock.get_drafts(zrodlo)
+{% endcomment %}
+{% url 'magazyn:dodaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Dodawanie" sekcja_url=u biezaca=nazwa_zrodla %}
+<h1>{{ nazwa_zrodla }}</h1>
+{% include "magazyn/partials/kroki_dodawania.html" with krok="metoda" %}
+<div id="szkice">
+  {% if form %}
+    {% include "magazyn/partials/szkice_zrodlo.html" %}
+  {% else %}
+    {% include "magazyn/partials/szkice_lista.html" %}
+  {% endif %}
+</div>
+{% endblock %}

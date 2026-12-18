@@ -1,0 +1,27 @@
+{% extends "finanse/base.html" %}
+{% block title %}Koszt VPS{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_vps_cost(m), get_vps_history(m){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'finanse:stale' %}">Wydatki stałe</a></li><li aria-current="page">Koszt VPS</li></ol></nav>
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Koszt VPS <small class="tekst-2">{{ m_nazwa }}</small></h1>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'finanse:formularz' 'vps' %}?budzet={{ vps.budzet }}" hx-get="{% url 'finanse:formularz' 'vps' %}?budzet={{ vps.budzet }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Ustaw budżet</a>
+</div>
+{% if vps.alert %}<p class="komunikat komunikat--warning" role="alert">Alert budżetu: prognoza {{ vps.prognoza|pln }} to {{ vps.procent }}% budżetu {{ vps.budzet|pln }}.</p>{% else %}<p class="komunikat komunikat--success">W budżecie ({{ vps.procent }}%).</p>{% endif %}
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc">{{ vps.zuzycie|pln }}</span><span class="statystyka__opis">do dziś</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc{% if vps.alert %} blad{% endif %}">{{ vps.prognoza|pln }}</span><span class="statystyka__opis">prognoza na koniec miesiąca</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ vps.budzet|pln }}</span><span class="statystyka__opis">budżet</span></div>
+</div>
+<div class="siatka siatka--2 sekcja">
+  <section class="karta"><h2>Pozycje</h2>
+    <ul class="lista">{% for nazwa, kwota in vps.pozycje %}<li><span class="lista__glowne">{{ nazwa }}</span><span class="lista__meta">{{ kwota|pln }}</span></li>{% endfor %}</ul></section>
+  <section class="karta"><h2>Ostatnie miesiące</h2>
+    <div class="slupki" role="list">{% for mies, kwota in historia %}
+      <div class="slupek" role="listitem"><span>{{ mies }}</span>
+        <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ kwota|procent:max_hist }}%"{% if kwota > vps.budzet %} class="ponad"{% endif %}></span></span>
+        <span>{{ kwota|pln }}{% if kwota > vps.budzet %}<span class="sr-only"> (ponad budżet)</span>{% endif %}</span></div>
+    {% endfor %}</div></section>
+</div>
+<p class="drobne">Serwer opisany w <a href="{% url 'elektronika:index' %}">Elektronice</a>.</p>
+{% endblock %}

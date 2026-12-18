@@ -1,0 +1,33 @@
+{% comment %}
+Pasek nawigacji okresu (poprzedni / dziś / następny) dla widoku tygodnia i miesiąca.
+Kontekst: widok ("tydzien" | "miesiac"), poprzedni, nastepny, tytul_okresu, cel (#kal-siatka)
+{% endcomment %}
+{% if widok == "tydzien" %}{% url 'kalendarz:index' as baza %}{% else %}{% url 'kalendarz:miesiac' as baza %}{% endif %}
+<div class="kal-pasek">
+  <div class="kal-pasek__nav" role="group" aria-label="Zmiana okresu">
+    {% if widok == "tydzien" %}
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ poprzedni|date:'Y-m-d' }}"
+         hx-get="{{ baza }}?od={{ poprzedni|date:'Y-m-d' }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Poprzedni tydzień">←</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}"
+         hx-get="{{ baza }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true">Dziś</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?od={{ nastepny|date:'Y-m-d' }}"
+         hx-get="{{ baza }}?od={{ nastepny|date:'Y-m-d' }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Następny tydzień">→</a>
+    {% else %}
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ poprzedni }}"
+         hx-get="{{ baza }}?m={{ poprzedni }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Poprzedni miesiąc">←</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}"
+         hx-get="{{ baza }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true">Dziś</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ nastepny }}"
+         hx-get="{{ baza }}?m={{ nastepny }}" hx-target="#kal-siatka" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Następny miesiąc">→</a>
+    {% endif %}
+  </div>
+  <h2 class="kal-pasek__tytul" aria-live="polite">{{ tytul_okresu }}</h2>
+  <div class="kal-pasek__akcje">
+    <a class="przycisk przycisk--maly" href="{% url 'kalendarz:dodaj' %}">+ Dodaj</a>
+    <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'kalendarz:szybkie' %}">Szybkie dodanie</a>
+  </div>
+</div>

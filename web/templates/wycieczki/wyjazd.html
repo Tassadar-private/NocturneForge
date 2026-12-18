@@ -1,0 +1,35 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}{{ w.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: w (Wyjazd), plan [PunktPlanu], pakowanie [PozycjaPakowania], koszty [PozycjaKosztow], spakowane (int)
+TODO(backend): get_trip(id), get_day_plan(id), get_packing_list(id), get_trip_costs(id)
+{% endcomment %}
+{% include "wycieczki/partials/wyjazd_naglowek.html" %}
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc">{% if w.budzet %}{{ w.budzet|pln }}{% else %}—{% endif %}</span><span class="statystyka__opis">budżet</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ plan|length }}</span><span class="statystyka__opis">punktów planu</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ spakowane }}/{{ pakowanie|length }}</span><span class="statystyka__opis">spakowane</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{% if w.koszt_faktyczny %}{{ w.koszt_faktyczny|pln }}{% else %}—{% endif %}</span><span class="statystyka__opis">faktyczny koszt</span></div>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-logistyka">
+    <h2 id="h-logistyka">Logistyka</h2>
+    <dl class="lista-def">
+      <div><dt>Transport</dt><dd>{{ w.transport|default:"—" }}</dd></div>
+      <div><dt>Nocleg</dt><dd>{{ w.nocleg|default:"—" }}</dd></div>
+      {% if w.notatki %}<div><dt>Notatki</dt><dd>{{ w.notatki }}</dd></div>{% endif %}
+    </dl>
+    <p><a href="{% url 'wycieczki:planowanie' w.id %}">Edytuj planowanie →</a></p>
+  </section>
+  <section class="karta" aria-labelledby="h-powiazania">
+    <h2 id="h-powiazania">Powiązania</h2>
+    <ul>
+      <li>Termin jako wydarzenie kilkudniowe w <a href="{% url 'kalendarz:index' %}">Kalendarzu</a></li>
+      <li>Budżet i koszty w <a href="{% url 'finanse:index' %}">Finansach</a></li>
+      <li>Lista pakowania z szablonu w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>, lokalizacje z <a href="{% url 'magazyn:index' %}">Magazynu</a></li>
+      <li>Miejsca do odwiedzenia z <a href="{% url 'wycieczki:baza' %}?miasto={{ w.miasto|urlencode }}">bazy ocen ({{ w.miasto }})</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

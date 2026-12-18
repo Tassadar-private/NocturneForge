@@ -1,0 +1,5 @@
+{% comment %}Runbook (okno). Kontekst: r (Runbook), w_dialogu. TODO(backend): wiedza.mock.get_runbook(id){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=r.tytul %}
+<p><strong>Incydent:</strong> {{ r.incydent }}</p>
+<ol>{% for k in r.kroki %}<li>{{ k }}</li>{% endfor %}</ol>
+<p class="drobne">Źródło: {{ r.zrodlo }} · {{ r.data|date:"d.m.Y" }}</p>

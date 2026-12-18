@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="HomeBase">
+  <ul>
+    <li><a href="{% url 'homebase:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Dziś w domu</a></li>
+    <li><a href="{% url 'homebase:lokalizacja' %}"{% if v == 'lokalizacja' %} aria-current="page"{% endif %}>Lokalizacja bazowa</a></li>
+    <li><a href="{% url 'homebase:miejsca' %}"{% if v == 'miejsca' %} aria-current="page"{% endif %}>Inne miejsca</a></li>
+    <li><a href="{% url 'homebase:obowiazki' %}"{% if v == 'obowiazki' %} aria-current="page"{% endif %}>Obowiązki</a></li>
+    <li><a href="{% url 'homebase:siec' %}"{% if v == 'siec' %} aria-current="page"{% endif %}>Sieć domowa</a></li>
+    <li><a href="{% url 'homebase:smart' %}"{% if v == 'smart' %} aria-current="page"{% endif %}>Urządzenia smart</a></li>
+    <li><a href="{% url 'homebase:kontakty' %}"{% if v == 'kontakty' %} aria-current="page"{% endif %}>Kontakty</a></li>
+    <li><a href="{% url 'homebase:pokoje' %}"{% if v == 'pokoje' %} aria-current="page"{% endif %}>Pokoje i schowki</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

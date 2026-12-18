@@ -1,0 +1,16 @@
+{% comment %}Okno: zgłoszenie (wsparcie użytkowników → runbook). Kontekst: z, obszar, runbook, w_dialogu{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=z.tytul %}
+<dl class="lista-def">
+  <div><dt>Obszar</dt><dd>{{ obszar.nazwa }}</dd></div>
+  <div><dt>Zgłasza</dt><dd>{{ z.zglaszajacy }}</dd></div>
+  <div><dt>Priorytet</dt><dd>{{ z.priorytet }}</dd></div>
+  <div><dt>Status</dt><dd>{{ z.status }}</dd></div>
+  <div><dt>Data</dt><dd>{{ z.data|date:"d.m.Y H:i" }}</dd></div>
+</dl>
+{% if runbook %}
+  <h3>Runbook: {{ runbook.tytul }}</h3>
+  <ol>{% for k in runbook.kroki %}<li>{{ k }}</li>{% endfor %}</ol>
+  <p><a href="{% url 'praca:runbook' runbook.id %}">Otwórz runbook</a></p>
+{% else %}
+  <p class="tekst-2">Brak runbooka. <a href="{% url 'praca:formularz' 'runbook' %}?obszar={{ z.obszar }}&amp;incydent={{ z.tytul|urlencode }}">Utwórz runbook z tego incydentu</a></p>
+{% endif %}

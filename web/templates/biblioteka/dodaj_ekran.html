@@ -1,0 +1,11 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}Film czy serial?{% endblock %}
+{% block content %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'biblioteka:lista' 'filmy' %}">Filmy i seriale</a></li><li aria-current="page">Dodaj</li></ol></nav>
+<h1>Dodaj</h1>
+<p class="pytanie" id="pyt">Film czy serial?</p>
+<div class="decyzja" role="list" aria-labelledby="pyt">
+  <a role="listitem" class="decyzja__opcja" href="{% url 'biblioteka:dodaj_film' %}"><strong>Film</strong><span>Długość, obsada, gdzie obejrzeć</span></a>
+  <a role="listitem" class="decyzja__opcja" href="{% url 'biblioteka:dodaj_serial' %}"><strong>Serial</strong><span>Sezony, postęp, nowe odcinki</span></a>
+</div>
+{% endblock %}

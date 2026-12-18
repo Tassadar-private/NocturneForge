@@ -1,0 +1,19 @@
+{% extends "finanse/base.html" %}
+{% block title %}Transakcje{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_transactions(m, typ, zrodlo){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Transakcje <small class="tekst-2">{{ m_nazwa }}</small></h1>
+  <a class="przycisk" href="{% url 'finanse:transakcja_dodaj' %}">+ Transakcja</a>
+</div>
+<form class="filtry pasek-narzedzi" method="get" action="{% url 'finanse:transakcje' %}"
+      hx-get="{% url 'finanse:transakcje' %}" hx-trigger="change" hx-target="#transakcje-lista" hx-swap="outerHTML" hx-push-url="true">
+  <input type="hidden" name="m" value="{{ m }}">
+  <label for="f-typ">Typ</label>
+  <select id="f-typ" name="typ" style="max-width:14rem"><option value="">wszystkie</option>{% for k, n in typy.items %}<option value="{{ k }}"{% if k == wybrany_typ %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <label for="f-zr">Źródło</label>
+  <select id="f-zr" name="zrodlo" style="max-width:14rem"><option value="">wszystkie</option>{% for k, n in zrodla.items %}<option value="{{ k }}"{% if k == wybrane_zrodlo %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "finanse/partials/transakcje_lista.html" %}
+{% endblock %}

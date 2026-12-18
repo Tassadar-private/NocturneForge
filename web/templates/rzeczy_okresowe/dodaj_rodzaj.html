@@ -1,0 +1,14 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Dodaj: rodzaj powtarzania{% endblock %}
+{% block content %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'rzeczy_okresowe:dodaj' %}">Dodaj</a></li><li aria-current="page">{{ nazwa_kategorii }}</li>
+</ol></nav>
+<h1>Rodzaj powtarzania</h1>
+<ol class="kroki" aria-label="Kroki"><li class="kroki--zrobione">Kategoria: {{ nazwa_kategorii }}</li><li aria-current="step">Rodzaj powtarzania</li><li>Reguła, przypomnienia, powiązania</li></ol>
+<div class="decyzja" role="list">
+  {% for slug, r in rodzaje.items %}
+    <a role="listitem" class="decyzja__opcja" href="{% url 'rzeczy_okresowe:dodaj_form' kategoria slug %}"><strong>{{ r.0 }}</strong><span>{{ r.1 }}</span></a>
+  {% endfor %}
+</div>
+{% endblock %}

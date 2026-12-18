@@ -1,0 +1,44 @@
+{% comment %}
+Uniwersalny formularz HTMX. Kontekst:
+  form            – formularz (NFForm: grupy pól w <fieldset>)
+  akcja           – adres POST (domyślnie bieżący)
+  przycisk        – tekst przycisku (domyślnie „Zapisz”)
+  form_id         – id elementu (domyślnie „formularz”)
+  cel             – selektor podmienianego elementu (domyślnie sam formularz)
+  naglowek        – opcjonalny nagłówek nad formularzem
+  anuluj_url      – opcjonalny link „Anuluj”
+POST podmienia cały <form> (outerHTML) na wynik albo na formularz z błędami.
+{% endcomment %}
+{% with akcja_url=akcja|default:request.path %}
+<form id="{{ form_id|default:'formularz' }}" class="formularz" method="post" action="{{ akcja_url }}"
+      hx-post="{{ akcja_url }}" hx-target="{{ cel|default:'this' }}" hx-swap="outerHTML"
+      {% if form.is_multipart %}enctype="multipart/form-data" hx-encoding="multipart/form-data"{% endif %}
+      novalidate>
+  {% csrf_token %}
+  {% if naglowek %}<h2>{{ naglowek }}</h2>{% endif %}
+  {% if form.non_field_errors %}
+    <div class="komunikat komunikat--error" role="alert">
+      <p><strong>Popraw formularz:</strong></p>
+      {{ form.non_field_errors }}
+    </div>
+  {% elif form.errors %}
+    <p class="komunikat komunikat--error" role="alert">Formularz zawiera błędy. Sprawdź pola oznaczone poniżej.</p>
+  {% endif %}
+  {% for legenda, pola in form.grupy %}
+    {% if legenda %}<fieldset><legend>{{ legenda }}</legend>{% else %}<div class="grupa-pol">{% endif %}
+      {% for pole in pola %}
+        {% if pole.is_hidden %}{{ pole }}{% else %}
+        <div class="pole{% if pole.errors %} pole--blad{% endif %}{% if pole.widget_type == 'checkbox' %} pole--checkbox{% endif %}">
+          {{ pole.as_field_group }}
+        </div>
+        {% endif %}
+      {% endfor %}
+    {% if legenda %}</fieldset>{% else %}</div>{% endif %}
+  {% endfor %}
+  <div class="akcje">
+    <button type="submit" class="przycisk">{{ przycisk|default:"Zapisz" }}</button>
+    {% if anuluj_url %}<a class="przycisk przycisk--drugorzedny" href="{{ anuluj_url }}">Anuluj</a>{% endif %}
+    <span class="htmx-indicator" aria-hidden="true">Wysyłanie…</span>
+  </div>
+</form>
+{% endwith %}

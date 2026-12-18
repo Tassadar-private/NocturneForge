@@ -1,0 +1,8 @@
+{% comment %}Pasek kroków cyklu kombuczy. Kontekst: kroki [(slug, nazwa)], slug (bieżący krok, opcjonalnie){% endcomment %}
+<nav aria-label="Kroki cyklu">
+  <ol class="kroki">
+    {% for s, nazwa in kroki %}
+      <li{% if s == slug %} aria-current="step"{% endif %}><a href="{% url 'projekty:krok' s %}" style="color:inherit">{{ nazwa }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>

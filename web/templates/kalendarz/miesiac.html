@@ -1,0 +1,7 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Kalendarz: {{ nazwa_miesiaca }} {{ rok }}{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): kalendarz.mock.get_month_events(rok, miesiac){% endcomment %}
+<h1 class="sr-only">Kalendarz: widok miesiąca</h1>
+{% include "kalendarz/partials/siatka_miesiac.html" %}
+{% endblock %}

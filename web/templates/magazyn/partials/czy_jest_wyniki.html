@@ -1,0 +1,16 @@
+{% comment %}Decyzja: Przedmiot już jest? Kontekst: nazwa, dopasowania, parametry{% endcomment %}
+<section id="czy-jest" aria-live="polite">
+  {% if nazwa %}
+    <p class="pytanie">Czy „{{ nazwa }}” jest już w magazynie?</p>
+    <div class="decyzja">
+      {% for p in dopasowania %}
+        <a class="decyzja__opcja" href="{% url 'magazyn:partia' p.id %}?{{ parametry }}">
+          <strong>Tak: {{ p.nazwa }}</strong><span>{{ p.ilosc|liczba:2 }} {{ p.jednostka }}, {{ p.lokalizacja }} → nowa partia</span></a>
+      {% endfor %}
+      <a class="decyzja__opcja" href="{% url 'magazyn:nowy' %}?{{ parametry }}">
+        <strong>Nie, nowy przedmiot</strong><span>Nazwa, kategoria, zdjęcie, minimum.</span></a>
+    </div>
+  {% else %}
+    <p class="tekst-2">Wpisz nazwę, a sprawdzę, czy taki przedmiot już jest (literówki OK).</p>
+  {% endif %}
+</section>

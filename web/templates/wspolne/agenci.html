@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Stan agentów{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: agenci [Agent], statusy {kod: etykieta}, wybrany_status, liczniki {kod: int}, rejestr [WpisRejestruHashy]
+TODO(backend): wspolne.mock.get_agents(), get_hash_registry() — patrz BACKEND_TODO.md
+{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Stan agentów</h1>
+  <p>Agenci działają na VPS (GCP) i na komputerze. Szczegóły i kroki: kliknij nazwę agenta.</p>
+</div>
+
+<div class="legenda" aria-label="Legenda statusów">
+  <span class="etykieta etykieta--dziala">działa</span>
+  <span class="etykieta etykieta--w_budowie">w budowie</span>
+  <span class="etykieta etykieta--planowany">planowany</span>
+</div>
+
+<form class="pasek-narzedzi" method="get" action="{% url 'wspolne:agenci' %}">
+  <label for="f-status">Pokaż</label>
+  <select id="f-status" name="status" hx-get="{% url 'wspolne:agenci' %}" hx-trigger="change"
+          hx-target="#agenci-lista" hx-swap="outerHTML" hx-push-url="true" style="max-width:16rem">
+    <option value="">wszystkie</option>
+    {% for kod, etykieta in statusy.items %}
+      <option value="{{ kod }}"{% if kod == wybrany_status %} selected{% endif %}>{{ etykieta }} ({{ liczniki|get_item:kod }})</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+
+{% include "wspolne/partials/agenci_lista.html" %}
+
+<section class="sekcja" aria-labelledby="h-rejestr">
+  <h2 id="h-rejestr">Rejestr hashy kopii (ostatnie)</h2>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">SHA-256</th><th scope="col">Plik</th><th scope="col">W chmurze</th><th scope="col">Data</th><th scope="col">Kontrola</th></tr></thead>
+      <tbody>
+        {% for w in rejestr %}
+          <tr>
+            <td class="mono">{{ w.sha256 }}</td>
+            <td>{{ w.nazwa }}</td>
+            <td class="mono">{{ w.lokalizacja_w_chmurze }}</td>
+            <td>{{ w.data|date:"d.m.Y" }}</td>
+            <td>{% if w.zgodny %}<span class="etykieta etykieta--ok">zgodny</span>{% else %}<span class="etykieta etykieta--blad">brak / niezgodny: przywróć z komputera</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

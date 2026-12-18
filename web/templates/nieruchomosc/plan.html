@@ -1,0 +1,21 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Plan domu{% endblock %}
+{% block content %}
+{% comment %}Kontekst: plan (PlanDomu), koszt_etapow. TODO(backend): get_house_plan(), get_build_stages(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'nieruchomosc:dom' %}">Własny dom</a></li><li aria-current="page">Plan domu</li></ol></nav>
+<h1>Plan domu</h1>
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc">{{ plan.budzet|pln:0 }}</span><span class="statystyka__opis">budżet</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ koszt_etapow|pln:0 }}</span><span class="statystyka__opis">zaplanowane etapy</span></div>
+</div>
+<div class="siatka siatka--2 sekcja">
+  <section class="karta"><h2>Projekt</h2><p>{{ plan.projekt }}</p></section>
+  <section class="karta"><h2>Pozwolenia</h2>
+    <ul class="lista">{% for dok, st in plan.pozwolenia %}<li><span class="lista__glowne">{{ dok }}</span><span class="etykieta {{ st|status_klasa }}">{{ st }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta"><h2>Harmonogram</h2>
+    <ol>{% for etap, termin in plan.harmonogram %}<li>{{ etap }} — {{ termin|date:"m.Y" }}</li>{% endfor %}</ol>
+  </section>
+</div>
+<p class="flex"><a class="przycisk" href="{% url 'nieruchomosc:budowa' %}">Budowa / zakup →</a> <a href="{% url 'finanse:index' %}">Budżet w Finansach</a></p>
+{% endblock %}

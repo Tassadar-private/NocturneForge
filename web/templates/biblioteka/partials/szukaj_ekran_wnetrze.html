@@ -1,0 +1,24 @@
+{% comment %}Fragment: filtry (zależne od rodzaju) + wyniki. Kontekst: form, wyniki, rodzaj{% endcomment %}
+<div id="szukaj-ekran">
+  <form class="filtry" method="get" action="{% url 'biblioteka:szukaj_ekran' %}" role="search"
+        hx-get="{% url 'biblioteka:szukaj_ekran' %}" hx-trigger="change, submit" hx-target="#szukaj-ekran" hx-swap="outerHTML" hx-push-url="true">
+    <fieldset class="pole">
+      <legend>{{ form.rodzaj.label }}</legend>
+      {% for r in form.rodzaj %}<label class="flex">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}
+    </fieldset>
+    <div class="pole"><label for="{{ form.gatunek.id_for_label }}">{{ form.gatunek.label }}</label>{{ form.gatunek }}</div>
+    <div class="pole"><label for="{{ form.gdzie.id_for_label }}">{{ form.gdzie.label }}</label>{{ form.gdzie }}</div>
+    {% if rodzaj != 'serial' %}
+      <div class="pole"><label for="{{ form.rok_od.id_for_label }}">{{ form.rok_od.label }}</label>{{ form.rok_od }}{{ form.rok_od.errors }}</div>
+      <div class="pole"><label for="{{ form.dlugosc_max.id_for_label }}">{{ form.dlugosc_max.label }}</label>{{ form.dlugosc_max }}{{ form.dlugosc_max.errors }}</div>
+      <div class="pole"><label for="{{ form.obsada.id_for_label }}">{{ form.obsada.label }}</label>{{ form.obsada }}</div>
+    {% endif %}
+    {% if rodzaj != 'film' %}
+      <div class="pole"><label for="{{ form.sezony_max.id_for_label }}">{{ form.sezony_max.label }}</label>{{ form.sezony_max }}{{ form.sezony_max.errors }}</div>
+      <div class="pole"><label for="{{ form.zakonczony.id_for_label }}">{{ form.zakonczony.label }}</label>{{ form.zakonczony }}</div>
+    {% endif %}
+    <div class="pole"><button class="przycisk" type="submit">Szukaj</button></div>
+  </form>
+  {% if rodzaj == 'oba' %}<p class="drobne">Filtry tylko dla filmów (rok, długość, obsada) i tylko dla seriali (sezony, zakończony) działają na swój typ.</p>{% endif %}
+  {% include "biblioteka/partials/wyniki.html" %}
+</div>

@@ -1,0 +1,40 @@
+{% comment %}Fragment: lista wydarzeń tygodnia do zaznaczenia. Kontekst: akcja, akcje, wydarzenia, pn, nd, poprzedni, nastepny, kategorie{% endcomment %}
+{% url 'kalendarz:wybierz' as baza %}
+<div id="wybor">
+  <div class="kal-pasek">
+    <div class="kal-pasek__nav" role="group" aria-label="Zmiana tygodnia">
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?akcja={{ akcja }}&amp;od={{ poprzedni|date:'Y-m-d' }}"
+         hx-get="{{ baza }}?akcja={{ akcja }}&amp;od={{ poprzedni|date:'Y-m-d' }}" hx-target="#wybor" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Poprzedni tydzień">←</a>
+      <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?akcja={{ akcja }}&amp;od={{ nastepny|date:'Y-m-d' }}"
+         hx-get="{{ baza }}?akcja={{ akcja }}&amp;od={{ nastepny|date:'Y-m-d' }}" hx-target="#wybor" hx-swap="outerHTML" hx-push-url="true"
+         aria-label="Następny tydzień">→</a>
+    </div>
+    <h2 class="kal-pasek__tytul">{{ pn|date:"d.m" }} – {{ nd|date:"d.m.Y" }}</h2>
+  </div>
+  <form method="get" action="" id="form-wybor">
+    <fieldset>
+      <legend>Wydarzenia</legend>
+      <ul class="lista">
+        {% for e in wydarzenia %}
+          <li>
+            <label class="lista__glowne kal-wybor">
+              <input type="checkbox" name="ids" value="{{ e.id }}">
+              <span><strong>{{ e.tytul }}</strong>
+                {% if e.cykliczne %}<span aria-label="cykliczne">↻</span>{% endif %}<br>
+                <small>{% if e.caly_dzien %}{{ e.start|date:"d.m.Y" }} (cały dzień){% else %}{{ e.start|date:"D d.m H:i" }} – {{ e.koniec|date:"H:i" }}{% endif %}</small>
+              </span>
+            </label>
+          </li>
+        {% empty %}
+          <li class="puste">Brak wydarzeń w tym tygodniu.</li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+    <div class="akcje">
+      <button class="przycisk" type="submit" formaction="{% url 'kalendarz:akcja' 'edytuj' %}">Edytuj zaznaczone</button>
+      <button class="przycisk przycisk--drugorzedny" type="submit" formaction="{% url 'kalendarz:akcja' 'przesun' %}">Przesuń zaznaczone</button>
+      <button class="przycisk przycisk--niebezpieczny" type="submit" formaction="{% url 'kalendarz:akcja' 'usun' %}">Usuń zaznaczone</button>
+    </div>
+  </form>
+</div>

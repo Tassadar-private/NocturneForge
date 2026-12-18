@@ -1,0 +1,13 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Plan posiłków{% endblock %}
+{% block content %}
+{% comment %}Kontekst: dni [{dzien, posilki [PosilekPlanu]}], od, do, poprzedni, nastepny, zuzyj, dzis
+TODO(backend): get_meal_plan(od), get_expiring(){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Plan posiłków</h1>
+  <a class="przycisk" href="{% url 'jedzenie:plan_dodaj' %}" hx-get="{% url 'jedzenie:plan_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj posiłek</a>
+</div>
+{% include "jedzenie/partials/zuzyj_alert.html" %}
+{% include "jedzenie/partials/plan_tydzien.html" %}
+<p class="sekcja"><a href="{% url 'jedzenie:zakupy' %}">Braki z planu trafiają na listę zakupów →</a></p>
+{% endblock %}

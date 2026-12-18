@@ -1,0 +1,18 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Projekty DIY{% endblock %}
+{% block content %}
+{% comment %}Kontekst: projekty [ProjektDIY], statusy, status. TODO(backend): elektronika.mock.get_diy_projects(status){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Projekty DIY</h1>
+  <a class="przycisk" href="{% url 'elektronika:diy_dodaj' %}">Nowy projekt</a>
+</div>
+<form class="filtry" method="get" action="{% url 'elektronika:diy' %}"
+      hx-get="{% url 'elektronika:diy' %}" hx-target="#diy-lista" hx-swap="outerHTML" hx-trigger="change">
+  <div class="pole"><label for="diy-status">Status</label>
+    <select id="diy-status" name="status"><option value="">wszystkie</option>
+      {% for k, n in statusy.items %}<option value="{{ k }}"{% if k == status %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select></div>
+  <noscript><div class="pole"><button class="przycisk" type="submit">Filtruj</button></div></noscript>
+</form>
+{% include "elektronika/partials/diy_lista.html" %}
+{% endblock %}

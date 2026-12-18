@@ -1,0 +1,3 @@
+{% comment %}Fragment: formularz szybkiego dodania. Kontekst: form (SzybkieForm){% endcomment %}
+{% url 'kalendarz:szybkie' as akcja_szybkie %}
+{% include "wspolne/partials/formularz.html" with form_id="szybkie-form" akcja=akcja_szybkie przycisk="Rozpoznaj" %}

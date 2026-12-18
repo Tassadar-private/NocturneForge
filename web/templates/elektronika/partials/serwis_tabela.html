@@ -1,0 +1,22 @@
+{% comment %}Tabela czynności serwisowych. Kontekst: serwis, rodzaje, urzadzenia (gdy pokaz_urzadzenie){% endcomment %}
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr>
+      {% if pokaz_urzadzenie %}<th scope="col">Urządzenie</th>{% endif %}
+      <th scope="col">Czynność</th><th scope="col">Co ile</th><th scope="col">Ostatnio</th><th scope="col">Następny</th><th scope="col"><span class="sr-only">Akcje</span></th>
+    </tr></thead>
+    <tbody>
+      {% for s in serwis %}
+        <tr>
+          {% if pokaz_urzadzenie %}{% with u=urzadzenia|get_item:s.urzadzenie_id %}<td><a href="{% url 'elektronika:karta' u.id %}">{{ u.nazwa }}</a></td>{% endwith %}{% endif %}
+          <td><span class="etykieta etykieta--szary">{{ rodzaje|get_item:s.rodzaj }}</span> {{ s.opis }}</td>
+          <td>{% if s.co_ile_dni %}{{ s.co_ile_dni }} dni{% else %}jednorazowo{% endif %}</td>
+          <td>{{ s.ostatnio|date:"d.m.Y"|default:"—" }}</td>
+          <td>{{ s.nastepny|date:"d.m.Y"|default:"—" }}{% if s.zalegle %} <span class="etykieta etykieta--zalegle">zaległe</span>{% endif %}</td>
+          <td><a class="przycisk przycisk--maly przycisk--drugorzedny" href="{% url 'elektronika:serwis_wykonano' s.id %}"
+                 hx-get="{% url 'elektronika:serwis_wykonano' s.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Wykonano</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="puste">Brak czynności serwisowych.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

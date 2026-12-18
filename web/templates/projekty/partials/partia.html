@@ -1,0 +1,23 @@
+{% comment %}Szczegóły partii (okno). Kontekst: p (PartiaKombuczy), statusy, w_dialogu. TODO(backend): projekty.mock.get_batch(id){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Partia "|add:p.numer %}
+<dl class="lista-def">
+  <div><dt>Status</dt><dd>{{ statusy|get_item:p.status }}</dd></div>
+  <div><dt>Nastawiona</dt><dd>{{ p.data_nastawienia|date:"d.m.Y" }}</dd></div>
+  <div><dt>Skład</dt><dd>{{ p.herbata }}, {{ p.cukier_g }} g cukru, {{ p.objetosc_l }} l, pH start {{ p.ph_startowe }}</dd></div>
+  <div><dt>Rozlana</dt><dd>{{ p.data_rozlania|date:"d.m.Y"|default:"—" }}{% if p.liczba_butelek %} ({{ p.liczba_butelek }} butelek){% endif %}</dd></div>
+  <div><dt>Lodówka</dt><dd>{{ p.data_lodowki|date:"d.m.Y"|default:"—" }}</dd></div>
+  {% if p.dodatki %}<div><dt>Dodatki</dt><dd>{{ p.dodatki }}</dd></div>{% endif %}
+  {% if p.notatka %}<div><dt>Notatka</dt><dd>{{ p.notatka }}</dd></div>{% endif %}
+</dl>
+<h3>Pomiary pH</h3>
+{% if p.pomiary %}
+<div class="slupki" role="list">
+  {% for m in p.pomiary %}
+    <div class="slupek" role="listitem">
+      <span>Dzień {{ m.dzien }} ({{ m.data|date:"d.m" }})</span>
+      <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ m.ph|procent:7 }}%" {% if m.plesn %}class="ponad"{% endif %}></span></span>
+      <span>pH {{ m.ph }}, {{ m.temp_c }} °C{% if m.plesn %}, pleśń{% endif %}</span>
+    </div>
+  {% endfor %}
+</div>
+{% else %}<p class="puste">Brak pomiarów.</p>{% endif %}

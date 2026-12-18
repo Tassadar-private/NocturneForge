@@ -1,0 +1,30 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Działka: {{ d.lokalizacja }}{% endblock %}
+{% block content %}
+{% comment %}Kontekst: d (Dzialka), oceny [OcenaKryterium], pasuje. TODO(backend): get_plot(id), analyze_plot(d){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'nieruchomosc:dom' %}">Własny dom</a></li>
+  <li aria-current="page">{{ d.lokalizacja }}</li>
+</ol></nav>
+<div class="naglowek-strony">
+  <h1>Analiza działki: {{ d.lokalizacja }}</h1>
+  <p>{{ d.powierzchnia_m2|liczba }} m² · {{ d.cena|pln:0 }} · źródło: {{ d.zrodlo }}</p>
+</div>
+{% if d.powod_odrzucenia %}<p class="komunikat komunikat--error">Odrzucona: {{ d.powod_odrzucenia }}</p>{% endif %}
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Kryterium</th><th scope="col">Wartość</th><th scope="col">Ocena</th></tr></thead>
+    <tbody>
+      {% for o in oceny %}
+        <tr><td>{{ o.kryterium }}</td><td>{{ o.wartosc }}</td>
+          <td>{% if o.ok %}<span class="etykieta etykieta--ok">OK</span>{% else %}<span class="etykieta etykieta--uwaga">do sprawdzenia</span>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="pytanie">Pasuje? {% if pasuje %}<span class="etykieta etykieta--ok">tak</span>{% else %}<span class="etykieta etykieta--uwaga">raczej nie</span>{% endif %}</p>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'nieruchomosc:plan' %}"><strong>Tak: plan domu</strong><span>Budżet, projekt, pozwolenia, harmonogram.</span></a>
+  <a class="decyzja__opcja" href="{% url 'nieruchomosc:dzialka_odrzuc' d.id %}" hx-get="{% url 'nieruchomosc:dzialka_odrzuc' d.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie: odrzuć</strong><span>Zapisz powód.</span></a>
+</div>
+{% endblock %}

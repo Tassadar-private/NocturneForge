@@ -1,0 +1,13 @@
+{% comment %}Dawka bez nazwy leku. Kontekst: d (Dawka){% endcomment %}
+<li>
+  <span class="lista__glowne">{{ d.godzina|time:"H:i" }} — {{ d.etykieta }}</span>
+  <span class="lista__meta">
+    {% if d.status == "przyjeta" %}<span class="etykieta etykieta--ok">przyjęta</span>
+    {% elif d.status == "pozniej" %}<span class="etykieta etykieta--uwaga">przypomnij później</span>
+    {% else %}<span class="etykieta">oczekuje</span>{% endif %}
+  </span>
+  {% if d.status != "przyjeta" %}
+    <a class="przycisk przycisk--maly" href="{% url 'rzeczy_okresowe:dawka' d.lek_id %}?godz={{ d.godzina|time:'H:i' }}"
+       hx-get="{% url 'rzeczy_okresowe:dawka' d.lek_id %}?godz={{ d.godzina|time:'H:i' }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Potwierdź</a>
+  {% endif %}
+</li>

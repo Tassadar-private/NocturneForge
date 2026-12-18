@@ -1,0 +1,5 @@
+{% comment %}Fragment: samoocena 1–5 dla zagadnień. Kontekst: c, form (SamoocenaForm){% endcomment %}
+<div id="samoocena">
+  {% url 'wiedza:samoocena' c.slug as akcja_url %}
+  {% include "wspolne/partials/formularz.html" with form_id="form-samoocena" akcja=akcja_url cel="#samoocena" przycisk="Zapisz samoocenę" %}
+</div>

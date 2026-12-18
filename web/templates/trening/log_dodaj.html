@@ -1,0 +1,13 @@
+{% extends "trening/base.html" %}
+{% block title %}Zapisz trening{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (LogForm). TODO(backend): zapis TRENING_LOG (save_log){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'trening:index' %}">Trening</a></li>
+  <li><a href="{% url 'trening:log' %}">Log treningów</a></li>
+  <li aria-current="page">Zapisz trening</li>
+</ol></nav>
+<h1>Zapisz trening</h1>
+{% include "wspolne/partials/formularz.html" with form_id="form-log" przycisk="Zapisz trening" %}
+<p class="tekst-2">Po zapisie: <a href="{% url 'trening:pomiary' %}">pomiary i postępy</a>.</p>
+{% endblock %}

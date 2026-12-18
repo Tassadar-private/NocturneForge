@@ -1,0 +1,9 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Nowy przedmiot{% endblock %}
+{% block content %}
+{% comment %}POST → „Zapis niezaimplementowany (backend)”. TODO(backend): save_new_item(cleaned_data) — BACKEND_TODO.md{% endcomment %}
+{% url 'magazyn:dodaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Dodawanie" sekcja_url=u biezaca="Nowy przedmiot" %}
+<h1>Nowy przedmiot</h1>
+{% include "magazyn/partials/kroki_dodawania.html" with krok="przedmiot" %}
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz przedmiot" %}
+{% endblock %}

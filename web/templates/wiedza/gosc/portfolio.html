@@ -1,0 +1,20 @@
+{% extends "wiedza/gosc/base.html" %}
+{% block title %}Portfolio certyfikatów{% endblock %}
+{% block content %}
+{% comment %}Portfolio (gość). Kontekst: certyfikaty [CertyfikatGoscia]. TODO(backend): get_certificate_portfolio(){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Portfolio certyfikatów</h1>
+  <p>Zdane certyfikaty z datą i ważnością.</p>
+</div>
+<div class="siatka siatka--2">
+  {% for c in certyfikaty %}
+    <article class="karta" aria-labelledby="c-{{ c.slug }}">
+      <h2 id="c-{{ c.slug }}" class="bez-marginesu"><a href="{% url 'wiedza:certyfikat' c.slug %}">{{ c.nazwa }}</a></h2>
+      <p class="drobne">{{ c.dostawca }} · {{ c.egzamin }}</p>
+      <p><span class="etykieta etykieta--zdany">zdany{% if c.zdany %} {{ c.zdany|date:"d.m.Y" }}{% endif %}</span></p>
+    </article>
+  {% empty %}
+    <p class="puste">Brak zdanych certyfikatów.</p>
+  {% endfor %}
+</div>
+{% endblock %}

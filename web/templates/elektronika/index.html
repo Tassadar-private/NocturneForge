@@ -1,0 +1,39 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Elektronika{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: liczby {typ: int}, typy, serwis_najblizszy [CzynnoscSerwisowa], urzadzenia {id: Urzadzenie},
+diy_w_trakcie [ProjektDIY], wishlist_okazje [PozycjaWishlisty]
+TODO(backend): elektronika.mock.get_devices(), get_service(), get_diy_projects(), get_wishlist()
+{% endcomment %}
+<div class="naglowek-strony"><h1>Elektronika</h1><p>Sprzęt, serwis, projekty DIY i lista zakupów.</p></div>
+<div class="decyzja">
+  <a class="decyzja__opcja" href="{% url 'elektronika:sprzet' %}"><strong>Sprzęt</strong>
+    <span>{% for k, n in typy.items %}{{ n }}: {{ liczby|get_item:k }}{% if not forloop.last %} · {% endif %}{% endfor %}</span></a>
+  <a class="decyzja__opcja" href="{% url 'elektronika:diy' %}"><strong>Projekty DIY</strong><span>W trakcie: {{ diy_w_trakcie|length }}</span></a>
+  <a class="decyzja__opcja" href="{% url 'elektronika:do_kupienia' %}"><strong>Do kupienia</strong><span>Wishlist, porównanie cen.</span></a>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-serwis">
+    <h2 id="h-serwis">Najbliższy serwis</h2>
+    <ul class="lista">
+      {% for s in serwis_najblizszy %}
+        {% with u=urzadzenia|get_item:s.urzadzenie_id %}
+        <li><span class="lista__glowne"><a href="{% url 'elektronika:karta' u.id %}">{{ u.nazwa }}</a>: {{ s.opis }}</span>
+          <span class="lista__meta">{{ s.nastepny|date:"d.m.Y" }}{% if s.zalegle %} <span class="etykieta etykieta--zalegle">zaległe</span>{% endif %}</span></li>
+        {% endwith %}
+      {% empty %}<li class="puste">Brak zaplanowanego serwisu.</li>{% endfor %}
+    </ul>
+    <p><a href="{% url 'elektronika:serwis' %}">Cały serwis →</a></p>
+  </section>
+  <section class="karta" aria-labelledby="h-okazje">
+    <h2 id="h-okazje">Okazje z listy</h2>
+    <ul class="lista">
+      {% for p in wishlist_okazje %}
+        <li><span class="lista__glowne">{{ p.nazwa }}</span><span class="lista__meta">{{ p.najtaniej.cena|pln }} ({{ p.najtaniej.sklep }}) ≤ cel {{ p.cena_docelowa|pln }}</span></li>
+      {% empty %}<li class="puste">Żadna cena nie spadła poniżej celu.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<p class="drobne">Powiązane: <a href="{% url 'magazyn:gwarancje' %}">Magazyn — rzeczy z gwarancją</a> · <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a> · <a href="{% url 'projekty:index' %}">Projekty</a> · <a href="{% url 'finanse:index' %}">Finanse</a></p>
+{% endblock %}

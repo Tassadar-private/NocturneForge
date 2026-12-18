@@ -1,0 +1,12 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}Dodaj: kategoria{% endblock %}
+{% block content %}
+<h1>Dodaj rzecz okresową</h1>
+<ol class="kroki" aria-label="Kroki"><li aria-current="step">Kategoria</li><li>Rodzaj powtarzania</li><li>Reguła, przypomnienia, powiązania</li></ol>
+<p class="pytanie" id="pyt-kat">Jaka kategoria?</p>
+<div class="decyzja" role="list" aria-labelledby="pyt-kat">
+  {% for slug, nazwa in kategorie.items %}
+    <a role="listitem" class="decyzja__opcja" href="{% url 'rzeczy_okresowe:dodaj_rodzaj' slug %}"><strong>{{ nazwa }}</strong></a>
+  {% endfor %}
+</div>
+{% endblock %}

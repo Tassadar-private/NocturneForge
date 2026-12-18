@@ -1,0 +1,5 @@
+/* Elektronika */
+.ele-nazwa { font-size: 1.1rem; margin: .35rem 0; }
+.ele-konfig { white-space: normal; font-family: var(--mono, ui-monospace, monospace); font-size: .9rem; }
+.ele-czesci { list-style: none; padding: 0; margin: .25rem 0; }
+.ele-najtaniej td { font-weight: 700; }

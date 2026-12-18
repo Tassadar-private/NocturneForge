@@ -1,0 +1,3 @@
+{% comment %}Fragment: formularz planu budżetu (BudzetForm). POST: finanse:budzet{% endcomment %}
+{% url 'finanse:budzet' as akcja_budzet %}
+{% include "wspolne/partials/formularz.html" with form_id="budzet-form" akcja=akcja_budzet przycisk="Zapisz plan" %}

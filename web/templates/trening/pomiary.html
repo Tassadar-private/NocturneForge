@@ -1,0 +1,26 @@
+{% extends "trening/base.html" %}
+{% block title %}Pomiary i postępy{% endblock %}
+{% block content %}
+{% comment %}Kontekst: pomiary [Pomiar], postep [Postep], form. TODO(backend): trening.mock.get_measurements(), get_progress(){% endcomment %}
+<h1>Pomiary i postępy</h1>
+<section class="sekcja" aria-labelledby="h-postep">
+  <h2 id="h-postep">Postęp do celu</h2>
+  {% include "trening/partials/postep_slupki.html" %}
+</section>
+<section class="sekcja" aria-labelledby="h-tabela">
+  <h2 id="h-tabela">Historia pomiarów</h2>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">Data</th><th scope="col" class="liczba">Waga</th><th scope="col" class="liczba">Pas</th><th scope="col" class="liczba">Tętno</th><th scope="col" class="liczba">Przysiad 1RM</th><th scope="col" class="liczba">5 km</th></tr></thead>
+      <tbody>{% for p in pomiary %}
+        <tr><td>{{ p.data|date:"d.m.Y" }}</td><td class="liczba">{{ p.waga_kg|liczba:1 }} kg</td><td class="liczba">{{ p.obwod_pasa_cm|liczba:0 }} cm</td>
+          <td class="liczba">{{ p.tetno_spoczynkowe }}</td><td class="liczba">{{ p.przysiad_1rm_kg|liczba:1 }} kg</td><td class="liczba">{{ p.bieg_5km_min|liczba:1 }} min</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+<section class="sekcja" aria-labelledby="h-nowy">
+  <h2 id="h-nowy">Nowy pomiar</h2>
+  {% include "wspolne/partials/formularz.html" with form_id="form-pomiar" przycisk="Zapisz pomiar" %}
+</section>
+{% endblock %}

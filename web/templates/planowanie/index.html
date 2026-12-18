@@ -1,0 +1,31 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Praca i planowanie{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): planowanie.mock.get_tasks("dzis"), get_inbox(), get_recruitments(), get_goals("rok"){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Praca i planowanie</h1>
+  <p>Dwie gałęzie: planowanie (cele → plan tygodnia → zadania) i kariera (szukanie pracy, rekrutacje).</p>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-dzis">
+    <div class="naglowek-sekcji"><h2 id="h-dzis">Dziś</h2><a href="{% url 'planowanie:dzis' %}">wszystkie</a></div>
+    <ul class="lista">{% for z in dzis %}{% include "planowanie/partials/zadanie.html" %}{% empty %}<li class="puste">Nic na dziś.</li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-inbox">
+    <div class="naglowek-sekcji"><h2 id="h-inbox">Inbox ({{ inbox|length }})</h2><a href="{% url 'planowanie:inbox' %}">rozdziel</a></div>
+    <ul class="lista">{% for p in inbox|slice:":4" %}<li><span class="lista__glowne">{{ p.tekst }}</span><span class="lista__meta">{{ p.zrodlo }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-cele">
+    <div class="naglowek-sekcji"><h2 id="h-cele">Cele roczne</h2><a href="{% url 'planowanie:cele' %}">drzewo celów</a></div>
+    <ul class="lista">{% for c in cele_roczne %}
+      <li><span class="lista__glowne">{{ c.tytul }}</span>
+        <span class="postep" style="flex:0 1 12rem"><progress max="100" value="{{ c.postep }}" aria-label="Postęp: {{ c.tytul }}">{{ c.postep }}%</progress> {{ c.postep }}%</span></li>
+    {% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-kariera">
+    <div class="naglowek-sekcji"><h2 id="h-kariera">Kariera i szukanie pracy</h2><a href="{% url 'planowanie:kariera' %}">otwórz</a></div>
+    <p>{{ rekrutacje|length }} aktywnych rekrutacji. <a href="{% url 'planowanie:rekrutacje' %}">Lejek rekrutacji</a> · <a href="{% url 'planowanie:oferty' %}">Oferty</a></p>
+    <p class="drobne">Powiązane: <a href="{% url 'praca:index' %}">Praca</a> · <a href="{% url 'wiedza:index' %}">Wiedza</a> · <a href="{% url 'kalendarz:index' %}">Kalendarz</a></p>
+  </section>
+</div>
+{% endblock %}

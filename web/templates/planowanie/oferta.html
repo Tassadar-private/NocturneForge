@@ -1,0 +1,38 @@
+{% extends "planowanie/base.html" %}
+{% block title %}{{ o.stanowisko }}{% endblock %}
+{% block content %}
+{% comment %}Ocena oferty: wymagania vs umiejętności, widełki, lokalizacja, umowa → Aplikować?
+TODO(backend): planowanie.mock.get_offer(id), evaluate_offer(o), get_career_goal(){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'planowanie:kariera' %}">Kariera</a></li><li><a href="{% url 'planowanie:oferty' %}">Oferty</a></li><li aria-current="page">{{ o.stanowisko }}</li></ol></nav>
+<h1>{{ o.stanowisko }}</h1>
+<p class="tekst-2">{{ o.firma }} · {{ zrodla|get_item:o.zrodlo }}{% if o.link %} · <a href="{{ o.link }}" rel="noopener noreferrer">ogłoszenie</a>{% endif %}</p>
+<div class="siatka siatka--2">
+  <section class="karta">
+    <h2>Wymagania vs umiejętności</h2>
+    <p><strong>{{ ocena.pokrycie }}%</strong> wymagań spełnionych.</p>
+    <ul class="lista">{% for w in o.wymagania %}
+      <li><span class="lista__glowne">{{ w.umiejetnosc }}</span>{% if w.mam %}<span class="etykieta etykieta--ok">mam (poziom {{ w.poziom }}/5)</span>{% else %}<span class="etykieta etykieta--blad">brak</span>{% endif %}</li>
+    {% endfor %}</ul>
+    {% if ocena.braki %}<p class="drobne">Braki do nadrobienia: <a href="{% url 'wiedza:index' %}">Wiedza</a>.</p>{% endif %}
+  </section>
+  <section class="karta">
+    <h2>Warunki</h2>
+    <dl class="lista-def">
+      <div><dt>Widełki</dt><dd>{% if o.widelki_od %}{{ o.widelki_od|pln:0 }} – {{ o.widelki_do|pln:0 }}{% else %}nieznane{% endif %}
+        {% if ocena.widelki_ok %}<span class="etykieta etykieta--ok">w celu</span>{% else %}<span class="etykieta etykieta--uwaga">poniżej celu ({{ cel.widelki_od|pln:0 }})</span>{% endif %}</dd></div>
+      <div><dt>Lokalizacja</dt><dd>{{ o.lokalizacja }}</dd></div>
+      <div><dt>Umowa</dt><dd>{{ o.umowa }}</dd></div>
+    </dl>
+    <p class="drobne"><a href="{% url 'praca:celowanie' %}">Porównaj na rękę w kalkulatorze</a></p>
+  </section>
+</div>
+{% if o.status == "nowa" %}
+<p class="pytanie" id="pyt-apl">Aplikować?</p>
+<div class="decyzja" role="group" aria-labelledby="pyt-apl">
+  <a class="decyzja__opcja" href="{% url 'planowanie:aplikuj' o.id %}"><strong>Tak</strong><span>Dopasuj CV i wyślij aplikację.</span></a>
+  <a class="decyzja__opcja" href="{% url 'planowanie:formularz' 'odrzuc' %}?oferta_id={{ o.id }}" hx-get="{% url 'planowanie:formularz' 'odrzuc' %}?oferta_id={{ o.id }}" hx-target="#nf-dialog-body" hx-swap="innerHTML"><strong>Nie</strong><span>Odrzuć z powodem.</span></a>
+</div>
+{% else %}
+<p><span class="etykieta {{ o.status|status_klasa }}">{{ o.status }}</span> {{ o.powod_odrzucenia }}</p>
+{% endif %}
+{% endblock %}

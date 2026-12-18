@@ -1,0 +1,17 @@
+{% extends "homebase/base.html" %}
+{% block title %}Kontakty: serwis i administracja{% endblock %}
+{% block content %}
+{% comment %}Kontekst: kontakty [Kontakt]. W liście tylko skrócone dane. TODO(backend): homebase.mock.get_service_contacts(){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Kontakty</h1>
+  <a class="przycisk" href="{% url 'homebase:kontakty_dodaj' %}" hx-get="{% url 'homebase:kontakty_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj kontakt</a>
+</div>
+<ul class="lista karta">
+  {% for k in kontakty %}
+    <li>
+      <span class="lista__glowne"><strong>{{ k|osoba_skrot }}</strong> <span class="etykieta">{{ k.rola }}</span></span>
+      <span class="lista__meta">tel. {{ k.telefon|maskuj }}</span>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

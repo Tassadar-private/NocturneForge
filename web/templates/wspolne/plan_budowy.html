@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Plan budowy{% endblock %}
+{% block content %}
+<div class="naglowek-strony">
+  <h1>Plan budowy</h1>
+  <p>Backend krok po kroku: etap 0, moduły w kolejności heksów, potem etapy 2–4. Zaznaczenie zapisuje się od razu.</p>
+</div>
+<div class="plan-strona">
+  {% include "wspolne/partials/plan_budowy.html" %}
+</div>
+{% endblock %}

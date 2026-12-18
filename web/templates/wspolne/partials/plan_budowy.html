@@ -1,0 +1,36 @@
+{% load nf %}
+{% comment %}
+Plan budowy z odhaczaniem (szuflada i strona /plan-budowy/, tylko właściciel).
+Kontekst z wspolne.postep.plan(): grupy [Grupa(id, nazwa, numer, sekcje [Sekcja(nazwa, kroki [Krok(id, nazwa, kod)])], zrobione, procent, stan)], gotowych, wszystkich, procent, nastepna.
+Każda zmiana pola wysyła cały formularz (HTMX); odpowiedź podmienia podsumowanie i liczniki (OOB), fokus zostaje na polu.
+Bez JS: przycisk „Zapisz”.
+{% endcomment %}
+<form id="plan-budowy" class="plan-budowy" method="post" action="{% url 'wspolne:plan_budowy_zapisz' %}"
+      hx-post="{% url 'wspolne:plan_budowy_zapisz' %}" hx-trigger="change" hx-target="#plan-podsumowanie" hx-swap="outerHTML">
+  {% csrf_token %}
+  {% include "wspolne/partials/plan_podsumowanie.html" %}
+  {% for g in grupy %}
+    <details class="plan-grupa"{% if nastepna and g.id == nastepna.id %} open{% endif %}>
+      <summary>
+        <span class="plan-grupa__nazwa">{% if g.numer %}{{ g.numer }}. {% endif %}{{ g.nazwa }}</span>
+        {% include "wspolne/partials/plan_licznik.html" %}
+      </summary>
+      {% for s in g.sekcje %}
+        <fieldset class="plan-sekcja">
+          <legend>{{ s.nazwa }}</legend>
+          <ul class="plan-kroki">
+            {% for k in s.kroki %}
+              <li>
+                <label>
+                  <input type="checkbox" name="zrobione" value="{{ k.id }}"{% if g.stan|get_item:k.id %} checked{% endif %}>
+                  <span>{% if k.kod %}<code>{{ k.kod }}</code> {% endif %}<span class="plan-krok__opis">{{ k.nazwa }}</span></span>
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+        </fieldset>
+      {% endfor %}
+    </details>
+  {% endfor %}
+  <noscript><p><button type="submit" class="przycisk">Zapisz</button></p></noscript>
+</form>

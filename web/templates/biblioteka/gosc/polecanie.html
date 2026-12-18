@@ -1,0 +1,15 @@
+{% extends "biblioteka/gosc/base.html" %}
+{% block title %}Biblioteka: polecanie{% endblock %}
+{% block content %}
+{% comment %}Polecanie dla gościa. Kontekst: form, wyniki [TytulGoscia] | None, typy. TODO(backend): get_guest_recommendations(){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Co polecam</h1>
+  <p>Wybierz rodzaj i gatunek — pokażę, co mi się najbardziej podobało.</p>
+</div>
+<form class="filtry" method="get" action="{% url 'biblioteka:polecanie' %}"
+      hx-get="{% url 'biblioteka:polecanie' %}" hx-target="#polecanie-wyniki" hx-swap="outerHTML" hx-push-url="true">
+  {% for pole in form %}<div class="pole"><label for="{{ pole.id_for_label }}">{{ pole.label }}</label>{{ pole }}{{ pole.errors }}</div>{% endfor %}
+  <div class="pole"><button class="przycisk" type="submit">Pokaż</button></div>
+</form>
+{% include "biblioteka/gosc/partials/polecanie_wyniki.html" %}
+{% endblock %}

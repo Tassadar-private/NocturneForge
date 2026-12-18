@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Start{% endblock %}
+{% block content %}
+<h1 class="sr-only">Start</h1>
+
+<section class="sekcja" aria-labelledby="h-moduly">
+  <h2 id="h-moduly">Wybierz moduł</h2>
+  <div class="plaster{% if moduly|length == 16 %} plaster--pelny{% else %} plaster--maly{% endif %}">
+    <ul class="plaster__siatka">
+      {% for m in moduly %}
+        <li class="heks">
+          <a class="heks__link" href="{% url m.app|add:':index' %}">
+            <span class="heks__nazwa">{{ m.nazwa }}</span>
+            <span class="heks__opis">{{ m.opis }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% if przypomnienia is not None %}
+<section class="sekcja" aria-labelledby="h-przyp">
+  <h2 id="h-przyp">Najbliższe przypomnienia</h2>
+  {% comment %}TODO(backend): wspolne.mock.get_upcoming_reminders(limit=12) — patrz BACKEND_TODO.md{% endcomment %}
+  <ol class="przyp-lista karta">
+    {% for p in przypomnienia %}
+      <li class="przyp--{{ p.modul }}">
+        <time datetime="{{ p.kiedy|date:'c' }}">{{ p.kiedy|date:"D d.m, H:i" }}</time>
+        <span>{{ p.tytul }}</span>
+        {% with modul=moduly_po_app|get_item:p.modul %}
+          <a class="przyp-modul" href="{% url p.modul|add:':index' %}">{{ modul.nazwa|default:p.modul }}</a>
+        {% endwith %}
+      </li>
+    {% empty %}
+      <li>Brak przypomnień.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endblock %}

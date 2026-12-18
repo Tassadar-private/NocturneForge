@@ -1,0 +1,204 @@
+{% load static django_htmx %}<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a110c">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ tytul_strony|default:"Start" }}{% endblock %} · NocturneForge</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/exo2-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/cinzel-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/nf.css' %}?v=22">
+  {% block css %}{% endblock %}
+  {% htmx_script %}
+  <script src="{% static 'js/nf.js' %}?v=4" defer></script>
+</head>
+{# htmx 2.0.x: hx-headers dziedziczy się w dół drzewa, więc wystarczy na <body>. #}
+{% with nf_widok=request.resolver_match.view_name %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if nf_widok != 'wspolne:index' or pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem %} class="ma-dolne-akcje"{% endif %}>
+  <a class="pomin" href="#tresc">Przejdź do treści</a>
+
+  <header class="naglowek">
+    <a class="logo" href="{% url 'wspolne:index' %}">
+      {# Własny znak: smocze oko z pionową źrenicą, w sześciokącie. #}
+      <svg class="logo__znak" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="nf-oko" cx="50%" cy="50%" r="55%">
+            <stop offset="0" stop-color="#ffe27a"/>
+            <stop offset=".45" stop-color="#ffb347"/>
+            <stop offset=".8" stop-color="#ff7a2f"/>
+            <stop offset="1" stop-color="#8a2a10"/>
+          </radialGradient>
+        </defs>
+        <polygon points="16,1.5 29,9 29,23 16,30.5 3,23 3,9" fill="#0f2618" stroke="#5fdc7f" stroke-width="1.6"/>
+        <path d="M5 16c3.6-5.6 7.3-7.4 11-7.4S23.4 10.4 27 16c-3.6 5.6-7.3 7.4-11 7.4S8.6 21.6 5 16z" fill="url(#nf-oko)" stroke="#0a110c" stroke-width=".8"/>
+        <path d="M16 9.6c1.5 2.4 1.9 4.4 1.9 6.4s-.4 4-1.9 6.4c-1.5-2.4-1.9-4.4-1.9-6.4s.4-4 1.9-6.4z" fill="#0a110c"/>
+        <circle cx="18.6" cy="13.4" r=".9" fill="#fff" opacity=".75"/>
+      </svg>
+      <span class="logo__tekst">Nocturne<span>Forge</span></span>
+    </a>
+    <div class="naglowek__akcje">
+    {% if nf_widok != 'wspolne:o_projekcie' %}
+      {# Uchwyt szuflady „Dla rekrutera”. Bez JS to zwykły link do /o-projekcie/. #}
+      <a class="szuflada-uchwyt szuflada-uchwyt--rekruter" href="{% url 'wspolne:o_projekcie' %}" data-nf-szuflada
+         aria-controls="szuflada-rekrutera" aria-expanded="false">
+        <svg class="szuflada-uchwyt__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M7 5 2.5 10 7 15M13 5l4.5 5-4.5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="szuflada-uchwyt__tekst">Dla rekrutera</span>
+      </a>
+    {% endif %}
+    {% if nf_widok != 'wspolne:logowanie' %}
+      {# Uchwyt szuflady logowania (prawy górny róg). Bez JS to zwykły link do /logowanie/. #}
+      <a class="szuflada-uchwyt" href="{% url 'wspolne:logowanie' %}" data-nf-szuflada
+         aria-controls="szuflada-logowania" aria-expanded="false">
+        <svg class="szuflada-uchwyt__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M10 1.5 18 6v8l-8 4.5L2 14V6z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="10" cy="8.2" r="2.4" fill="currentColor"/>
+          <path d="M5.8 14.2c.8-2 2.4-3 4.2-3s3.4 1 4.2 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="szuflada-uchwyt__tekst">{{ zalogowany_jako|default:"Logowanie" }}</span>
+      </a>
+    {% endif %}
+    </div>
+  </header>
+
+  {% comment %}Lewy dolny róg: „Start” nad uchwytem szuflady „Stan agentów” (uchwyt tylko dla właściciela).
+  W DOM-ie zaraz po nagłówku, żeby „Start” był wcześnie w kolejności klawiatury.{% endcomment %}
+  {% if nf_widok != 'wspolne:index' or pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem %}
+  <nav class="dolne-akcje" aria-label="Skróty">
+    {% if nf_widok != 'wspolne:index' %}
+      <a class="wroc-start" href="{% url 'wspolne:index' %}">
+        <svg class="wroc-start__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 6.5 8 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Start
+      </a>
+    {% endif %}
+    {% if pokaz_agentow and nf_widok != 'wspolne:agenci' %}
+      {# Szuflada „Stan agentów” (tylko właściciel). Bez JS uchwyt prowadzi do /agenci/. #}
+      <a class="uchwyt-agentow" href="{% url 'wspolne:agenci' %}" data-nf-szuflada
+         aria-controls="szuflada-agentow" aria-expanded="false">
+        <svg class="uchwyt-agentow__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M10 1.5 18 6v8l-8 4.5L2 14V6z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M6 11h2l1-3 2 6 1-3h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="uchwyt-agentow__tekst">Stan agentów</span>
+      </a>
+    {% endif %}
+    {% if jest_wlascicielem and nf_widok != 'wspolne:plan_budowy' %}
+      {# Szuflada „Plan budowy” (tylko właściciel). Bez JS uchwyt prowadzi do /plan-budowy/. #}
+      <a class="uchwyt-agentow uchwyt-planu" href="{% url 'wspolne:plan_budowy' %}" data-nf-szuflada
+         aria-controls="szuflada-planu" aria-expanded="false">
+        <svg class="uchwyt-agentow__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <rect x="3" y="2.5" width="14" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="m6 7 1.5 1.5L10.5 5.5M6 13l1.5 1.5 3-3M12.5 7.5H15M12.5 13.5H15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="uchwyt-agentow__tekst">Plan budowy</span>
+      </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <div class="uklad">
+    <main id="tresc" class="tresc" tabindex="-1">
+      {% if etykieta_widocznosci %}
+        <p class="widocznosc"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6-8.5-6-8.5-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>{{ etykieta_widocznosci }}</p>
+      {% endif %}
+      {% block okruszki %}{% endblock %}
+      {% block podmenu %}{% endblock %}
+      {% if messages %}
+        <ul class="komunikaty" role="status">
+          {% for m in messages %}<li class="komunikat komunikat--{{ m.tags }}">{{ m }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div class="szuflada-tlo" data-nf-szuflada-zamknij hidden></div>
+
+  {% if pokaz_agentow and nf_widok != 'wspolne:agenci' %}
+    <aside id="szuflada-agentow" class="szuflada szuflada--lewa" aria-labelledby="szuflada-agentow-tytul" hidden>
+      <div class="szuflada__naglowek">
+        <h2 id="szuflada-agentow-tytul">Stan agentów</h2>
+        <button type="button" class="przycisk przycisk--ikona" data-nf-szuflada-zamknij aria-label="Zamknij panel agentów">✕</button>
+      </div>
+      {# Treść ładowana raz, przy pierwszym otwarciu (zdarzenie nf-otworz wysyła nf.js). #}
+      <div hx-get="{% url 'wspolne:agenci_lista' %}" hx-trigger="nf-otworz once" hx-swap="innerHTML" data-nf-laduj>
+        <p class="drobne">Ładowanie listy agentów…</p>
+      </div>
+      <p class="szuflada__stopka"><a href="{% url 'wspolne:agenci' %}">Pełna strona: Stan agentów</a></p>
+    </aside>
+  {% endif %}
+
+  {% if jest_wlascicielem and nf_widok != 'wspolne:plan_budowy' %}
+    <aside id="szuflada-planu" class="szuflada szuflada--lewa szuflada--plan" aria-labelledby="szuflada-planu-tytul" hidden>
+      <div class="szuflada__naglowek">
+        <h2 id="szuflada-planu-tytul">Plan budowy</h2>
+        <button type="button" class="przycisk przycisk--ikona" data-nf-szuflada-zamknij aria-label="Zamknij plan budowy">✕</button>
+      </div>
+      {# Treść ładowana przy każdym otwarciu, żeby pokazywała aktualny stan. #}
+      <div hx-get="{% url 'wspolne:plan_budowy' %}" hx-trigger="nf-otworz" hx-swap="innerHTML" data-nf-laduj>
+        <p class="drobne">Ładowanie planu…</p>
+      </div>
+      <p class="szuflada__stopka"><a href="{% url 'wspolne:plan_budowy' %}">Pełna strona: Plan budowy</a></p>
+    </aside>
+  {% endif %}
+
+  {% if nf_widok != 'wspolne:o_projekcie' %}
+    <aside id="szuflada-rekrutera" class="szuflada szuflada--rekruter" aria-labelledby="szuflada-rekrutera-tytul" hidden>
+      <div class="szuflada__naglowek">
+        <h2 id="szuflada-rekrutera-tytul">Dla rekrutera</h2>
+        <button type="button" class="przycisk przycisk--ikona" data-nf-szuflada-zamknij aria-label="Zamknij panel dla rekrutera">✕</button>
+      </div>
+      {% include "wspolne/partials/rekruter_skrot.html" %}
+      <p class="szuflada__stopka">
+        <a class="przycisk" href="{% url 'wspolne:o_projekcie' %}">Pełny opis techniczny →</a>
+      </p>
+    </aside>
+  {% endif %}
+
+  {% if nf_widok != 'wspolne:logowanie' %}
+    <aside id="szuflada-logowania" class="szuflada" aria-labelledby="szuflada-tytul" hidden>
+      <div class="szuflada__naglowek">
+        <h2 id="szuflada-tytul">{% if zalogowany_jako %}Konto{% else %}Logowanie{% endif %}</h2>
+        <button type="button" class="przycisk przycisk--ikona" data-nf-szuflada-zamknij aria-label="Zamknij panel logowania">✕</button>
+      </div>
+      {% if zalogowany_jako %}
+        <div class="logowanie">
+          <p>Zalogowano jako <strong>{{ zalogowany_jako }}</strong>.</p>
+          <form method="post" action="{% url 'wspolne:wylogowanie' %}">
+            {% csrf_token %}
+            <button type="submit" class="przycisk">Wyloguj</button>
+          </form>
+        </div>
+      {% else %}
+        {% include "wspolne/partials/logowanie_form.html" with form=logowanie_form %}
+      {% endif %}
+      {% if jest_wlascicielem %}
+        <p class="szuflada__stopka"><a href="{% url 'wspolne:dostepy' %}">Dostępy: kto widzi które moduły</a></p>
+      {% endif %}
+      {% if podglad_roli %}
+        {# Tylko w trybie deweloperskim (settings.NF_PODGLAD_ROLI): podgląd jako inna rola. #}
+        <form class="podglad-roli" method="post" action="{% url 'wspolne:podglad_roli' %}">
+          {% csrf_token %}
+          <fieldset>
+            <legend>Podgląd roli (tryb deweloperski)</legend>
+            {{ podglad_form.next }}
+            <label for="{{ podglad_form.widok.id_for_label }}">{{ podglad_form.widok.label }}</label>
+            {{ podglad_form.widok }}
+            <button class="przycisk przycisk--drugorzedny przycisk--maly" type="submit">Przełącz</button>
+          </fieldset>
+        </form>
+      {% endif %}
+    </aside>
+  {% endif %}
+
+  <dialog id="nf-dialog" class="nf-dialog" aria-labelledby="nf-dialog-title">
+    <div id="nf-dialog-body"></div>
+  </dialog>
+  <div id="nf-ogloszenia" class="sr-only" aria-live="polite"></div>
+</body>
+{% endwith %}
+</html>

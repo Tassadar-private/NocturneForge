@@ -1,0 +1,22 @@
+{% load prezenty_url %}
+{% comment %}
+Stan rezerwacji i akcje jednej pozycji (tylko gość). Kontekst: p (PomyslGoscia), moje_pomysly, podglad_wlasciciela.
+U właściciela nic się nie renderuje (p.zarezerwowany i tak jest None).
+{% endcomment %}
+<p class="akcje">
+  {% if p.link %}<a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ p.link }}" rel="noopener noreferrer" target="_blank">Zobacz w sklepie<span class="sr-only"> (nowa karta)</span></a>{% endif %}
+  {% if not podglad_wlasciciela %}
+    {% with rez_id=moje_pomysly|get_item:p.id %}
+      {% if rez_id %}
+        <span class="etykieta etykieta--ok">zarezerwowane przez Ciebie</span>
+        {% purl 'cofnij' rez_id as adres_cofnij %}
+        <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ adres_cofnij }}" hx-get="{{ adres_cofnij }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Cofnij rezerwację</a>
+      {% elif p.zarezerwowany %}
+        <span class="etykieta etykieta--szary">zarezerwowane</span>
+      {% else %}
+        {% purl 'kupuje' p.id as adres_kupuje %}
+        <a class="przycisk przycisk--maly" href="{{ adres_kupuje }}" hx-get="{{ adres_kupuje }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Kupuję to</a>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+</p>

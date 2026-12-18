@@ -1,0 +1,8 @@
+{% comment %}Po zapisie dodania (atrapa). TODO(backend): zapis + RUCH „dodanie”, ceny partii → FINANSE.{% endcomment %}
+<section class="karta" aria-label="Po zapisie">
+  <ul>
+    <li>Zapis partii i ruchu „dodanie” w historii.</li>
+    <li>Cena partii trafi do <a href="{% url 'finanse:index' %}">Finansów</a>.</li>
+    <li>Gwarancja (jeśli podana) pojawi się w <a href="{% url 'magazyn:gwarancje' %}">Rzeczach z gwarancją</a>.</li>
+  </ul>
+</section>

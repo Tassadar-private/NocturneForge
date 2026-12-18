@@ -1,0 +1,19 @@
+{% comment %}Szczegóły treningu (okno). Kontekst: l (TreningLog), typy, w_dialogu. TODO(backend): trening.mock.get_log(id){% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Szczegóły treningu" %}
+<dl class="lista-def">
+  <div><dt>Data</dt><dd>{{ l.data|date:"d.m.Y" }}</dd></div>
+  <div><dt>Rodzaj</dt><dd>{{ typy|get_item:l.typ }}</dd></div>
+  <div><dt>Czas</dt><dd>{{ l.czas_min }} min</dd></div>
+  <div><dt>Samopoczucie</dt><dd>{{ l.samopoczucie }}/5</dd></div>
+  {% if l.notatka %}<div><dt>Notatka</dt><dd>{{ l.notatka }}</dd></div>{% endif %}
+</dl>
+<h3>Ćwiczenia</h3>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Ćwiczenie</th><th scope="col" class="liczba">Serie</th><th scope="col" class="liczba">Powt.</th><th scope="col" class="liczba">Ciężar</th><th scope="col" class="liczba">Czas</th></tr></thead>
+    <tbody>{% for c in l.cwiczenia %}
+      <tr><td>{{ c.nazwa }}</td><td class="liczba">{{ c.serie }}</td><td class="liczba">{{ c.powtorzenia|default:"—" }}</td>
+        <td class="liczba">{% if c.ciezar_kg %}{{ c.ciezar_kg|liczba:1 }} kg{% else %}—{% endif %}</td><td class="liczba">{% if c.czas_min %}{{ c.czas_min }} min{% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>

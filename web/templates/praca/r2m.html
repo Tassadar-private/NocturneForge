@@ -1,0 +1,19 @@
+{% extends "praca/base.html" %}
+{% block title %}R2M: administracja IT{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): praca.mock.get_areas(), get_tickets(obszar){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>R2M · administracja IT</h1>
+  <a class="przycisk" href="{% url 'praca:formularz' 'zgloszenie' %}" hx-get="{% url 'praca:formularz' 'zgloszenie' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Zgłoszenie</a>
+</div>
+<ul class="siatka siatka--waska" style="list-style:none;padding:0" aria-label="Obszary">
+  {% for a in obszary %}
+    <li class="karta">
+      <a href="{% url 'praca:r2m' %}?obszar={{ a.slug }}" hx-get="{% url 'praca:r2m' %}?obszar={{ a.slug }}" hx-target="#zgloszenia" hx-swap="outerHTML" hx-push-url="true"><strong>{{ a.nazwa }}</strong></a>
+      <p class="drobne bez-marginesu">{{ a.opis }} · otwarte: {{ liczniki|get_item:a.slug }}</p>
+    </li>
+  {% endfor %}
+</ul>
+<h2>Zgłoszenia</h2>
+{% include "praca/partials/zgloszenia_lista.html" %}
+{% endblock %}

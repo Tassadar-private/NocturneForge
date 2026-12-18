@@ -1,0 +1,14 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Baza ocen{% endblock %}
+{% block content %}
+{% comment %}Przed kolejnym wyjazdem: filtr miasto / ocena / wróciłbym / data. Kontekst: form (FiltrBazyForm), wyniki [MiejsceZOcena]{% endcomment %}
+<h1>Baza ocen</h1>
+<p class="tekst-2">Przed kolejnym wyjazdem: przefiltruj, sprawdź czy miejsce nadal działa, i użyj w planie.</p>
+<form class="filtry" method="get" action="{% url 'wycieczki:baza' %}" role="search" aria-label="Filtr bazy ocen"
+      hx-get="{% url 'wycieczki:baza' %}" hx-target="#baza-wyniki" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, submit">
+  {% for pole in form %}<div class="pole">{{ pole.label_tag }}{{ pole }}</div>{% endfor %}
+  <button type="submit" class="przycisk">Filtruj</button>
+</form>
+{% include "wycieczki/partials/baza_wyniki.html" %}
+{% endblock %}

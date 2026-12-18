@@ -1,0 +1,5 @@
+# Nauka PySpark (etap 4) — osobne środowisko, poza produkcją.
+# PySpark 4 wymaga Javy 17 lub nowszej. W Databricks Free Edition nie instalujesz go sam.
+
+pyspark==4.3.0
+pandas==3.1.2

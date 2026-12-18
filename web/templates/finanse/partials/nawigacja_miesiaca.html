@@ -1,0 +1,6 @@
+{% comment %}Przełącznik miesiąca. Kontekst: m, m_nazwa, m_poprz, m_nast, baza (URL), cel (id kontenera do podmiany){% endcomment %}
+<div class="pasek-narzedzi">
+  <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ m_poprz }}" hx-get="{{ baza }}?m={{ m_poprz }}" hx-target="#{{ cel }}" hx-swap="outerHTML" hx-push-url="true" aria-label="Poprzedni miesiąc">←</a>
+  <strong>{{ m_nazwa|capfirst }}</strong>
+  <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{{ baza }}?m={{ m_nast }}" hx-get="{{ baza }}?m={{ m_nast }}" hx-target="#{{ cel }}" hx-swap="outerHTML" hx-push-url="true" aria-label="Następny miesiąc">→</a>
+</div>

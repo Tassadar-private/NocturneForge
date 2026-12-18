@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% comment %}
+Pełna strona dla fragmentu/okna dialogowego otwartego bez HTMX
+(np. link w nowej karcie albo wyłączony JavaScript).
+Kontekst: partial (ścieżka szablonu), tytul_strony.
+{% endcomment %}
+{% block content %}
+  <div class="fragment-strona">
+    {% include partial %}
+  </div>
+  <p><a href="javascript:history.back()" class="link-wstecz">← Wróć</a></p>
+{% endblock %}

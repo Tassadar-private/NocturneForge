@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Rzeczy okresowe">
+  <ul>
+    <li><a href="{% url 'rzeczy_okresowe:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Dziś i zaległe</a></li>
+    <li><a href="{% url 'rzeczy_okresowe:dodaj' %}"{% if v == 'dodaj' or v == 'dodaj_rodzaj' or v == 'dodaj_form' %} aria-current="page"{% endif %}>Dodaj</a></li>
+    <li><a href="{% url 'rzeczy_okresowe:leki' %}"{% if v == 'leki' or v == 'lek' %} aria-current="page"{% endif %}>Leki</a></li>
+    <li><a href="{% url 'rzeczy_okresowe:szablony' %}"{% if v == 'szablony' or v == 'szablon' %} aria-current="page"{% endif %}>Szablony</a></li>
+    <li><a href="{% url 'rzeczy_okresowe:nawyki' %}"{% if v == 'nawyki' %} aria-current="page"{% endif %}>Nawyki</a></li>
+    <li><a href="{% url 'rzeczy_okresowe:koszty' %}"{% if v == 'koszty' %} aria-current="page"{% endif %}>Koszty roczne</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

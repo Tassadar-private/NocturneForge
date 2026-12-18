@@ -1,0 +1,16 @@
+{% comment %}Lista projektów DIY. Kontekst: projekty, statusy{% endcomment %}
+<section id="diy-lista" aria-live="polite" aria-label="Projekty DIY">
+  <div class="siatka">
+    {% for p in projekty %}
+      <article class="karta" aria-labelledby="diy-{{ p.id }}">
+        <div class="miedzy"><h2 id="diy-{{ p.id }}" class="ele-nazwa">{{ p.nazwa }}</h2><span class="etykieta {{ p.status|status_klasa }}">{{ statusy|get_item:p.status }}</span></div>
+        <p class="tekst-2">{{ p.opis }}</p>
+        {% if p.czesci %}
+          <h3 class="drobne">Części</h3>
+          <ul class="ele-czesci">{% for nazwa, mam in p.czesci %}<li>{% if mam %}✓{% else %}○{% endif %} {{ nazwa }}{% if not mam %} <span class="sr-only">(brak)</span>{% endif %}</li>{% endfor %}</ul>
+        {% endif %}
+        <p class="drobne">Budżet: {{ p.budzet|pln }}{% if p.projekt_id %} · <a href="{% url 'projekty:index' %}">w Projektach →</a>{% endif %}</p>
+      </article>
+    {% empty %}<p class="puste">Brak projektów.</p>{% endfor %}
+  </div>
+</section>

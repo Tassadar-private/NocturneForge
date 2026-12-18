@@ -1,0 +1,12 @@
+# Dane, ML, optymalizacja (etapy 1–4 roadmapy)
+-r base.txt
+
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+statsmodels==0.15.0            # prognozy (ETS, ARIMA), A/B, causal inference
+pyomo==6.11.0                  # LP/MILP: suwaki makro, plan posiłków
+highspy==1.16.0                # solver HiGHS dla Pyomo
+mlflow-skinny==3.18.0          # klient MLflow; serwer działa w osobnym kontenerze (isolated/mlflow-server.txt)

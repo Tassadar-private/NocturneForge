@@ -1,0 +1,11 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Nowe wypożyczenie{% endblock %}
+{% block content %}
+{% url 'magazyn:wypozyczenia' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Wypożyczenia" sekcja_url=u biezaca="Nowe" %}
+<h1>Nowe wypożyczenie</h1>
+<p class="pytanie" id="kto">Kto wypożycza?</p>
+<div class="decyzja" role="list" aria-labelledby="kto">
+  <a role="listitem" class="decyzja__opcja" href="?kierunek=ode_mnie"><strong>Ktoś ode mnie</strong><span>Wybór z magazynu lub skan QR.</span></a>
+  <a role="listitem" class="decyzja__opcja" href="?kierunek=od_kogos"><strong>Ja od kogoś</strong><span>Nazwa, zdjęcie, opcjonalnie do magazynu.</span></a>
+</div>
+{% endblock %}

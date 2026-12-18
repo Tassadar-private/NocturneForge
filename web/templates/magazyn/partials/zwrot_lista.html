@@ -1,0 +1,12 @@
+{% comment %}Wybór wypożyczenia do zwrotu. Kontekst: aktywne [Wypozyczenie]{% endcomment %}
+<section id="zwrot-lista" aria-live="polite" aria-label="Aktywne wypożyczenia">
+  <ul class="lista karta">
+    {% for w in aktywne %}
+      <li>
+        <span class="lista__glowne"><strong>{{ w.nazwa }}</strong> — {{ w.kontakt|osoba_skrot }}<br>
+          <small>termin {{ w.termin_zwrotu|date:"d.m.Y" }}</small>{% if w.po_terminie %} <span class="etykieta etykieta--po_terminie">po terminie</span>{% endif %}</span>
+        <a class="przycisk przycisk--maly" href="{% url 'magazyn:zwrot' w.id %}">Zwrot</a>
+      </li>
+    {% empty %}<li class="puste">Brak pasujących wypożyczeń.</li>{% endfor %}
+  </ul>
+</section>

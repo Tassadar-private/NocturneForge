@@ -1,0 +1,57 @@
+{% extends "elektronika/base.html" %}
+{% block title %}{{ u.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}
+Karta urządzenia. Kontekst: u (Urzadzenie), typy, serwis [CzynnoscSerwisowa], rodzaje,
+przedmiot (magazyn.Przedmiot|None), gwarancja (magazyn.Gwarancja|None), statusy_gwarancji
+TODO(backend): get_device(id), get_service(id); magazyn: get_item, get_item_warranty
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'elektronika:index' %}">Elektronika</a></li>
+  <li><a href="{% url 'elektronika:sprzet' %}?typ={{ u.typ }}">{{ typy|get_item:u.typ }}</a></li>
+  <li aria-current="page">{{ u.nazwa }}</li>
+</ol></nav>
+<div class="naglowek-sekcji">
+  <h1>{{ u.nazwa }}</h1>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'elektronika:urzadzenie_edytuj' u.id %}">Edytuj</a>
+</div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-dane">
+    <h2 id="h-dane">Model i specyfikacja</h2>
+    <dl class="lista-def">
+      <div><dt>Model</dt><dd>{{ u.model }}</dd></div>
+      <div><dt>Nr seryjny</dt><dd class="mono">{{ u.nr_seryjny|default:"—" }}</dd></div>
+      <div><dt>Zakup</dt><dd>{{ u.data_zakupu|date:"d.m.Y"|default:"—" }}</dd></div>
+      {% for k, v in u.specyfikacja.items %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}
+    </dl>
+    <h3>Konfiguracja</h3>
+    <p class="ele-konfig">{{ u.konfiguracja|default:"—"|linebreaksbr }}</p>
+  </section>
+  <section class="karta" aria-labelledby="h-mag">
+    <h2 id="h-mag">Magazyn: gwarancja i lokalizacja</h2>
+    {% if przedmiot %}
+      <dl class="lista-def">
+        <div><dt>Lokalizacja</dt><dd>{{ przedmiot.lokalizacja }}</dd></div>
+        <div><dt>Gwarancja</dt><dd>{% if gwarancja %}do {{ gwarancja.koniec_ochrony|date:"d.m.Y" }} <span class="etykieta {{ gwarancja.status|status_klasa }}">{{ statusy_gwarancji|get_item:gwarancja.status }}</span>{% else %}brak{% endif %}</dd></div>
+        {% if gwarancja %}<div><dt>Dokumenty</dt><dd>{{ gwarancja.dokumenty|join:", "|default:"—" }}</dd></div>{% endif %}
+      </dl>
+      <p class="flex">
+        <a href="{% url 'magazyn:karta' przedmiot.id %}">Karta w magazynie →</a>
+        {% if gwarancja %}<a href="{% url 'magazyn:reklamacja_nowa' %}?gwarancja={{ gwarancja.id }}">Zgłoś reklamację →</a>{% endif %}
+      </p>
+    {% else %}
+      <p class="puste">Nie powiązano z przedmiotem w magazynie.</p>
+      <p><a href="{% url 'magazyn:czy_jest' %}?nazwa={{ u.model|urlencode }}">Dodaj do magazynu</a> · <a href="{% url 'elektronika:urzadzenie_edytuj' u.id %}">powiąż w edycji</a></p>
+    {% endif %}
+  </section>
+</div>
+<section aria-labelledby="h-serwis">
+  <div class="naglowek-sekcji">
+    <h2 id="h-serwis">Serwis i konserwacja</h2>
+    <a class="przycisk przycisk--maly" href="{% url 'elektronika:serwis_dodaj' u.id %}"
+       hx-get="{% url 'elektronika:serwis_dodaj' u.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Dodaj czynność</a>
+  </div>
+  {% include "elektronika/partials/serwis_tabela.html" with pokaz_urzadzenie=False %}
+  <p class="drobne">Powtarzalne czynności są zadaniami w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>.</p>
+</section>
+{% endblock %}

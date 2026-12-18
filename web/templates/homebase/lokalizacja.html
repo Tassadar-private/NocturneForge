@@ -1,0 +1,11 @@
+{% extends "homebase/base.html" %}
+{% block title %}Lokalizacja bazowa{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: form (LokalizacjaBazowaForm), baza
+TODO(backend): homebase.mock.get_base_location(); zapis lokalizacji bazowej
+{% endcomment %}
+<h1>Lokalizacja bazowa</h1>
+<p class="tekst-2">Adres i strefa czasowa domu. Domyślne miejsce trafia do nowych wydarzeń w <a href="{% url 'kalendarz:index' %}">kalendarzu</a>.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-lokalizacja" %}
+{% endblock %}

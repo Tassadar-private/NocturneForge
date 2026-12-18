@@ -1,0 +1,18 @@
+{% extends "homebase/base.html" %}
+{% block title %}Sieć domowa{% endblock %}
+{% block content %}
+{% comment %}Kontekst: urzadzenia [UrzadzenieSieci]. Bez haseł i kluczy w interfejsie. TODO(backend): homebase.mock.get_network_devices(){% endcomment %}
+<h1>Sieć domowa</h1>
+<p class="komunikat komunikat--info">Hasła Wi-Fi i klucze nie są przechowywane ani pokazywane w interfejsie. Zasady: <a href="{% url 'wspolne:agenci' %}">Security</a>.</p>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Urządzenie</th><th scope="col">Typ</th><th scope="col">Adres IP</th><th scope="col">Stan</th><th scope="col">Uwagi</th></tr></thead>
+    <tbody>
+      {% for u in urzadzenia %}
+        <tr><td>{{ u.nazwa }}</td><td>{{ u.typ }}</td><td class="mono">{{ u.adres_ip }}</td>
+          <td><span class="etykieta {{ u.status|status_klasa }}">{{ u.status }}</span></td><td>{{ u.uwagi|default:"—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

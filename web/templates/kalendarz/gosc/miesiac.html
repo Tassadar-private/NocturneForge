@@ -1,0 +1,10 @@
+{% extends "kalendarz/gosc/base.html" %}
+{% block title %}Kalendarz: miesiąc{% endblock %}
+{% block content %}
+{% comment %}Widok gościa (miesiąc). TODO(backend): kalendarz.mock.get_shared_busy(start, end){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Kiedy mam czas</h1>
+  <p>Widać tylko, kiedy jestem zajęty. Tytuły mają wyłącznie wydarzenia, które udostępniłem.</p>
+</div>
+{% include "kalendarz/gosc/partials/siatka_miesiac.html" %}
+{% endblock %}

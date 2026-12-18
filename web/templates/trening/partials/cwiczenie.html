@@ -1,0 +1,1 @@
+{{ c.nazwa }}{% if c.powtorzenia %}: {{ c.serie }}×{{ c.powtorzenia }}{% elif c.serie > 1 %}: {{ c.serie }} serii{% endif %}{% if c.ciezar_kg %} @ {{ c.ciezar_kg|liczba:1 }} kg{% endif %}{% if c.czas_min %}, {{ c.czas_min }} min{% endif %}

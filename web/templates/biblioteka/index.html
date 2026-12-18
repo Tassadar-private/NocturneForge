@@ -1,0 +1,24 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}Biblioteka{% endblock %}
+{% block content %}
+{% comment %}BIBLIOTEKA: kategorie i „w trakcie”. Kontekst: kategorie [(slug, nazwa, w_trakcie [Pozycja], liczba)], typy, statusy
+TODO(backend): biblioteka.mock.get_in_progress(kategoria), get_items(typy){% endcomment %}
+<div class="naglowek-strony"><h1>Biblioteka</h1><p>Książki, filmy, seriale i gry — dane z ISBN, TMDB i IGDB uzupełnia backend.</p></div>
+<div class="siatka">
+  {% for slug, nazwa, w_trakcie, liczba in kategorie %}
+    <section class="karta" aria-labelledby="kat-{{ slug }}">
+      <div class="flex miedzy"><h2 id="kat-{{ slug }}" class="bez-marginesu"><a href="{% url 'biblioteka:lista' slug %}">{{ nazwa }}</a></h2><span class="tekst-2">{{ liczba }}</span></div>
+      <h3 class="drobne">W trakcie</h3>
+      <ul class="lista">
+        {% for p in w_trakcie %}{% include "biblioteka/partials/pozycja_wiersz.html" %}{% empty %}<li class="puste">Nic w trakcie.</li>{% endfor %}
+      </ul>
+      <p class="flex">
+        {% if slug == 'ksiazki' %}<a class="przycisk przycisk--maly" href="{% url 'biblioteka:dodaj_ksiazke' %}">+ Dodaj</a><a href="{% url 'biblioteka:szukaj_ksiazek' %}">Szukaj</a>
+        {% elif slug == 'filmy' %}<a class="przycisk przycisk--maly" href="{% url 'biblioteka:dodaj_ekran' %}">+ Dodaj</a><a href="{% url 'biblioteka:szukaj_ekran' %}">Szukaj</a>
+        {% else %}<a class="przycisk przycisk--maly" href="{% url 'biblioteka:dodaj_gre' %}">+ Dodaj</a><a href="{% url 'biblioteka:szukaj_gier' %}">Szukaj</a>{% endif %}
+      </p>
+    </section>
+  {% endfor %}
+</div>
+<p class="tekst-2"><a href="{% url 'biblioteka:polecanie' %}">Poleć komuś</a> · <a href="{% url 'biblioteka:statystyki' %}">Statystyki</a></p>
+{% endblock %}

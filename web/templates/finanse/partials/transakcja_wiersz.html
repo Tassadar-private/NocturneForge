@@ -1,0 +1,3 @@
+{% comment %}Wiersz tabeli transakcji. Kontekst: t, zrodla{% endcomment %}
+<tr><td>{{ t.data|date:"d.m.Y" }}</td><td>{{ t.opis }}</td><td>{{ t.kategoria }}</td><td>{{ zrodla|get_item:t.zrodlo }}</td>
+  <td class="liczba">{% if t.typ == "przychod" %}<span class="ok">+{{ t.kwota|pln }}</span>{% else %}−{{ t.kwota|pln }}{% endif %}</td></tr>

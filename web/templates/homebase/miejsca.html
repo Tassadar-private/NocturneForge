@@ -1,0 +1,18 @@
+{% extends "homebase/base.html" %}
+{% block title %}Inne miejsca pobytu{% endblock %}
+{% block content %}
+{% comment %}Kontekst: miejsca [MiejscePobytu]. TODO(backend): homebase.mock.get_other_places(){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Inne miejsca pobytu</h1>
+  <a class="przycisk" href="{% url 'homebase:miejsca_dodaj' %}" hx-get="{% url 'homebase:miejsca_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj miejsce</a>
+</div>
+<ul class="lista karta">
+  {% for m in miejsca %}
+    <li>
+      <span class="lista__glowne"><strong>{{ m.nazwa }}</strong><br><small>{{ m.adres }}</small></span>
+      <span class="lista__meta"><span class="etykieta">{{ m.typ }}</span>{% if m.od %} {{ m.od|date:"d.m.Y" }}{% if m.do %} – {{ m.do|date:"d.m.Y" }}{% endif %}{% endif %}</span>
+    </li>
+  {% endfor %}
+</ul>
+<p class="tekst-2">Wyjazdy planujesz w module <a href="{% url 'wycieczki:index' %}">Wycieczki</a>.</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "planowanie/base.html" %}
+{% block title %}Cele{% endblock %}
+{% block content %}
+{% comment %}Drzewo: cele roczne → kwartalne → miesięczne → plan tygodnia. TODO(backend): planowanie.mock.get_goals(){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Cele</h1>
+  <a class="przycisk" href="{% url 'planowanie:formularz' 'cel' %}" hx-get="{% url 'planowanie:formularz' 'cel' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Nowy cel</a>
+</div>
+<ul class="drzewo">
+  {% for r in drzewo %}
+    <li class="karta" style="margin-bottom:1rem">
+      <h2 class="bez-marginesu">{{ r.cel.tytul }} <small>({{ r.cel.okres }})</small></h2>
+      <div class="postep"><progress max="100" value="{{ r.cel.postep }}" aria-label="Postęp celu rocznego">{{ r.cel.postep }}%</progress> {{ r.cel.postep }}%</div>
+      {% if r.cel.miernik %}<p class="drobne">Miernik: {{ r.cel.miernik }}</p>{% endif %}
+      <ul>
+        {% for k in r.dzieci %}
+          <li><strong>{{ k.cel.okres }}:</strong> {{ k.cel.tytul }} <span class="drobne">({{ k.cel.postep }}%)</span>
+            <ul>{% for m in k.dzieci %}<li>{{ m.okres }}: {{ m.tytul }} <span class="drobne">({{ m.postep }}%)</span> — <a href="{% url 'planowanie:tydzien' %}">plan tygodnia</a></li>{% endfor %}</ul>
+          </li>
+        {% empty %}<li class="puste">Brak celów kwartalnych.</li>{% endfor %}
+      </ul>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

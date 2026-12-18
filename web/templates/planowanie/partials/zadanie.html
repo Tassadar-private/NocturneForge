@@ -1,0 +1,14 @@
+{% comment %}Jedno zadanie z odhaczaniem (HTMX). Kontekst: z (Zadanie){% endcomment %}
+<li id="zad-{{ z.id }}">
+  <span class="lista__glowne">
+    {% if z.zrobione %}<s>{{ z.tytul }}</s> <span class="etykieta etykieta--zrobione">zrobione</span>{% else %}<strong>{{ z.tytul }}</strong>{% endif %}
+    <br><small>{{ z.projekt|default:"bez projektu" }}{% if z.termin %} · termin {{ z.termin|date:"d.m.Y" }}{% endif %}{% if z.czas_min %} · {{ z.czas_min }} min{% endif %}{% if z.blok_w_kalendarzu %} · blok w kalendarzu{% endif %}</small>
+  </span>
+  {% if not z.zrobione %}
+  <form method="post" action="{% url 'planowanie:zadanie_zrobione' z.id %}"
+        hx-post="{% url 'planowanie:zadanie_zrobione' z.id %}" hx-target="#zad-{{ z.id }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <button class="przycisk przycisk--maly przycisk--drugorzedny" type="submit">Zrobione<span class="sr-only">: {{ z.tytul }}</span></button>
+  </form>
+  {% endif %}
+</li>

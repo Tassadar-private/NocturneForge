@@ -1,0 +1,40 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Wypożyczenia{% endblock %}
+{% block content %}
+{% comment %}Kontekst: aktywne [Wypozyczenie] (po terminie na górze), zakonczone. TODO(backend): get_loans(aktywne){% endcomment %}
+{% include "magazyn/partials/okruszki.html" with biezaca="Wypożyczenia" %}
+<div class="naglowek-sekcji">
+  <h1>Wypożyczenia</h1>
+  <div class="pasek-narzedzi">
+    <a class="przycisk" href="{% url 'magazyn:wypozyczenie_nowe' %}">Nowe wypożyczenie</a>
+    <a class="przycisk przycisk--drugorzedny" href="{% url 'magazyn:zwrot_wybor' %}">Zwrot</a>
+  </div>
+</div>
+<h2>Aktywne</h2>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Co</th><th scope="col">Kierunek</th><th scope="col">Osoba</th><th scope="col">Wydano</th><th scope="col">Termin zwrotu</th><th scope="col"><span class="sr-only">Akcje</span></th></tr></thead>
+    <tbody>
+      {% for w in aktywne %}
+        <tr>
+          <td>{% if w.przedmiot_id %}<a href="{% url 'magazyn:karta' w.przedmiot_id %}">{{ w.nazwa }}</a>{% else %}{{ w.nazwa }}{% endif %}</td>
+          <td>{% if w.kierunek == "ode_mnie" %}ode mnie{% else %}od kogoś{% endif %}</td>
+          <td>{{ w.kontakt|osoba_skrot }}</td>
+          <td>{{ w.data_wydania|date:"d.m.Y" }}</td>
+          <td>{{ w.termin_zwrotu|date:"d.m.Y" }} {% if w.po_terminie %}<span class="etykieta etykieta--po_terminie">po terminie</span>{% endif %}</td>
+          <td class="flex">
+            <a class="przycisk przycisk--maly" href="{% url 'magazyn:zwrot' w.id %}">Zwrot</a>
+            <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'magazyn:przedluz' w.id %}"
+               hx-get="{% url 'magazyn:przedluz' w.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Przedłuż</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="puste">Brak aktywnych wypożyczeń.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<details>
+  <summary>Zakończone ({{ zakonczone|length }})</summary>
+  <ul>{% for w in zakonczone %}<li>{{ w.nazwa }} — {{ w.kontakt|osoba_skrot }}, zwrot {{ w.data_zwrotu|date:"d.m.Y" }}{% if w.stan_przy_zwrocie %} ({{ w.stan_przy_zwrocie }}){% endif %}</li>{% endfor %}</ul>
+</details>
+<p class="drobne">Terminy zwrotów trafiają do <a href="{% url 'kalendarz:index' %}">Kalendarza</a>, przypomnienia do agenta Przypomnienia.</p>
+{% endblock %}

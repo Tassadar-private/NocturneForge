@@ -1,0 +1,12 @@
+{% load prezenty_url %}
+{% comment %}Dialog „Kupuję to”. Kontekst: p, form (KupujeForm), juz_zarezerwowane, tytul, w_dialogu, token.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<p><strong>{{ p.nazwa }}</strong> · {% include "prezenty/partials/cena.html" %}</p>
+{% if juz_zarezerwowane %}
+  <p class="komunikat">Ktoś już to kupuje. Wybierz inną pozycję z listy.</p>
+  <p class="akcje"><a class="przycisk przycisk--drugorzedny" href="{% purl 'index' %}">Wróć do listy</a></p>
+{% else %}
+  <p class="drobne">Rezerwację cofniesz tylko z tej przeglądarki. Solenizant nie zobaczy ani rezerwacji, ani nicku.</p>
+  {% purl 'kupuje' p.id as akcja %}
+  {% include "wspolne/partials/formularz.html" with przycisk="Kupuję to" form_id="kupuje-form" %}
+{% endif %}

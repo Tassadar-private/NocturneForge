@@ -1,0 +1,24 @@
+{% extends "biblioteka/base.html" %}
+{% block title %}Statystyki{% endblock %}
+{% block content %}
+{% comment %}Statystyki osobno dla każdej kategorii. Kontekst: statystyki [StatystykiKategorii]. TODO(backend): biblioteka.mock.get_stats(){% endcomment %}
+<h1>Statystyki</h1>
+<div class="siatka">
+  {% for s in statystyki %}
+    <section class="karta" aria-labelledby="st-{{ forloop.counter }}">
+      <h2 id="st-{{ forloop.counter }}">{{ s.nazwa }}</h2>
+      <div class="statystyki">
+        <div class="statystyka"><span class="statystyka__wartosc">{{ s.ukonczone }}</span><span class="statystyka__opis">ukończone</span></div>
+        <div class="statystyka"><span class="statystyka__wartosc">{{ s.w_trakcie }}</span><span class="statystyka__opis">w trakcie</span></div>
+        <div class="statystyka"><span class="statystyka__wartosc">{{ s.chce }}</span><span class="statystyka__opis">chcę</span></div>
+      </div>
+      <dl class="lista-def">
+        <div><dt>Wszystkie</dt><dd>{{ s.wszystkie }}</dd></div>
+        <div><dt>Średnia ocena</dt><dd>{{ s.srednia_ocena|default:"—" }}</dd></div>
+        <div><dt>{{ s.jednostka|capfirst }}</dt><dd>{{ s.ilosc|liczba }}</dd></div>
+        <div><dt>Top gatunki</dt><dd>{% for g, n in s.top_gatunki %}{{ g }} ({{ n }}){% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+      </dl>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

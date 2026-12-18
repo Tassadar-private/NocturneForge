@@ -1,0 +1,12 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Zwrot{% endblock %}
+{% block content %}
+{% url 'magazyn:wypozyczenia' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Wypożyczenia" sekcja_url=u biezaca="Zwrot" %}
+<h1>Zwrot</h1>
+<form class="filtry" method="get" action="{% url 'magazyn:zwrot_wybor' %}"
+      hx-get="{% url 'magazyn:zwrot_wybor' %}" hx-target="#zwrot-lista" hx-swap="outerHTML">
+  <div class="pole"><label for="z-kod">Skan QR / EAN</label><input id="z-kod" type="text" name="kod" value="{{ kod }}"></div>
+  <div class="pole"><button class="przycisk" type="submit">Filtruj</button></div>
+</form>
+{% include "magazyn/partials/zwrot_lista.html" %}
+{% endblock %}

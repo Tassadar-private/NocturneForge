@@ -1,0 +1,21 @@
+{% extends "projekty/base.html" %}
+{% block title %}Projekty{% endblock %}
+{% block content %}
+{% comment %}Kontekst: projekty [Projekt]. TODO(backend): projekty.mock.get_projects(){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Projekty</h1>
+  <p>Projekty domowe. Kombucza ma prowadzony cykl krok po kroku.</p>
+</div>
+<ul class="siatka" style="list-style:none;padding:0">
+  {% for p in projekty %}
+    <li class="karta karta--link">
+      <div class="flex miedzy">
+        {% if p.link_app %}<a href="{% url p.link_app %}">{{ p.nazwa }}</a>{% else %}<strong>{{ p.nazwa }}</strong>{% endif %}
+        <span class="etykieta {% if p.status == 'aktywny' %}etykieta--ok{% elif p.status == 'planowany' %}etykieta--planowany{% else %}etykieta--uwaga{% endif %}">{{ p.status }}</span>
+      </div>
+      <p>{{ p.opis }}</p>
+    </li>
+  {% endfor %}
+</ul>
+<p class="tekst-2">Powiązania: <a href="{% url 'magazyn:index' %}">Magazyn</a> (składniki), <a href="{% url 'kalendarz:index' %}">Kalendarz</a> (pomiary), <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a> (cykl co 1–2 tygodnie), <a href="{% url 'elektronika:index' %}">Elektronika</a> (DIY).</p>
+{% endblock %}

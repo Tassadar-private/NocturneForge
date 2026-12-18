@@ -1,0 +1,11 @@
+{% extends "homebase/base.html" %}
+{% block title %}Pokoje i schowki{% endblock %}
+{% block content %}
+{% comment %}Kontekst: drzewo [{lok, dzieci}]. TODO(backend): homebase.mock.get_locations() (wspólne LOKALIZACJA){% endcomment %}
+<div class="naglowek-sekcji">
+  <h1>Pokoje i schowki</h1>
+  <a class="przycisk" href="{% url 'homebase:pokoje_dodaj' %}" hx-get="{% url 'homebase:pokoje_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj miejsce</a>
+</div>
+<p class="tekst-2">Struktura dom › pokój › szafa › półka. Te same lokalizacje używa <a href="{% url 'magazyn:index' %}">Magazyn</a>.</p>
+<div class="karta">{% include "wspolne/partials/drzewo_lokalizacji.html" %}</div>
+{% endblock %}

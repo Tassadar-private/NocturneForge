@@ -1,0 +1,9 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Dodawanie przepisu{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (PrzepisForm z formsetem form.skladniki), wiersze, wiecej{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'jedzenie:przepisy' %}">Przepisy</a></li><li aria-current="page">Nowy przepis</li></ol></nav>
+<h1>Dodawanie przepisu</h1>
+<p class="tekst-2">Nazwa, składniki z gramaturą, kroki, liczba porcji. Makro policzy się z <a href="{% url 'jedzenie:produkty' %}">tabeli składników</a> albo wpiszesz je ręcznie.</p>
+{% include "jedzenie/partials/przepis_form.html" %}
+{% endblock %}

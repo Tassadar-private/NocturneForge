@@ -1,0 +1,7 @@
+{% comment %}Okno: nowa czynność serwisowa. Kontekst: u, form (SerwisForm), w_dialogu{% endcomment %}
+<div id="dlg-serwis">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Serwis i konserwacja" %}
+  <p>{{ u.nazwa }} — {{ u.model }}</p>
+  {% url 'elektronika:serwis_dodaj' u.id as akcja_serwis %}
+  {% include "wspolne/partials/formularz.html" with akcja=akcja_serwis form_id="form-serwis" cel="#dlg-serwis" przycisk="Dodaj czynność" %}
+</div>

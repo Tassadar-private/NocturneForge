@@ -1,0 +1,13 @@
+{% comment %}„Dodać do listy zakupów?” Kontekst: przedmiot, potwierdzenie (po POST){% endcomment %}
+<div id="do-listy-{{ przedmiot.id }}">
+  {% if potwierdzenie %}
+    <p class="komunikat komunikat--warning" role="status">{{ potwierdzenie }} — „{{ przedmiot.nazwa }}” na liście zakupów.</p>
+  {% else %}
+    <form method="post" action="{% url 'magazyn:dodaj_do_listy' przedmiot.id %}"
+          hx-post="{% url 'magazyn:dodaj_do_listy' przedmiot.id %}" hx-target="#do-listy-{{ przedmiot.id }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <p class="pytanie">Dodać „{{ przedmiot.nazwa }}” do listy zakupów?</p>
+      <button class="przycisk przycisk--maly" type="submit">Tak, dodaj</button>
+    </form>
+  {% endif %}
+</div>

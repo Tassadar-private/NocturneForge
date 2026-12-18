@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/prezenty.css' %}?v=1">{% endblock %}
+{% block podmenu %}
+{% comment %}Podmenu właściciela. Celowo bez żadnych informacji o rezerwacjach.{% endcomment %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Prezenty">
+  <ul>
+    <li><a href="{% url 'prezenty:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Lista życzeń</a></li>
+    <li><a href="{% url 'prezenty:zrodla' %}"{% if v == 'zrodla' %} aria-current="page"{% endif %}>Źródła</a></li>
+    <li><a href="{% url 'prezenty:preferencje' %}"{% if v == 'preferencje' %} aria-current="page"{% endif %}>Rozmiary i preferencje</a></li>
+    <li><a href="{% url 'prezenty:linki' %}"{% if v == 'linki' %} aria-current="page"{% endif %}>Linki dla gości</a></li>
+    <li><a href="{% url 'prezenty:nie_wiem' %}">Podgląd: „Nie wiem, co kupić”</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,4 @@
+# Raporty dryfu danych Evidently w osobnym kontenerze.
+# Instaluje plotly<6, dlatego nie łącz z web.txt.
+evidently==0.7.23
+psycopg[binary]==3.3.9

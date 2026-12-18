@@ -1,0 +1,38 @@
+{% extends "finanse/base.html" %}
+{% block title %}Finanse{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): finanse.mock.get_month_summary(m), get_vps_cost(m), get_savings_goals(), get_transactions(m){% endcomment %}
+<div class="naglowek-sekcji naglowek-strony">
+  <h1>Finanse <small class="tekst-2">{{ m_nazwa }}</small></h1>
+  <a class="przycisk" href="{% url 'finanse:transakcja_dodaj' %}" hx-get="{% url 'finanse:formularz' 'transakcja' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Transakcja</a>
+</div>
+{% if vps.alert %}<p class="komunikat komunikat--warning" role="alert">Koszt VPS: prognoza {{ vps.prognoza|pln }} przekracza budżet {{ vps.budzet|pln }}. <a href="{% url 'finanse:vps' %}">Szczegóły</a></p>{% endif %}
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc ok">{{ s.przychody|pln:0 }}</span><span class="statystyka__opis">przychody</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ s.wydatki|pln:0 }}</span><span class="statystyka__opis">wydatki</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ s.oszczednosci|pln:0 }}</span><span class="statystyka__opis">odłożone</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ s.saldo|pln:0 }}</span><span class="statystyka__opis">zostaje</span></div>
+</div>
+<div class="siatka siatka--2 sekcja">
+  <section class="karta" aria-labelledby="h-budzet">
+    <div class="naglowek-sekcji"><h2 id="h-budzet">Budżet: plan vs wykonanie</h2><a href="{% url 'finanse:budzet' %}">szczegóły</a></div>
+    {% include "finanse/partials/slupki_budzetu.html" with budzet=s.budzet %}
+  </section>
+  <section class="karta" aria-labelledby="h-ost">
+    <div class="naglowek-sekcji"><h2 id="h-ost">Ostatnie transakcje</h2><a href="{% url 'finanse:transakcje' %}">wszystkie</a></div>
+    <ul class="lista">{% for t in ostatnie %}<li><span class="lista__glowne">{{ t.opis }}<br><small>{{ t.data|date:"d.m.Y" }} · {{ t.kategoria }}</small></span><span class="lista__meta">{% if t.typ == "przychod" %}+{% else %}−{% endif %}{{ t.kwota|pln }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-cele">
+    <div class="naglowek-sekcji"><h2 id="h-cele">Cele oszczędnościowe</h2><a href="{% url 'finanse:oszczednosci' %}">wszystkie</a></div>
+    <ul class="lista">{% for c in cele %}<li><span class="lista__glowne">{{ c.nazwa }}</span><span class="postep" style="flex:0 1 12rem"><progress max="100" value="{{ c.procent }}" aria-label="{{ c.nazwa }}">{{ c.procent }}%</progress> {{ c.procent }}%</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-skad">
+    <h2 id="h-skad">Skąd przychodzą dane</h2>
+    <ul>
+      <li>Wynagrodzenie: <a href="{% url 'praca:index' %}">Praca</a>; najem: <a href="{% url 'nieruchomosc:index' %}">Nieruchomość</a></li>
+      <li>Zakupy: <a href="{% url 'magazyn:index' %}">Magazyn</a>; sprzęt: <a href="{% url 'elektronika:index' %}">Elektronika</a></li>
+      <li>Opłaty cykliczne: <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczy okresowe</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

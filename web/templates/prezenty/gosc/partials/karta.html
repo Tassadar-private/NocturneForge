@@ -1,0 +1,11 @@
+{% comment %}Karta pozycji (strona i fragment). Kontekst: p, token, podglad_wlasciciela, moje_pomysly.{% endcomment %}
+<article id="prezent-karta" class="karta prez-karta" aria-labelledby="h-poz">
+  <h1 id="h-poz" class="prez-nazwa">{{ p.nazwa }}</h1>
+  <dl class="lista-def">
+    <div><dt>Kategoria</dt><dd>{{ p.kategoria }}</dd></div>
+    <div><dt>Cena</dt><dd>{% include "prezenty/partials/cena.html" %}</dd></div>
+    <div><dt>Jak bardzo chcę</dt><dd>{% if p.priorytet == 1 %}bardzo{% elif p.priorytet == 2 %}chętnie{% else %}miły dodatek{% endif %}</dd></div>
+    {% if p.notatka %}<div><dt>Wskazówka</dt><dd>{{ p.notatka }}</dd></div>{% endif %}
+  </dl>
+  {% include "prezenty/gosc/partials/rezerwacja.html" %}
+</article>

@@ -1,0 +1,11 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}{{ nazwa_akcji }}: wybór wydarzeń{% endblock %}
+{% block content %}
+{% comment %}
+Wybrane wydarzenia: lista z widoku tygodnia. Wybór z wyników wyszukiwania: strona Szukaj.
+Kontekst: akcja, akcje, wydarzenia, pn, nd, poprzedni, nastepny, kategorie
+{% endcomment %}
+<h1>Edytuj, przesuń lub usuń</h1>
+<p class="tekst-2">Zaznacz wydarzenia z tygodnia albo znajdź je w <a href="{% url 'kalendarz:szukaj' %}">wyszukiwarce</a>.</p>
+{% include "kalendarz/partials/wybierz_lista.html" %}
+{% endblock %}

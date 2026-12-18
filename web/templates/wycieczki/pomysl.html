@@ -1,0 +1,9 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Pomysł na wyjazd{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (PomyslForm). TODO(backend): zapis WYJAZD ze statusem „pomysl” (save_trip){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'wycieczki:index' %}">Wyjazdy</a></li><li aria-current="page">Pomysł</li></ol></nav>
+<h1>Pomysł: gdzie i z kim</h1>
+{% url "wycieczki:index" as wroc %}{% include "wspolne/partials/formularz.html" with form_id="form-pomysl" przycisk="Zapisz pomysł" anuluj_url=wroc %}
+<p class="tekst-2">Następnie: planowanie (termin, budżet, transport, nocleg).</p>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% comment %}Okno: oznacz czynność jako wykonaną. Kontekst: s, u, form (WykonanoForm), w_dialogu{% endcomment %}
+<div id="dlg-wykonano">
+  {% include "wspolne/partials/dialog_naglowek.html" with tytul="Wykonano" %}
+  <p>{{ u.nazwa }}: {{ s.opis }}</p>
+  {% url 'elektronika:serwis_wykonano' s.id as akcja_wyk %}
+  {% include "wspolne/partials/formularz.html" with akcja=akcja_wyk form_id="form-wykonano" cel="#dlg-wykonano" przycisk="Zapisz wykonanie" %}
+</div>

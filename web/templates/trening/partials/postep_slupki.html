@@ -1,0 +1,10 @@
+{% comment %}Słupki postępu. Kontekst: postep [Postep]{% endcomment %}
+<div class="slupki" role="list">
+  {% for p in postep %}
+    <div class="slupek" role="listitem">
+      <span>{{ p.nazwa }}</span>
+      <span class="slupek__pasek" aria-hidden="true"><span style="width:{{ p.procent }}%"{% if not p.ok %} class="ponad"{% endif %}></span></span>
+      <span>{{ p.teraz|liczba:1 }} / {{ p.cel|liczba:1 }} {{ p.jednostka }} ({{ p.procent }}%{% if not p.ok %}, za wolno{% endif %})</span>
+    </div>
+  {% endfor %}
+</div>

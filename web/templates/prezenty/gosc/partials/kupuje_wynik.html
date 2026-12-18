@@ -1,0 +1,10 @@
+{% load prezenty_url %}
+{% comment %}Wynik rezerwacji. Kontekst: komunikat, p, rezerwacja (Rezerwacja), w_dialogu, token.{% endcomment %}
+<section class="wynik-zapisu" role="status" aria-live="polite">
+  <p class="komunikat komunikat--warning"><strong>{{ komunikat }}</strong></p>
+  <p>Zarezerwowano dla Ciebie: <strong>{{ p.nazwa }}</strong>. Ta przeglądarka zapamiętała rezerwację, więc możesz ją stąd cofnąć.</p>
+  <p class="akcje">
+    <a class="przycisk przycisk--drugorzedny" href="{% purl 'index' %}">Wróć do listy</a>
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Zamknij</button>{% endif %}
+  </p>
+</section>

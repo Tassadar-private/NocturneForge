@@ -1,0 +1,27 @@
+{% comment %}Fragment: tydzień planu. Kontekst: dni, od, do, poprzedni, nastepny, dzis{% endcomment %}
+<section id="plan-tydzien" aria-labelledby="h-tydzien">
+  <div class="pasek-narzedzi">
+    <a class="przycisk przycisk--maly przycisk--drugorzedny" href="?tydzien={{ poprzedni|date:'Y-m-d' }}"
+       hx-get="{% url 'jedzenie:plan' %}?tydzien={{ poprzedni|date:'Y-m-d' }}" hx-target="#plan-tydzien" hx-swap="outerHTML" hx-push-url="true">← Poprzedni<span class="sr-only"> tydzień</span></a>
+    <h2 id="h-tydzien" class="bez-marginesu">{{ od|date:"d.m" }} – {{ do|date:"d.m.Y" }}</h2>
+    <a class="przycisk przycisk--maly przycisk--drugorzedny" href="?tydzien={{ nastepny|date:'Y-m-d' }}"
+       hx-get="{% url 'jedzenie:plan' %}?tydzien={{ nastepny|date:'Y-m-d' }}" hx-target="#plan-tydzien" hx-swap="outerHTML" hx-push-url="true">Następny<span class="sr-only"> tydzień</span> →</a>
+  </div>
+  <div class="plan-dni">
+    {% for d in dni %}
+      <article class="karta{% if d.dzien == dzis %} karta--ok{% endif %}" aria-labelledby="dz-{{ forloop.counter }}">
+        <h3 id="dz-{{ forloop.counter }}">{{ d.dzien|date:"l" }} <small>{{ d.dzien|date:"d.m" }}</small>{% if d.dzien == dzis %} <span class="etykieta">dziś</span>{% endif %}</h3>
+        <ul class="lista">
+          {% for x in d.posilki %}
+            <li><span class="lista__glowne">{% if x.przepis_id %}<a href="{% url 'jedzenie:przepis' x.przepis_id %}">{{ x.nazwa }}</a>{% else %}{{ x.nazwa }}{% endif %}</span>
+              <span class="lista__meta">{{ x.pora }}{% if x.porcje > 1 %} ×{{ x.porcje }}{% endif %}</span></li>
+          {% empty %}
+            <li class="puste">—</li>
+          {% endfor %}
+        </ul>
+        <a class="drobne" href="{% url 'jedzenie:plan_dodaj' %}?dzien={{ d.dzien|date:'Y-m-d' }}"
+           hx-get="{% url 'jedzenie:plan_dodaj' %}?dzien={{ d.dzien|date:'Y-m-d' }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ posiłek<span class="sr-only"> {{ d.dzien|date:"d.m" }}</span></a>
+      </article>
+    {% endfor %}
+  </div>
+</section>

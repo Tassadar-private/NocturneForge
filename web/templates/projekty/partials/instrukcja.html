@@ -1,0 +1,51 @@
+{% comment %}Instrukcja i decyzje dla kroku. Kontekst: slug, lista, brakujace, partia{% endcomment %}
+{% if slug == "sprawdzenie" %}
+  <p>Herbata, cukier, SCOBY, płyn startowy, szklany słoik, gaza, pH-metr lub paski, butelki na ciśnienie. Stan z <a href="{% url 'magazyn:index' %}">Magazynu</a>.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th scope="col">Pozycja</th><th scope="col">Rodzaj</th><th scope="col">Stan</th><th scope="col">Jest?</th></tr></thead>
+      <tbody>
+        {% for p in lista %}
+          <tr><td>{{ p.nazwa }}</td><td>{% if p.rodzaj == "skladnik" %}składnik{% else %}sprzęt{% endif %}</td><td>{{ p.stan|default:"—" }}</td>
+            <td>{% if p.jest %}<span class="etykieta etykieta--ok">jest</span>{% else %}<span class="etykieta etykieta--blad">brak</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="pytanie">Wszystko jest?</p>
+  <div class="decyzja">
+    <a class="decyzja__opcja" href="{% url 'projekty:krok' 'mycie' %}"><strong>Tak</strong><span>Przejdź do mycia i wyparzania.</span></a>
+    <a class="decyzja__opcja" href="{% url 'projekty:krok' 'dokup' %}"><strong>Nie ({{ brakujace|length }} brak)</strong><span>Dokup brakujące i sprawdź ponownie.</span></a>
+  </div>
+{% elif slug == "dokup" %}
+  <p>Brakujące pozycje trafią na wspólną listę zakupów (Magazyn). Po zakupie wróć do <a href="{% url 'projekty:krok' 'sprawdzenie' %}">sprawdzenia</a>.</p>
+{% elif slug == "mycie" %}
+  <p>Umyj i wyparz wrzątkiem: słoik, łyżki, lejek, butelki. Bez detergentów z silnym zapachem.</p>
+{% elif slug == "nastawienie" %}
+  <ul>
+    <li>Herbata zaparzona wrzątkiem, osłodzona i <strong>ostudzona</strong> do temperatury pokojowej.</li>
+    <li>Płyn startowy o pH ≤ 4,0, potem SCOBY.</li>
+    <li>Przykryj gazą, trzymaj w ok. 20–25 °C. Pomiar od dnia 7 (przypomnienie w <a href="{% url 'kalendarz:index' %}">Kalendarzu</a>).</li>
+  </ul>
+{% elif slug == "kontrola" %}
+  <p>Od dnia 7 sprawdzaj pH, zapach, wygląd i smak. Kolejność decyzji: pleśń? → pH 2,5–4,2? → smak OK?</p>
+  {% if partia %}<p class="tekst-2">Partia {{ partia.numer }}, dzień {{ partia.dzien }}.</p>{% endif %}
+{% elif slug == "fermentuj-dalej" %}
+  <p>Fermentacja trwa. Zmierz ponownie za 1–2 dni.</p>
+  <p><a class="przycisk" href="{% url 'projekty:krok' 'kontrola' %}">Kolejny pomiar</a></p>
+{% elif slug == "za-kwasna" %}
+  <p>pH poniżej 2,5: rozcieńcz świeżą, ostudzoną herbatą i przejdź do rozlania.</p>
+  <p><a class="przycisk" href="{% url 'projekty:krok' 'rozlanie' %}">Rozlanie</a></p>
+{% elif slug == "rozlanie" %}
+  <p>Zwykle dzień 7–10, najpóźniej 14. Zostaw ok. 2,5 cm wolnego miejsca w butelce. Wpis trafi do <a href="{% url 'projekty:dziennik' %}">dziennika partii</a>.</p>
+{% elif slug == "druga-fermentacja" %}
+  <p>Opcjonalnie 1–3 dni w temperaturze pokojowej, potem do lodówki.</p>
+{% elif slug == "lodowka" %}
+  <p>Ok. 4 °C, do 30 dni.</p>
+{% elif slug == "scoby" %}
+  <p>Odłóż SCOBY z ok. 20% kombuczy pod gazą, do 30 dni. Kolejna porcja: cykl co 1–2 tygodnie w <a href="{% url 'rzeczy_okresowe:index' %}">Rzeczach okresowych</a>.</p>
+  <p><a href="{% url 'projekty:krok' 'sprawdzenie' %}">Nowy cykl: sprawdzenie składników →</a></p>
+{% elif slug == "wylej" %}
+  <p class="komunikat komunikat--error">Pleśń lub dziwny zapach: wylej płyn i SCOBY, wyparz słoik i zacznij od nowa.</p>
+  <p><a href="{% url 'projekty:krok' 'sprawdzenie' %}">Zacznij od nowa: sprawdzenie składników →</a></p>
+{% endif %}

@@ -1,0 +1,21 @@
+{% extends "prezenty/gosc/base.html" %}
+{% load prezenty_url %}
+{% block title %}Nie wiem, co kupić{% endblock %}
+{% block content %}
+{% comment %}
+Kontekst: form (NieWiemForm), propozycje [PomyslGoscia] | None, token, podglad_wlasciciela, moje_pomysly.
+TODO(backend): prezenty.mock.zaproponuj(budzet, okazja) — opcjonalnie agent przez Claude API, wyłącznie na danych z prezenty.
+{% endcomment %}
+<header class="naglowek-strony">
+  <h1>Nie wiem, co kupić</h1>
+  <p>Podaj budżet, a podpowiem 2–3 pozycje z listy, które jeszcze nie są zajęte.</p>
+</header>
+{% purl 'nie_wiem' as adres %}
+<form class="formularz karta" method="get" action="{{ adres }}" hx-get="{{ adres }}" hx-target="#propozycje" hx-swap="outerHTML" hx-push-url="true" novalidate>
+  {% for pole in form %}
+    <div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>
+  {% endfor %}
+  <div class="akcje"><button class="przycisk" type="submit">Podpowiedz</button></div>
+</form>
+{% include "prezenty/gosc/partials/propozycje.html" %}
+{% endblock %}

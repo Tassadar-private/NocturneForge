@@ -1,0 +1,22 @@
+{% extends "praca/base.html" %}
+{% block title %}Praca{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): praca.mock.get_areas(), get_tickets(), get_courses(), get_applications(){% endcomment %}
+<div class="naglowek-strony"><h1>Praca</h1><p>R2M (administracja IT), rozwój zawodowy i szukanie pracy.</p></div>
+<div class="siatka siatka--2">
+  <section class="karta" aria-labelledby="h-r2m">
+    <div class="naglowek-sekcji"><h2 id="h-r2m">R2M · administracja IT</h2><a href="{% url 'praca:r2m' %}">zgłoszenia</a></div>
+    <p>{{ otwarte|length }} otwartych zgłoszeń w {{ obszary|length }} obszarach.</p>
+    <ul class="lista">{% for z in otwarte|slice:":4" %}<li><a class="lista__glowne" href="{% url 'praca:zgloszenie' z.id %}" hx-get="{% url 'praca:zgloszenie' z.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ z.tytul }}</a><span class="etykieta {% if z.priorytet == 'wysoki' %}etykieta--blad{% endif %}">{{ z.priorytet }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-rozwoj">
+    <div class="naglowek-sekcji"><h2 id="h-rozwoj">Rozwój zawodowy</h2><a href="{% url 'praca:rozwoj' %}">certyfikaty i kursy</a></div>
+    <ul class="lista">{% for k in kursy %}<li><span class="lista__glowne">{{ k.nazwa }}</span><span class="lista__meta">{{ k.postep }}%</span></li>{% endfor %}</ul>
+  </section>
+  <section class="karta" aria-labelledby="h-szuk">
+    <div class="naglowek-sekcji"><h2 id="h-szuk">Szukanie pracy</h2><a href="{% url 'praca:szukanie' %}">otwórz</a></div>
+    <ul class="lista">{% for a in aplikacje %}<li><a class="lista__glowne" href="{% url 'praca:aplikacja' a.id %}">{{ a.stanowisko }} — {{ a.firma }}</a><span class="etykieta">{{ statusy|get_item:a.status }}</span></li>{% endfor %}</ul>
+    <p class="drobne">Szukanie ofert i rekrutacja: <a href="{% url 'planowanie:kariera' %}">Praca i planowanie</a>.</p>
+  </section>
+</div>
+{% endblock %}

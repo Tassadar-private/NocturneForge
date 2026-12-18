@@ -1,0 +1,12 @@
+{% extends "prezenty/base.html" %}
+{% block title %}Rozmiary i preferencje · Prezenty{% endblock %}
+{% block content %}
+{% comment %}Kontekst: form (PreferencjeForm). TODO(backend): prezenty.mock.get_preferences(), zapis preferencji.{% endcomment %}
+<header class="naglowek-strony">
+  <h1>Rozmiary i preferencje</h1>
+  <p>Goście widzą ten blok na liście życzeń.</p>
+</header>
+<section class="karta">
+  {% include "wspolne/partials/formularz.html" with form_id="preferencje-form" %}
+</section>
+{% endblock %}

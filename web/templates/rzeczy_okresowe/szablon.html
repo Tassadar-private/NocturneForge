@@ -1,0 +1,14 @@
+{% extends "rzeczy_okresowe/base.html" %}
+{% block title %}{{ s.nazwa }}{% endblock %}
+{% block content %}
+{% comment %}Szablon → data → zadania względne → checklista. Kontekst: s, form (SzablonDataForm), plan [(date, ZadanieWzgledne)]
+TODO(backend): rzeczy_okresowe.mock.get_trip_template(id){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'rzeczy_okresowe:szablony' %}">Szablony</a></li><li aria-current="page">{{ s.nazwa }}</li></ol></nav>
+<h1>{{ s.nazwa }}</h1>
+<form class="filtry" method="get" action="{% url 'rzeczy_okresowe:szablon' s.id %}"
+      hx-get="{% url 'rzeczy_okresowe:szablon' s.id %}" hx-target="#plan-szablonu" hx-swap="outerHTML" hx-push-url="true">
+  <div class="pole"><label for="{{ form.data.id_for_label }}">{{ form.data.label }}</label>{{ form.data }}{{ form.data.errors }}</div>
+  <div class="pole"><button class="przycisk" type="submit">Policz terminy</button></div>
+</form>
+{% include "rzeczy_okresowe/partials/plan_szablonu.html" %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% comment %}Formularz źródła szkiców (link / paragon). Wynik (lista szkiców) podmienia #szkice.{% endcomment %}
+{% if zrodlo == "mail" %}{% else %}
+<p class="tekst-2">{% if zrodlo == "link" %}Wklej adres strony produktu.{% else %}Zrób zdjęcie paragonu.{% endif %} Rozpoznane pozycje trafią do szkiców, które poprawisz i zatwierdzisz.</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-zrodlo" cel="#szkice" przycisk="Rozpoznaj" %}
+{% endif %}

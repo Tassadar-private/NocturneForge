@@ -1,0 +1,20 @@
+{% comment %}Fragment: wynik kalkulatora. Kontekst: wynik (dict z praca.mock.target_salary + ile_podac, forma, mediana) | None, form{% endcomment %}
+<section id="celowanie-wynik" class="karta" aria-live="polite" aria-labelledby="h-wynik">
+  <h2 id="h-wynik">Kwota docelowa</h2>
+  {% if wynik %}
+    <dl class="lista-def">
+      <div><dt>Minimum (koszty + bufor)</dt><dd>{{ wynik.min_netto|pln:0 }} netto</dd></div>
+      <div><dt>Mediana rynku</dt><dd>{{ wynik.mediana|pln:0 }} brutto ≈ {{ wynik.rynek_netto|pln:0 }} netto</dd></div>
+      <div><dt>Cel na rękę</dt><dd><strong>{{ wynik.cel_netto|pln:0 }}</strong></dd></div>
+      <div><dt>Cel ({{ wynik.forma }})</dt><dd><strong>{{ wynik.cel_brutto|pln:0 }}</strong> brutto / faktura</dd></div>
+      <div><dt>Ile podać w rekrutacji</dt><dd><strong class="ok">{{ wynik.ile_podac|pln:0 }}</strong></dd></div>
+    </dl>
+    <h3>Ta sama kwota na rękę w różnych formach</h3>
+    <div class="tabela-wrap"><table class="tabela">
+      <thead><tr><th scope="col">Forma umowy</th><th scope="col" class="liczba">Brutto / faktura</th><th scope="col" class="liczba">Na rękę</th></tr></thead>
+      <tbody>{% for kod, nazwa, brutto, netto in wynik.porownanie %}<tr><td>{{ nazwa }}</td><td class="liczba">{{ brutto|pln:0 }}</td><td class="liczba">{{ netto|pln:0 }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% else %}
+    <p class="komunikat komunikat--error">Popraw dane w formularzu, aby przeliczyć.</p>
+  {% endif %}
+</section>

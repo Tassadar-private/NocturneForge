@@ -1,0 +1,10 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Kalendarz: tydzień{% endblock %}
+{% block content %}
+{% comment %}
+Widok tygodnia. Kontekst: patrz kalendarz/partials/siatka_tydzien.html
+TODO(backend): kalendarz.mock.get_week_events(start, end)
+{% endcomment %}
+<h1 class="sr-only">Kalendarz: widok tygodnia</h1>
+{% include "kalendarz/partials/siatka_tydzien.html" %}
+{% endblock %}

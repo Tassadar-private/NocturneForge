@@ -1,0 +1,22 @@
+{% extends "nieruchomosc/base.html" %}
+{% block title %}Nieruchomość{% endblock %}
+{% block content %}
+{% comment %}Kontekst: podsumowanie (dict). TODO(backend): nieruchomosc.mock.get_summary(){% endcomment %}
+<div class="naglowek-strony">
+  <h1>Nieruchomość</h1>
+  <p>Obecne mieszkanie, mieszkania na wynajem i plan własnego domu.</p>
+</div>
+<div class="statystyki">
+  <div class="statystyka"><span class="statystyka__wartosc">{{ podsumowanie.usterki_otwarte }}</span><span class="statystyka__opis">otwarte usterki</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc{% if podsumowanie.zalegle_wplaty %} blad{% endif %}">{{ podsumowanie.zalegle_wplaty }}</span><span class="statystyka__opis">zaległe wpłaty ({{ podsumowanie.zalegle_kwota|pln }})</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ podsumowanie.nowe_oferty }}</span><span class="statystyka__opis">nowe oferty</span></div>
+  <div class="statystyka"><span class="statystyka__wartosc">{{ podsumowanie.dzialki_do_analizy }}</span><span class="statystyka__opis">działki do analizy</span></div>
+</div>
+<p class="tekst-2">Najbliższy termin: <strong>{{ podsumowanie.najblizszy_termin.nazwa }}</strong>, {{ podsumowanie.najblizszy_termin.data|date:"d.m.Y" }}</p>
+<ul class="siatka sekcja" style="list-style:none;padding:0">
+  <li class="karta karta--link"><a href="{% url 'nieruchomosc:obecne' %}">Obecne mieszkanie</a><p>Koszty stałe, dokumenty, usterki, wyposażenie, terminy</p></li>
+  <li class="karta karta--link"><a href="{% url 'nieruchomosc:wynajem' %}">Mieszkania na wynajem</a><p>Najem, najemcy, czynsz i wpłaty, umowy</p></li>
+  <li class="karta karta--link"><a href="{% url 'nieruchomosc:oferty' %}">Zakup kolejnych</a><p>Oferty, analiza opłacalności, oględziny, zakup</p></li>
+  <li class="karta karta--link"><a href="{% url 'nieruchomosc:dom' %}">Własny dom</a><p>Działki, plan domu, budowa, przeprowadzka</p></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% comment %}Fragment listy. Kontekst: pozycje, typy, statusy{% endcomment %}
+<ul id="lista-pozycji" class="lista karta" aria-live="polite">
+  {% for p in pozycje %}{% include "biblioteka/partials/pozycja_wiersz.html" %}{% empty %}<li class="puste">Brak pozycji.</li>{% endfor %}
+</ul>

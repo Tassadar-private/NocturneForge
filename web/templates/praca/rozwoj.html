@@ -1,0 +1,12 @@
+{% extends "praca/base.html" %}
+{% block title %}Rozwój zawodowy{% endblock %}
+{% block content %}
+{% comment %}Certyfikaty i kursy → WIEDZA. TODO(backend): praca.mock.get_courses(){% endcomment %}
+<h1>Rozwój zawodowy</h1>
+<p class="tekst-2">Szczegóły nauki, egzaminy i mapa umiejętności są w module <a href="{% url 'wiedza:index' %}">Wiedza</a>.</p>
+<ul class="lista karta">{% for k in kursy %}
+  <li><span class="lista__glowne"><strong>{{ k.nazwa }}</strong><br><small>{{ k.rodzaj }}</small></span>
+    <span class="postep" style="flex:0 1 14rem"><progress max="100" value="{{ k.postep }}" aria-label="Postęp: {{ k.nazwa }}">{{ k.postep }}%</progress> {{ k.postep }}%</span>
+    <span class="etykieta {{ k.status|status_klasa }}">{{ k.status }}</span></li>
+{% endfor %}</ul>
+{% endblock %}

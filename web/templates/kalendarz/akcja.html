@@ -1,0 +1,31 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}{{ nazwa_akcji }}{% endblock %}
+{% block content %}
+{% comment %}
+Strona wybranej akcji (edycja / przesunięcie). Kontekst: akcja, nazwa_akcji, wydarzenia, ids, zakres, nazwa_zakresu, form
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'kalendarz:index' %}">Kalendarz</a></li>
+  <li><a href="{% url 'kalendarz:wybierz' %}?akcja={{ akcja }}">Wybór wydarzeń</a></li>
+  <li aria-current="page">{{ nazwa_akcji }}</li>
+</ol></nav>
+<h1>{{ nazwa_akcji }}{% if wydarzenia|length > 1 %} ({{ wydarzenia|length }} wydarzeń){% endif %}</h1>
+<ol class="kroki" aria-label="Przebieg">
+  <li class="kroki--zrobione">Wybór wydarzeń</li>
+  {% if zakres %}<li class="kroki--zrobione">Zakres: {{ nazwa_zakresu }}</li>{% endif %}
+  <li aria-current="step">{{ nazwa_akcji }}</li>
+  <li>Weryfikacja i konflikty</li>
+  <li>Zapis</li>
+</ol>
+{% if wydarzenia|length > 1 or akcja != "edytuj" %}
+<details open>
+  <summary>Wybrane wydarzenia ({{ wydarzenia|length }})</summary>
+  <ul>{% for w in wydarzenia %}<li>{{ w.tytul }} — {{ w.start|date:"d.m.Y H:i" }}{% if w.cykliczne %} ↻{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if akcja == "edytuj" and wydarzenia|length == 1 %}
+  {% include "kalendarz/partials/formularz_wydarzenia.html" %}
+{% else %}
+  {% include "kalendarz/partials/formularz_akcji.html" %}
+{% endif %}
+{% endblock %}

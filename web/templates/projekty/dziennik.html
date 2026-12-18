@@ -1,0 +1,24 @@
+{% extends "projekty/base.html" %}
+{% block title %}Dziennik partii{% endblock %}
+{% block content %}
+{% comment %}Kontekst: partie [PartiaKombuczy], statusy. TODO(backend): projekty.mock.get_batches(){% endcomment %}
+<h1>Dziennik partii</h1>
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th scope="col">Partia</th><th scope="col">Nastawiona</th><th scope="col">Herbata</th><th scope="col">pH start</th><th scope="col">Pomiary</th><th scope="col">Rozlana</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for p in partie %}
+        <tr>
+          <td><a href="{% url 'projekty:partia' p.id %}" hx-get="{% url 'projekty:partia' p.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ p.numer }}</a></td>
+          <td>{{ p.data_nastawienia|date:"d.m.Y" }}</td>
+          <td>{{ p.herbata }}</td>
+          <td class="liczba">{{ p.ph_startowe }}</td>
+          <td class="liczba">{{ p.pomiary|length }}</td>
+          <td>{{ p.data_rozlania|date:"d.m.Y"|default:"—" }}</td>
+          <td><span class="etykieta {% if p.status == 'wylana' %}etykieta--blad{% elif p.status == 'zakonczona' or p.status == 'lodowka' %}etykieta--ok{% else %}etykieta--w_trakcie{% endif %}">{{ statusy|get_item:p.status }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

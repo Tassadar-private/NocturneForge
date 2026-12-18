@@ -1,0 +1,9 @@
+{% extends "elektronika/base.html" %}
+{% block title %}Nowy projekt DIY{% endblock %}
+{% block content %}
+{% comment %}TODO(backend): save_diy_project(cleaned_data); do_projektow → PROJEKTY{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% url 'elektronika:diy' %}">Projekty DIY</a></li><li aria-current="page">Nowy</li></ol></nav>
+<h1>Nowy projekt DIY</h1>
+{% url 'elektronika:diy' as anuluj %}
+{% include "wspolne/partials/formularz.html" with przycisk="Zapisz projekt" anuluj_url=anuluj %}
+{% endblock %}

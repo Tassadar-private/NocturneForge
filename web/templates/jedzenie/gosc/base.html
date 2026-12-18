@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/jedzenie.css' %}">{% endblock %}
+{% block podmenu %}
+{% comment %}Jedzenie gościa: tylko udostępnione przepisy.{% endcomment %}
+<nav class="podmenu" aria-label="Jedzenie">
+  <ul>
+    <li><a href="{% url 'jedzenie:przepisy' %}"{% if request.resolver_match.url_name != 'przepis' %} aria-current="page"{% endif %}>Przepisy</a></li>
+  </ul>
+</nav>
+{% endblock %}

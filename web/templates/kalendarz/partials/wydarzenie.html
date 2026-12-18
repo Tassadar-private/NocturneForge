@@ -1,0 +1,31 @@
+{% comment %}
+Szczegóły wydarzenia (okno dialogowe). Kontekst: e (Wydarzenie), kategorie, kalendarze, rodzaje, w_dialogu
+TODO(backend): kalendarz.mock.get_event(id)
+{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul=e.tytul %}
+<p>
+  <span class="etykieta">{{ rodzaje|get_item:e.rodzaj }}</span>
+  {% if e.status == "wstepne" %}<span class="etykieta etykieta--wstepne">wstępne</span>{% endif %}
+  {% if e.cykliczne %}<span class="etykieta">↻ cykliczne</span>{% endif %}
+  {% if e.udostepnione %}<span class="etykieta etykieta--ok">udostępnione gościom (tytuł i czas)</span>{% endif %}
+</p>
+<dl class="lista-def">
+  <div><dt>Kiedy</dt><dd>
+    {% if e.caly_dzien %}{{ e.start|date:"d.m.Y" }}{% if e.dni|length > 1 %} – {{ e.dni|last|date:"d.m.Y" }}{% endif %} (cały dzień)
+    {% else %}{{ e.start|date:"d.m.Y H:i" }} – {{ e.koniec|date:"d.m.Y H:i" }}{% endif %}
+  </dd></div>
+  {% if e.regula %}<div><dt>Powtarzanie</dt><dd>{{ e.regula.opis }}</dd></div>{% endif %}
+  <div><dt>Miejsce</dt><dd>{{ e.miejsce|default:"—" }}</dd></div>
+  <div><dt>Kategoria</dt><dd>{% with k=kategorie|get_item:e.kategoria_id %}{{ k.nazwa|default:"—" }}{% endwith %}</dd></div>
+  <div><dt>Kalendarz</dt><dd>{% with k=kalendarze|get_item:e.kalendarz_id %}{{ k.nazwa|default:"—" }}{% endwith %}</dd></div>
+  <div><dt>Przypomnienia</dt><dd>{% for m in e.przypomnienia_min %}{{ m|przypomnienie_min }}{% if not forloop.last %}, {% endif %}{% empty %}brak{% endfor %}</dd></div>
+  <div><dt>Pliki</dt><dd>{{ e.pliki|join:", "|default:"brak" }}</dd></div>
+  {% if e.opis %}<div><dt>Opis</dt><dd>{{ e.opis|linebreaksbr }}</dd></div>{% endif %}
+  <div><dt>Wersja (etag)</dt><dd class="mono">{{ e.etag|default:"—" }}</dd></div>
+</dl>
+<div class="akcje">
+  <a class="przycisk" href="{% url 'kalendarz:akcja' 'edytuj' %}?ids={{ e.id|urlencode }}">Edytuj</a>
+  <a class="przycisk przycisk--drugorzedny" href="{% url 'kalendarz:akcja' 'przesun' %}?ids={{ e.id|urlencode }}">Przesuń</a>
+  <a class="przycisk przycisk--niebezpieczny" href="{% url 'kalendarz:akcja' 'usun' %}?ids={{ e.id|urlencode }}"
+     hx-get="{% url 'kalendarz:akcja' 'usun' %}?ids={{ e.id|urlencode }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Usuń</a>
+</div>

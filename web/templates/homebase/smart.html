@@ -1,0 +1,18 @@
+{% extends "homebase/base.html" %}
+{% block title %}Urządzenia smart{% endblock %}
+{% block content %}
+{% comment %}Kontekst: urzadzenia [UrzadzenieSmart], status. TODO(backend): homebase.mock.get_smart_devices(){% endcomment %}
+<h1>Urządzenia smart</h1>
+<form class="pasek-narzedzi" method="get" action="{% url 'homebase:smart' %}">
+  <label for="f-status">Stan</label>
+  <select id="f-status" name="status" style="max-width:14rem" hx-get="{% url 'homebase:smart' %}" hx-trigger="change"
+          hx-target="#smart-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    <option value="ok"{% if status == 'ok' %} selected{% endif %}>ok</option>
+    <option value="uwaga"{% if status == 'uwaga' %} selected{% endif %}>uwaga</option>
+    <option value="blad"{% if status == 'blad' %} selected{% endif %}>błąd</option>
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "homebase/partials/smart_lista.html" %}
+{% endblock %}

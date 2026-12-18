@@ -1,0 +1,20 @@
+{% extends "magazyn/base.html" %}
+{% block title %}Lista zakupów{% endblock %}
+{% block content %}
+{% comment %}Kontekst: pozycje [PozycjaListy]. TODO(backend): magazyn.mock.get_shopping_list() (wspólna z Jedzeniem){% endcomment %}
+{% url 'magazyn:dodaj' as u %}{% include "magazyn/partials/okruszki.html" with sekcja="Dodawanie" sekcja_url=u biezaca="Lista zakupów" %}
+<h1>Lista zakupów</h1>
+<p class="tekst-2">Odhaczone pozycje to kupione rzeczy: dodaj je jako nowe partie. Lista jest wspólna z modułem <a href="{% url 'jedzenie:index' %}">Jedzenie</a>.</p>
+<ul class="lista karta">
+  {% for poz in pozycje %}
+    <li>
+      <span class="lista__glowne">{% if poz.odhaczona %}✓ {% endif %}<strong>{{ poz.nazwa }}</strong> — {{ poz.ilosc|liczba:2 }}</span>
+      {% if poz.odhaczona and poz.przedmiot_id %}
+        <a class="przycisk przycisk--maly" href="{% url 'magazyn:partia' poz.przedmiot_id %}?ilosc={{ poz.ilosc }}">Dodaj partię</a>
+      {% elif poz.odhaczona %}
+        <a class="przycisk przycisk--maly" href="{% url 'magazyn:czy_jest' %}?nazwa={{ poz.nazwa|urlencode }}&amp;ilosc={{ poz.ilosc }}">Dodaj do magazynu</a>
+      {% else %}<span class="etykieta">do kupienia</span>{% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

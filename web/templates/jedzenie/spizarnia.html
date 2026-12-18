@@ -1,0 +1,19 @@
+{% extends "jedzenie/base.html" %}
+{% block title %}Spiżarnia i lodówka{% endblock %}
+{% block content %}
+{% comment %}Kontekst: partie [PartiaSpizarni] (po terminie), zuzyj, miejsce. TODO(backend): get_pantry(), get_expiring(){% endcomment %}
+<h1>Spiżarnia i lodówka</h1>
+<p class="tekst-2">Lokalizacje i partie pochodzą z <a href="{% url 'magazyn:index' %}">Magazynu</a>. Zakupy dodają nową partię.</p>
+{% include "jedzenie/partials/zuzyj_alert.html" %}
+<form class="pasek-narzedzi sekcja" method="get" action="{% url 'jedzenie:spizarnia' %}">
+  <label for="f-miejsce">Miejsce</label>
+  <select id="f-miejsce" name="miejsce" style="max-width:14rem" hx-get="{% url 'jedzenie:spizarnia' %}" hx-trigger="change"
+          hx-target="#spizarnia-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    <option value="lodówka"{% if miejsce == "lodówka" %} selected{% endif %}>lodówka</option>
+    <option value="spiżarnia"{% if miejsce == "spiżarnia" %} selected{% endif %}>spiżarnia</option>
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+{% include "jedzenie/partials/spizarnia_lista.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% comment %}Fragment: polecenia. Kontekst: wyniki (None = brak zapytania), dla_kogo, typy, statusy{% endcomment %}
+<section id="polecanie-wyniki" aria-live="polite" aria-label="Polecenia">
+  {% if wyniki is None %}
+    <p class="tekst-2">Podaj, dla kogo — pokażę ukończone pozycje z oceną 8+.</p>
+  {% else %}
+    <h2>Dla: {{ dla_kogo }}</h2>
+    <ul class="lista karta">
+      {% for p in wyniki %}{% include "biblioteka/partials/pozycja_wiersz.html" %}{% empty %}<li class="puste">Brak pozycji z wysoką oceną.</li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>

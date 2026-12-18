@@ -1,0 +1,9 @@
+{% comment %}Blok „Rozmiary i preferencje” dla gości. Kontekst: preferencje (Preferencje).{% endcomment %}
+<div class="karta">
+  <dl class="lista-def">
+    {% for co, rozmiar in preferencje.rozmiary.items %}<div><dt>{{ co }}</dt><dd>{{ rozmiar }}</dd></div>{% endfor %}
+    {% if preferencje.ulubione_kolory %}<div><dt>Ulubione kolory</dt><dd>{{ preferencje.ulubione_kolory|join:", " }}</dd></div>{% endif %}
+    {% if preferencje.ulubione_marki %}<div><dt>Ulubione marki</dt><dd>{{ preferencje.ulubione_marki|join:", " }}</dd></div>{% endif %}
+    {% if preferencje.czego_nie_kupowac %}<div><dt>Czego nie kupować</dt><dd>{{ preferencje.czego_nie_kupowac|join:", " }}</dd></div>{% endif %}
+  </dl>
+</div>

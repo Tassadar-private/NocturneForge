@@ -1,0 +1,29 @@
+{% comment %}
+Fragment: formularz wydarzenia (dodawanie i edycja jednego). Owinięty w #fw, który podmienia POST.
+Kontekst: form (KilkugodzinneForm | OkresoweForm | KilkudnioweForm | CalodnioweForm), rodzaj,
+          komunikat_przesuniecia (WolnyTermin, opcjonalnie: po „Przesuń” w oknie konfliktu), e (przy edycji)
+POST: dodaj_rodzaj / akcja edytuj → walidacja → konflikt (okno) → „Zapis niezaimplementowany (backend)”.
+TODO(backend): zapis — kalendarz.mock / BACKEND_TODO.md: save_event
+{% endcomment %}
+<div id="fw" class="kal-formularz">
+  {% if komunikat_przesuniecia %}
+    <p class="komunikat komunikat--info" role="status">
+      Zaproponowano wolny termin: <strong>{{ komunikat_przesuniecia.start|date:"d.m.Y H:i" }} – {{ komunikat_przesuniecia.koniec|date:"H:i" }}</strong>.
+      Sprawdź i zapisz ponownie — konflikty zostaną sprawdzone jeszcze raz.
+    </p>
+  {% endif %}
+  {% if e and e.cykliczne %}
+    <p class="komunikat komunikat--info">Wydarzenie cykliczne. Zakres zmiany: <strong>{{ nazwa_zakresu|default:"tylko to wystąpienie" }}</strong>.</p>
+  {% endif %}
+  {% include "wspolne/partials/formularz.html" with form_id="formularz-wydarzenia" cel="#fw" akcja=request.get_full_path przycisk="Zapisz wydarzenie" %}
+  {% if rodzaj == "okresowe" %}
+    <section class="karta kal-podglad" aria-labelledby="h-podglad">
+      <h2 id="h-podglad">Podgląd reguły</h2>
+      <div id="regula-podglad" aria-live="polite"
+           hx-get="{% url 'kalendarz:regula_podglad' %}" hx-trigger="load, change from:body delay:250ms"
+           hx-include="#formularz-wydarzenia" hx-swap="innerHTML">
+        <p class="tekst-2">Zmień pola reguły, aby zobaczyć najbliższe wystąpienia.</p>
+      </div>
+    </section>
+  {% endif %}
+</div>

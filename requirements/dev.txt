@@ -1,0 +1,11 @@
+# Development i CI: wszystko z VPS + narzędzia jakości kodu
+-r web.txt
+-r worker.txt
+-r ml.txt
+-r llm.txt
+
+pytest==9.2.0
+pytest-django==4.14.0
+ruff==0.17.6
+mypy==2.4.1
+django-stubs==6.1.2

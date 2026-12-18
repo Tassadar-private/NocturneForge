@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/elektronika.css' %}">{% endblock %}
+{% block podmenu %}
+{% with v=request.resolver_match.url_name %}
+<nav class="podmenu" aria-label="Elektronika">
+  <ul>
+    <li><a href="{% url 'elektronika:index' %}"{% if v == 'index' %} aria-current="page"{% endif %}>Przegląd</a></li>
+    <li><a href="{% url 'elektronika:sprzet' %}"{% if v in 'sprzet karta urzadzenie_dodaj urzadzenie_edytuj' %} aria-current="page"{% endif %}>Sprzęt</a></li>
+    <li><a href="{% url 'elektronika:serwis' %}"{% if v == 'serwis' %} aria-current="page"{% endif %}>Serwis</a></li>
+    <li><a href="{% url 'elektronika:diy' %}"{% if v == 'diy' or v == 'diy_dodaj' %} aria-current="page"{% endif %}>Projekty DIY</a></li>
+    <li><a href="{% url 'elektronika:do_kupienia' %}"{% if v == 'do_kupienia' or v == 'wishlist_dodaj' %} aria-current="page"{% endif %}>Do kupienia</a></li>
+  </ul>
+</nav>
+{% endwith %}
+{% endblock %}

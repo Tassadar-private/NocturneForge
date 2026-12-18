@@ -1,0 +1,9 @@
+{% extends "prezenty/gosc/base.html" %}
+{% load prezenty_url %}
+{% block title %}{{ p.nazwa }} · Lista życzeń{% endblock %}
+{% block content %}
+{% comment %}Karta pozycji gościa. Kontekst: p (PomyslGoscia), token, podglad_wlasciciela, moje_pomysly.
+TODO(backend): prezenty.mock.get_gift_idea_guest(id){% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol><li><a href="{% purl 'index' %}">Lista życzeń</a></li><li aria-current="page">{{ p.nazwa }}</li></ol></nav>
+{% include "prezenty/gosc/partials/karta.html" %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% comment %}Okno: oznacz miejsce jako zamknięte. Kontekst: m, form (ZamknijForm), w_dialogu. TODO(backend): MIEJSCE.status = "zamkniete"{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" with tytul="Zamknięte: "|add:m.nazwa %}
+<p>Miejsce zniknie z planów, ale jego oceny zostaną w bazie.</p>
+{% url 'wycieczki:zamknij' m.id as akcja %}
+{% include "wspolne/partials/formularz.html" with form_id="form-zamknij" przycisk="Oznacz jako zamknięte" akcja=akcja %}

@@ -1,0 +1,3 @@
+{% comment %}Odpowiedź HTMX po zapisie: nowe podsumowanie + liczniki grup (OOB).{% endcomment %}
+{% include "wspolne/partials/plan_podsumowanie.html" %}
+{% for g in grupy %}{% include "wspolne/partials/plan_licznik.html" with oob=True %}{% endfor %}

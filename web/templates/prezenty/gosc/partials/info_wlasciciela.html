@@ -1,0 +1,6 @@
+{% load prezenty_url %}
+{% comment %}Właściciel otworzył okno rezerwacji. Celowo bez żadnych informacji o stanie rezerwacji.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<p>Rezerwacje robią goście. Jako właściciel nie widzisz, co jest zajęte — dzięki temu prezent zostaje niespodzianką.</p>
+<p class="akcje"><a class="przycisk przycisk--drugorzedny" href="{% url 'prezenty:index' %}">Wróć do zarządzania</a>
+  {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>Zamknij</button>{% endif %}</p>

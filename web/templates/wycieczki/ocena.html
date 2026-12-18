@@ -1,0 +1,17 @@
+{% extends "wycieczki/base.html" %}
+{% block title %}Karta oceny: {{ nazwa_typu }}{% endblock %}
+{% block content %}
+{% comment %}
+Karta oceny. Kontekst: form (OcenaForm z polami k_<kryterium>), typ, nazwa_typu, skala {1..10: opis}
+TODO(backend): zapis MIEJSCE (gdy nowe) + OCENA jako osobna wizyta.
+{% endcomment %}
+<nav class="okruszki" aria-label="Ścieżka"><ol>
+  <li><a href="{% url 'wycieczki:ocena_wybor' %}">Oceń miejsce</a></li><li aria-current="page">{{ nazwa_typu }}</li>
+</ol></nav>
+<h1>Karta oceny: {{ nazwa_typu }}</h1>
+<ol class="kroki kroki--zrobione">
+  <li>{{ nazwa_typu }}</li><li aria-current="step">Kryteria → ocena → wróciłbym? → kontekst</li><li>Baza ocen</li>
+</ol>
+<p class="tekst-2">Każda liczba ma opis, żeby oceny były porównywalne między latami. <a href="{% url 'wycieczki:skala' %}" hx-get="{% url 'wycieczki:skala' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Pokaż skalę</a>. Google Place ID to zwykłe pole tekstowe (bez połączenia z Google).</p>
+{% include "wspolne/partials/formularz.html" with form_id="form-ocena" przycisk="Zapisz ocenę" %}
+{% endblock %}
