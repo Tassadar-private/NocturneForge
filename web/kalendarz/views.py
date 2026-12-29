@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import calendar as std_calendar
 from datetime import date, datetime, timedelta
+from urllib.parse import urlencode
 
 from django.http import Http404
 from django.shortcuts import render
@@ -132,28 +133,30 @@ def _ukryte(dane, pomin=("csrfmiddlewaretoken", "decyzja_konfliktu")) -> list[tu
     return [(k, v) for k in dane.keys() if k not in pomin for v in dane.getlist(k)]
 
 
-def _zapis_z_kontrola_konfliktu(request, form, start, koniec, *, pomin_ids, czas_zmieniony=True,
+def _zapis_z_kontrola_konfliktu(request, form, start, koniec, *, pomin_ids, czas_zmieniony=True, regula=None,
                                 ctx=None, form_cls=None, partial_formularza="wspolne/partials/formularz.html"):
     """Weryfikacja → Sprawdzenie konfliktów (pomijane, gdy czas bez zmian) → Konflikt? → zapis / okno konfliktu.
 
     decyzja_konfliktu z okna: "mimo_to" | "wstepne" | "przesun".
+    regula: przy serii sprawdzane są wszystkie wystąpienia (do roku naprzód), nie tylko pierwsze.
     """
     ctx = dict(ctx or {})
     decyzja = request.POST.get("decyzja_konfliktu", "")
     if decyzja == "przesun" and form_cls is not None:
         # Rozwiązanie konfliktu: przesuń → formularz z proponowanym terminem → ponowne sprawdzenie.
-        propozycja = mock.propose_slot(start, koniec, pomin_ids)
+        propozycja = mock.propose_slot(start, koniec, pomin_ids, regula)
         if propozycja:
-            nowy = form_cls(form_cls.dane_z_terminem(request.POST, propozycja.start, propozycja.koniec))
+            nowy = form_cls(form_cls.dane_z_propozycja(request.POST, propozycja))
             nowy.is_valid()
             ctx.update(form=nowy, komunikat_przesuniecia=propozycja)
             return fragment(request, "kalendarz/partials/formularz_wydarzenia.html", ctx, "Nowy termin")
+        ctx["brak_propozycji"] = True
     if czas_zmieniony and decyzja not in ("mimo_to", "wstepne"):
-        # TODO(backend): kalendarz.mock.check_conflicts(start, koniec, pomin_ids)
-        konflikty = mock.check_conflicts(start, koniec, pomin_ids)
+        # TODO(backend): kalendarz.mock.check_conflicts(start, koniec, pomin_ids, regula)
+        konflikty = mock.check_conflicts(start, koniec, pomin_ids, regula)
         if konflikty:
             ctx.update(
-                konflikty=konflikty, start=start, koniec=koniec, ukryte=_ukryte(request.POST),
+                konflikty=konflikty, start=start, koniec=koniec, regula_serii=regula, ukryte=_ukryte(request.POST),
                 akcja_url=request.get_full_path(), mozna_przesunac=form_cls is not None,
                 byly_pliki=bool(request.FILES), w_dialogu=czy_htmx(request),
                 cel_formularza="#fa" if "formularz_akcji" in partial_formularza else "#fw",
@@ -268,7 +271,7 @@ def dodaj_rodzaj(request, rodzaj):
         if form.is_valid():
             start, koniec = form.termin()
             ctx["regula"] = form.regula() if hasattr(form, "regula") else None
-            return _zapis_z_kontrola_konfliktu(request, form, start, koniec, pomin_ids=[], ctx=ctx,
+            return _zapis_z_kontrola_konfliktu(request, form, start, koniec, pomin_ids=[], ctx=ctx, regula=ctx["regula"],
                                                form_cls=form_cls,
                                                partial_formularza="kalendarz/partials/formularz_wydarzenia.html")
         ctx["form"] = form
@@ -294,7 +297,9 @@ def _initial_z_adresu(request, form_cls) -> dict:
         dane = form_cls.dane_z_terminem({}, timezone.make_aware(start) if timezone.is_naive(start) else start,
                                          timezone.make_aware(koniec) if timezone.is_naive(koniec) else koniec)
         init.update(dane)
-    for klucz in ("tytul", "miejsce", "kategoria"):
+        if form_cls is f.OkresoweForm:
+            init["dni_tygodnia"] = [str(start.weekday())]
+    for klucz in ("tytul", "miejsce", "kategoria", "czestotliwosc", "interwal"):
         if request.GET.get(klucz):
             init[klucz] = request.GET[klucz]
     return init
@@ -308,35 +313,12 @@ def regula_podglad(request):
     regula = None
     wystapienia = []
     if d.get("czestotliwosc") and d.get("interwal") and d.get("data"):
-        regula = mock.RegulaPowtarzania(d["czestotliwosc"], d["interwal"], list(d.get("dni_tygodnia") or []),
-                                        d.get("koniec_typ") or "nigdy", d.get("koniec_data"), d.get("liczba_wystapien"))
-        wystapienia = _najblizsze(regula, d["data"], 5)
-    return fragment(request, "kalendarz/partials/regula_podglad.html", {"regula": regula, "wystapienia": wystapienia},
+        regula = f.regula_z_danych(d)
+        wystapienia = regula.wystapienia(d["data"], 5)
+    ctx = {"regula": regula, "wystapienia": wystapienia,
+           "pomijane": d["data"].day if regula and regula.czestotliwosc in ("co_miesiac", "co_rok") and d["data"].day > 28 else None}
+    return fragment(request, "kalendarz/partials/regula_podglad.html", ctx,
                     "Podgląd reguły")
-
-
-def _najblizsze(r: mock.RegulaPowtarzania, od: date, ile: int) -> list[date]:
-    # TODO(backend): rozwinięcie reguły (RRULE) po stronie backendu; tu przybliżenie do podglądu.
-    wynik, d, krok = [], od, 0
-    while len(wynik) < ile and krok < 800:
-        krok += 1
-        ok = False
-        if r.czestotliwosc == "codziennie":
-            ok = (d - od).days % r.interwal == 0
-        elif r.czestotliwosc == "co_tydzien":
-            ok = d.weekday() in (r.dni_tygodnia or [od.weekday()]) and ((d - mock.poczatek_tygodnia(od)).days // 7) % r.interwal == 0
-        elif r.czestotliwosc == "co_miesiac":
-            ok = d.day == od.day and ((d.year - od.year) * 12 + d.month - od.month) % r.interwal == 0
-        elif r.czestotliwosc == "co_rok":
-            ok = (d.month, d.day) == (od.month, od.day) and (d.year - od.year) % r.interwal == 0
-        if r.koniec_typ == "data" and r.koniec_data and d > r.koniec_data:
-            break
-        if ok:
-            wynik.append(d)
-            if r.koniec_typ == "liczba" and r.liczba_wystapien and len(wynik) >= r.liczba_wystapien:
-                break
-        d += timedelta(days=1)
-    return wynik
 
 
 def szybkie(request):
@@ -418,8 +400,13 @@ def _akcja_edytuj(request, ctx, wydarzenia):
             if form.is_valid():
                 start, koniec = form.termin()
                 czas_zmieniony = (start, koniec) != (e.start, e.koniec)
+                regula, pomin = None, [e.id]
+                if e.cykliczne and ctx["zakres"] in ("nastepne", "wszystkie"):
+                    # Zmiana serii: sprawdzamy kolejne wystąpienia i pomijamy wszystkie z tej samej serii.
+                    regula, pomin = form.regula(), [e.id, e.seria_id]
+                    czas_zmieniony = czas_zmieniony or regula != e.regula
                 return _zapis_z_kontrola_konfliktu(
-                    request, form, start, koniec, pomin_ids=[e.id], czas_zmieniony=czas_zmieniony, ctx=ctx,
+                    request, form, start, koniec, pomin_ids=pomin, czas_zmieniony=czas_zmieniony, regula=regula, ctx=ctx,
                     form_cls=form_cls, partial_formularza="kalendarz/partials/formularz_wydarzenia.html")
             return fragment(request, "kalendarz/partials/formularz_wydarzenia.html", ctx, "Edycja")
         ctx["form"] = form_cls(initial=f.initial_z_wydarzenia(e))
@@ -486,12 +473,21 @@ def wolne(request):
     dzis = timezone.localdate()
     dane = request.GET if request.GET.get("od") else None
     form = f.WolneForm(dane, initial={"od": dzis, "do": dzis + timedelta(days=6)})
-    sloty = []
+    sloty, propozycja, regula, zadany, parametry = [], None, None, None, ""
     if dane and form.is_valid():
         d = form.cleaned_data
-        # TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do)
-        sloty = mock.find_free_slots(d["od"], d["do"], d["czas_trwania"], d["godz_od"], d["godz_do"])
-    ctx = {"form": form, "sloty": sloty, "szukano": bool(dane),
+        regula = form.regula()
+        # TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do, regula=regula)
+        sloty = mock.find_free_slots(d["od"], d["do"], d["czas_trwania"], d["godz_od"], d["godz_do"], regula=regula)
+        if regula:
+            parametry = "&" + urlencode({"czestotliwosc": d["czestotliwosc"] or "co_tydzien", "interwal": d["interwal"] or 1})
+        if d["godzina"]:
+            zadany = timezone.make_aware(datetime.combine(max(d["od"], dzis), d["godzina"]))
+            # TODO(backend): kalendarz.mock.propose_slot(start, koniec, pomin_ids, regula, do_dnia, godz_od, godz_do)
+            propozycja = mock.propose_slot(zadany, zadany + timedelta(minutes=d["czas_trwania"]), regula=regula,
+                                           do_dnia=d["do"], godz_od=d["godz_od"], godz_do=d["godz_do"])
+    ctx = {"form": form, "sloty": sloty, "szukano": bool(dane), "propozycja": propozycja, "zadany": zadany,
+           "regula": regula, "rodzaj_docelowy": "okresowe" if regula else "kilkugodzinne", "parametry": parametry,
            "czas_trwania": form.cleaned_data.get("czas_trwania", 60) if dane and form.is_valid() else 60}
     return renderuj(request, "kalendarz/wolne.html", "kalendarz/partials/sloty.html", ctx)
 

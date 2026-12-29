@@ -3,11 +3,11 @@
 {% block content %}
 {% comment %}
 Sprawdzanie dostępności: wolne terminy w zakresie → wybór terminu → formularz (wypełniony).
-TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do)
+TODO(backend): kalendarz.mock.find_free_slots(...), propose_slot(...)
 {% endcomment %}
 <h1>Wolne terminy</h1>
-<p class="tekst-2">Wybierz zakres i długość. Kliknięcie terminu otwiera formularz z wpisaną datą.</p>
-<form class="filtry" method="get" action="{% url 'kalendarz:wolne' %}"
+<p class="tekst-2">Wybierz rodzaj, zakres i długość. Gdy podasz preferowaną godzinę, sprawdzimy ją w pierwszym dniu zakresu; jeśli jest zajęta, zaproponujemy inną porę tego dnia albo najbliższy wolny dzień.</p>
+<form class="filtry kal-wolne" method="get" action="{% url 'kalendarz:wolne' %}"
       hx-get="{% url 'kalendarz:wolne' %}" hx-target="#sloty" hx-swap="outerHTML" hx-push-url="true">
   {% for pole in form %}
     <div class="pole">

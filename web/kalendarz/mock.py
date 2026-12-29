@@ -9,6 +9,7 @@ Każda funkcja publiczna = jedno miejsce do zastąpienia przez backend (BACKEND_
 
 from __future__ import annotations
 
+import calendar as std_calendar
 import re
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
@@ -25,6 +26,12 @@ RODZAJE = {
 }
 
 DNI_TYGODNIA = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"]
+
+# Szukanie terminu: odstęp od innych wydarzeń i godziny, w których proponujemy nowy termin.
+ODSTEP_MIN = 45
+DZIEN_OD, DZIEN_DO = time(7), time(22)
+SZUKAJ_DNI = 30  # ile dni naprzód szukać, gdy żądany dzień jest zajęty
+SERIA_DNI, SERIA_MAKS = 366, 60  # ile wystąpień serii sprawdzać: rok naprzód, najwyżej 60
 
 
 @dataclass
@@ -45,8 +52,12 @@ class RegulaPowtarzania:
     liczba_wystapien: int | None = None
 
     def opis(self) -> str:
-        nazwy = {"codziennie": "dzień", "co_tydzien": "tydzień", "co_miesiac": "miesiąc", "co_rok": "rok"}
-        co = "co " + (f"{self.interwal} " if self.interwal > 1 else "") + nazwy.get(self.czestotliwosc, "?")
+        # Odmiana: co tydzień, co 2 tygodnie, co 5 tygodni.
+        nazwy = {"codziennie": ("dzień", "dni", "dni"), "co_tydzien": ("tydzień", "tygodnie", "tygodni"),
+                 "co_miesiac": ("miesiąc", "miesiące", "miesięcy"), "co_rok": ("rok", "lata", "lat")}
+        n = self.interwal
+        forma = 0 if n == 1 else 1 if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 2
+        co = "co " + (f"{n} " if n > 1 else "") + nazwy.get(self.czestotliwosc, ("?",) * 3)[forma]
         if self.czestotliwosc == "co_tydzien" and self.dni_tygodnia:
             co += " (" + ", ".join(DNI_TYGODNIA[d] for d in sorted(self.dni_tygodnia)) + ")"
         if self.koniec_typ == "data" and self.koniec_data:
@@ -54,6 +65,48 @@ class RegulaPowtarzania:
         elif self.koniec_typ == "liczba" and self.liczba_wystapien:
             co += f", {self.liczba_wystapien} razy"
         return co.capitalize()
+
+    def przesunieta(self, o_dni: int) -> RegulaPowtarzania:
+        """Ta sama reguła po przesunięciu serii o `o_dni` (zmieniają się dni tygodnia)."""
+        return replace(self, dni_tygodnia=sorted((d + o_dni) % 7 for d in self.dni_tygodnia))
+
+    def wystapienia(self, od: date, ile: int, do: date | None = None) -> list[date]:
+        """Najwyżej `ile` dat serii od dnia `od` (do dnia `do` włącznie).
+        Jak w RRULE: miesiące bez danego dnia (np. 31) i lata bez 29 lutego są pomijane."""
+        # TODO(backend): rozwinięcie reguły (RRULE) po stronie backendu.
+        if self.koniec_typ == "liczba" and self.liczba_wystapien:
+            ile = min(ile, self.liczba_wystapien)
+        if self.koniec_typ == "data" and self.koniec_data:
+            do = min(do, self.koniec_data) if do else self.koniec_data
+        wynik: list[date] = []
+        for d in self._daty(od):
+            if len(wynik) >= ile or (do and d > do):
+                break
+            wynik.append(d)
+        return wynik
+
+    def _daty(self, od: date):
+        try:
+            if self.czestotliwosc == "codziennie":
+                for k in range(1000):
+                    yield od + timedelta(days=k * self.interwal)
+            elif self.czestotliwosc == "co_tydzien":
+                pn = poczatek_tygodnia(od)
+                for k in range(1000):
+                    for dzien in sorted(self.dni_tygodnia or [od.weekday()]):
+                        d = pn + timedelta(weeks=k * self.interwal, days=dzien)
+                        if d >= od:
+                            yield d
+            elif self.czestotliwosc in ("co_miesiac", "co_rok"):
+                krok = self.interwal * (12 if self.czestotliwosc == "co_rok" else 1)
+                for k in range(1000):
+                    rok, mies = divmod(od.year * 12 + od.month - 1 + k * krok, 12)
+                    if rok > date.max.year:
+                        return
+                    if od.day <= std_calendar.monthrange(rok, mies + 1)[1]:
+                        yield date(rok, mies + 1, od.day)
+        except OverflowError:  # koniec zakresu dat Pythona
+            return
 
 
 @dataclass
@@ -110,6 +163,9 @@ class SzablonWydarzenia:
 class WolnyTermin:
     start: datetime
     koniec: datetime
+    # Tylko z propose_slot: "zadany" | "po_ostatnim" | "inna_godzina" | "inny_dzien".
+    sposob: str = ""
+    regula: RegulaPowtarzania | None = None  # reguła serii po ewentualnej zmianie dnia
 
     @property
     def minuty(self) -> int:
@@ -306,16 +362,40 @@ def get_template(id: int) -> SzablonWydarzenia | None:
 
 # ---------------------------------------------------------------- logika (atrapy)
 
-# TODO(backend): konflikty = wydarzenia potwierdzone nachodzące na [start, koniec), z pominięciem pomin_ids.
-def check_conflicts(start: datetime, koniec: datetime, pomin_ids: list[str] | None = None) -> list[Konflikt]:
+def _blokujace(pomin_ids: list[str] | None = None) -> list[Wydarzenie]:
+    """Wydarzenia, które zajmują termin: bez całodniowych, wstępnych i pominiętych (id albo seria_id)."""
     pomin = set(pomin_ids or [])
+    return [e for e in _wszystkie()
+            if not (e.caly_dzien or e.status == "wstepne" or e.id in pomin or (e.seria_id and e.seria_id in pomin))]
+
+
+def terminy_serii(start: datetime, koniec: datetime, regula: RegulaPowtarzania | None) -> list[tuple[datetime, datetime]]:
+    """Terminy do sprawdzenia: samo wydarzenie albo wystąpienia serii (rok naprzód, najwyżej SERIA_MAKS)."""
+    if regula is None:
+        return [(start, koniec)]
+    # Godziny liczone w strefie wydarzenia, żeby zmiana czasu nie przesuwała wystąpień.
+    pierwszy = start.date()
+    return [(start + timedelta(days=(d - pierwszy).days), koniec + timedelta(days=(d - pierwszy).days))
+            for d in _dni_serii(regula, pierwszy)]
+
+
+def _dni_serii(regula: RegulaPowtarzania, od: date) -> list[date]:
+    # Pierwsze wystąpienie zawsze, dalsze najwyżej rok naprzód.
+    dni = regula.wystapienia(od, SERIA_MAKS)
+    return [d for d in dni if d == dni[0] or (d - od).days <= SERIA_DNI]
+
+
+# TODO(backend): konflikty = wydarzenia potwierdzone nachodzące na [start, koniec), z pominięciem pomin_ids
+# (id wydarzeń albo seria_id). Z regułą: konflikty wszystkich sprawdzanych wystąpień serii.
+def check_conflicts(start: datetime, koniec: datetime, pomin_ids: list[str] | None = None,
+                    regula: RegulaPowtarzania | None = None) -> list[Konflikt]:
+    blokujace = _blokujace(pomin_ids)
     wynik = []
-    for e in _wszystkie():
-        if e.id in pomin or e.caly_dzien or e.status == "wstepne":
-            continue
-        a, b = max(start, e.start), min(koniec, e.koniec)
-        if a < b:
-            wynik.append(Konflikt(e, int((b - a).total_seconds() // 60)))
+    for s, k in terminy_serii(start, koniec, regula):
+        for e in blokujace:
+            a, b = max(s, e.start), min(k, e.koniec)
+            if a < b:
+                wynik.append(Konflikt(e, int((b - a).total_seconds() // 60)))
     return wynik
 
 
@@ -324,36 +404,138 @@ def find_duplicates(tytul: str, start: datetime) -> list[Wydarzenie]:
     return [e for e in _wszystkie() if e.tytul.lower() == (tytul or "").strip().lower() and e.start == start]
 
 
-# TODO(backend): wolne terminy o długości ≥ czas_min w godzinach [godz_od, godz_do] każdego dnia z [od, do].
+def _minuta(t: time) -> int:
+    return t.hour * 60 + t.minute
+
+
+def _o_minucie(d: date, minuta: int) -> datetime:
+    """Dzień + minuta doby (1440 = północ na koniec dnia)."""
+    return _dt(d + timedelta(days=minuta // 1440), minuta % 1440 // 60, minuta % 60)
+
+
+def _zajete_minuty(dni: list[date], blokujace: list[Wydarzenie]) -> list[tuple[int, int]]:
+    """Zajęte przedziały (minuty doby) zsumowane ze wszystkich podanych dni, scalone i posortowane.
+    Dla serii: pora wolna w tej sumie jest wolna w każdym wystąpieniu."""
+    szukane = set(dni)
+    surowe = []
+    for e in blokujace:
+        s, k = timezone.localtime(e.start), timezone.localtime(e.koniec)
+        for d in szukane.intersection(e.dni()):
+            surowe.append((_minuta(s.time()) if s.date() == d else 0, _minuta(k.time()) if k.date() == d else 1440))
+    wynik: list[tuple[int, int]] = []
+    for a, b in sorted(surowe):
+        if wynik and a <= wynik[-1][1]:
+            wynik[-1] = (wynik[-1][0], max(wynik[-1][1], b))
+        else:
+            wynik.append((a, b))
+    return wynik
+
+
+def _najwczesniej(d: date) -> int:
+    """Dziś nie proponujemy godzin, które już minęły (zaokrąglenie w górę do 5 min)."""
+    if d != _dzis():
+        return 0
+    return -(-(_minuta(timezone.localtime().time()) + 1) // 5) * 5
+
+
+# TODO(backend): wolne terminy o długości ≥ czas_min w godzinach [godz_od, godz_do] każdego dnia z [od, do]
+# (bez terminów z przeszłości). Z regułą: pory wolne we wszystkich wystąpieniach serii zaczynającej się danego dnia.
 def find_free_slots(od: date, do: date, czas_min: int = 60, godz_od: time = time(8), godz_do: time = time(22),
-                    limit: int = 30) -> list[WolnyTermin]:
+                    limit: int = 30, regula: RegulaPowtarzania | None = None) -> list[WolnyTermin]:
+    blokujace = _blokujace()
     wynik: list[WolnyTermin] = []
-    d = od
+    d = max(od, _dzis())
     while d <= do and len(wynik) < limit:
-        poczatek, koniec_dnia = _dt(d, godz_od.hour, godz_od.minute), _dt(d, godz_do.hour, godz_do.minute)
-        zajete = sorted(
-            (max(e.start, poczatek), min(e.koniec, koniec_dnia))
-            for e in get_week_events(d, d)
-            if not e.caly_dzien and e.start < koniec_dnia and e.koniec > poczatek
-        )
-        kursor = poczatek
-        for a, b in zajete + [(koniec_dnia, koniec_dnia)]:
-            if (a - kursor) >= timedelta(minutes=czas_min):
-                wynik.append(WolnyTermin(kursor, a))
-            kursor = max(kursor, b)
+        dni = _dni_serii(regula, d) if regula else [d]
+        if d in dni:
+            kursor, koniec_dnia = max(_minuta(godz_od), _najwczesniej(d)), _minuta(godz_do)
+            for a, b in _zajete_minuty(dni, blokujace) + [(koniec_dnia, koniec_dnia)]:
+                a = min(a, koniec_dnia)
+                if a - kursor >= czas_min:
+                    wynik.append(WolnyTermin(_o_minucie(d, kursor), _o_minucie(d, a), regula=regula))
+                kursor = max(kursor, b)
         d += timedelta(days=1)
     return wynik[:limit]
 
 
-def propose_slot(start: datetime, koniec: datetime, pomin_ids: list[str] | None = None) -> WolnyTermin | None:
-    """Pierwszy wolny termin tej samej długości od `start` (do 14 dni naprzód)."""
-    # TODO(backend): propozycja terminu przy „Przesuń” w oknie konfliktu.
-    dlugosc = koniec - start
-    kandydat = start
-    for _ in range(14 * 48):
-        kandydat += timedelta(minutes=30)
-        if 7 <= timezone.localtime(kandydat).hour <= 21 and not check_conflicts(kandydat, kandydat + dlugosc, pomin_ids):
-            return WolnyTermin(kandydat, kandydat + dlugosc)
+def _pora_w_dniu(zajete: list[tuple[int, int]], trwa: int, zadana: int, od: int, do: int,
+                 najwczesniej: int) -> tuple[int, str] | None:
+    """Pora (minuta doby) w jednym dniu: żądana → 45 min po ostatnim wydarzeniu → inna luka, najbliższa żądanej."""
+    if zadana >= najwczesniej and zadana + trwa <= 1440 and all(zadana + trwa <= a or zadana >= b for a, b in zajete):
+        return zadana, "zadany"
+    od = max(od, najwczesniej)
+    if zajete:
+        po_ostatnim = max(zajete[-1][1] + ODSTEP_MIN, od)
+        if po_ostatnim + trwa <= do:
+            return po_ostatnim, "po_ostatnim"
+    kandydaci = [od] + [b + ODSTEP_MIN for _, b in zajete] + [a - ODSTEP_MIN - trwa for a, _ in zajete]
+    pasuje = [m for m in kandydaci if od <= m and m + trwa <= do
+              and all(m + trwa + ODSTEP_MIN <= a or m >= b + ODSTEP_MIN for a, b in zajete)]
+    return (min(pasuje, key=lambda m: abs(m - zadana)), "inna_godzina") if pasuje else None
+
+
+# TODO(backend): propozycja terminu („Przesuń” w oknie konfliktu, „Preferowana godzina” w wolnych terminach).
+def propose_slot(start: datetime, koniec: datetime, pomin_ids: list[str] | None = None,
+                 regula: RegulaPowtarzania | None = None, do_dnia: date | None = None,
+                 godz_od: time = DZIEN_OD, godz_do: time = DZIEN_DO) -> WolnyTermin | None:
+    """Termin tej samej długości: żądany, jeśli wolny → ten sam dzień (45 min po ostatnim wydarzeniu,
+    potem inne luki) → kolejne dni. Seria: pora musi być wolna w każdym sprawdzanym wystąpieniu,
+    a zmiana dnia przesuwa całą serię. Istniejące wydarzenia nie są ruszane."""
+    blokujace = _blokujace(pomin_ids)
+    s, k = timezone.localtime(start), timezone.localtime(koniec)
+    if regula is None and k.date() != s.date():
+        return _propozycja_wielodniowa(s, k, blokujace, do_dnia, godz_do)
+    pierwszy, dni_naprzod = s.date(), SZUKAJ_DNI
+    if regula is not None:
+        daty = regula.wystapienia(start.date(), 1)
+        if not daty:
+            return None
+        roznica = (s.date() - start.date()).days  # inna strefa: lokalnie może to być sąsiedni dzień
+        regula = regula.przesunieta(roznica)
+        pierwszy = daty[0] + timedelta(days=roznica)
+        if regula.czestotliwosc == "co_tydzien":
+            # Po 7 dniach układ się powtarza; „dni robocze” zostają dniami roboczymi.
+            dni_naprzod = 0 if regula.dni_tygodnia == [0, 1, 2, 3, 4] else 6
+    trwa = int((koniec - start).total_seconds() // 60)
+    for i in range(dni_naprzod + 1):
+        d = pierwszy + timedelta(days=i)
+        if do_dnia and d > do_dnia:
+            break
+        nowa = regula.przesunieta(i) if regula else None
+        dni = _dni_serii(nowa, d) if nowa else [d]
+        if d not in dni:
+            continue
+        pora = _pora_w_dniu(_zajete_minuty(dni, blokujace), trwa, _minuta(s.time()), _minuta(godz_od),
+                            _minuta(godz_do), _najwczesniej(d))
+        if pora:
+            return WolnyTermin(_o_minucie(d, pora[0]), _o_minucie(d, pora[0] + trwa),
+                               pora[1] if i == 0 else "inny_dzien", nowa)
+    return None
+
+
+def _propozycja_wielodniowa(s: datetime, k: datetime, blokujace: list[Wydarzenie], do_dnia: date | None,
+                            godz_do: time) -> WolnyTermin | None:
+    """Kilkudniowe: 45 min po ostatnim wydarzeniu dnia startu, potem kolejne dni o tej samej godzinie.
+    Całodniowe (północ–północ) przesuwają się tylko o pełne dni."""
+    def wolny(a, b):
+        return not any(a < e.koniec and e.start < b for e in blokujace)
+
+    if wolny(s, k):
+        return WolnyTermin(s, k, "zadany")
+    calodniowe = s.time() == k.time() == time(0)
+    zajete = _zajete_minuty([s.date()], blokujace)
+    if not calodniowe and zajete:
+        minuta = max(zajete[-1][1] + ODSTEP_MIN, _najwczesniej(s.date()))
+        if minuta <= _minuta(godz_do):
+            a = _o_minucie(s.date(), minuta)
+            if wolny(a, a + (k - s)):
+                return WolnyTermin(a, a + (k - s), "po_ostatnim")
+    for i in range(1, SZUKAJ_DNI + 1):
+        o = timedelta(days=i)
+        if do_dnia and s.date() + o > do_dnia:
+            break
+        if wolny(s + o, k + o):
+            return WolnyTermin(s + o, k + o, "inny_dzien")
     return None
 
 

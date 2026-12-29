@@ -8,7 +8,8 @@ TODO(backend): zapis — kalendarz.mock / BACKEND_TODO.md: save_event
 <div id="fw" class="kal-formularz">
   {% if komunikat_przesuniecia %}
     <p class="komunikat komunikat--info" role="status">
-      Zaproponowano wolny termin: <strong>{{ komunikat_przesuniecia.start|date:"d.m.Y H:i" }} – {{ komunikat_przesuniecia.koniec|date:"H:i" }}</strong>.
+      Zaproponowano wolny termin: <strong>{{ komunikat_przesuniecia.start|date:"d.m.Y H:i" }} – {% if komunikat_przesuniecia.koniec.date != komunikat_przesuniecia.start.date %}{{ komunikat_przesuniecia.koniec|date:"d.m.Y H:i" }}{% else %}{{ komunikat_przesuniecia.koniec|date:"H:i" }}{% endif %}</strong>.
+      {% include "kalendarz/partials/sposob_terminu.html" with p=komunikat_przesuniecia %}
       Sprawdź i zapisz ponownie — konflikty zostaną sprawdzone jeszcze raz.
     </p>
   {% endif %}

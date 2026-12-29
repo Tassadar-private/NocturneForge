@@ -63,3 +63,10 @@
 .kal-zajety { --kat: var(--szary); }
 .kal-zajety--udostepnione { --kat: var(--zar); }
 .kal-zajety .kal-wyd__tytul { display: block; }
+
+/* Pola zależne od wyboru (bez JS): przeglądarka bez :has() pokazuje po prostu wszystkie. */
+.kal-wolne:has([name="rodzaj"] option[value="kilkugodzinne"]:checked) .pole:is(:has([name="czestotliwosc"]), :has([name="interwal"])),
+#formularz-wydarzenia:has([name="czestotliwosc"]):not(:has([name="czestotliwosc"] option:is([value="co_tydzien"], [value="co_2_tygodnie"]):checked)) .pole:has([name="dni_tygodnia"]),
+#formularz-wydarzenia:has([name="koniec_typ"]):not(:has([name="koniec_typ"][value="data"]:checked)) .pole:has([name="koniec_data"]),
+#formularz-wydarzenia:has([name="koniec_typ"]):not(:has([name="koniec_typ"][value="liczba"]:checked)) .pole:has([name="liczba_wystapien"]) { display: none; }
+.kal-propozycja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }

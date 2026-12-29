@@ -1,8 +1,20 @@
-{% comment %}Fragment: wolne terminy. Kontekst: sloty [WolnyTermin], szukano, form, czas_trwania (min){% endcomment %}
+{% comment %}Fragment: wolne terminy. Kontekst: sloty [WolnyTermin], szukano, form, czas_trwania (min),
+zadany (datetime|None), propozycja (WolnyTermin|None), regula (RegulaPowtarzania|None), rodzaj_docelowy, parametry (dopisek do adresu){% endcomment %}
+{% url 'kalendarz:dodaj_rodzaj' rodzaj_docelowy as adres_dodaj %}
 <section id="sloty" aria-live="polite" aria-label="Wolne terminy">
   {% if form.errors %}
     <div class="komunikat komunikat--error">Popraw zakres: {% for pole in form %}{% for b in pole.errors %}{{ pole.label }}: {{ b }} {% endfor %}{% endfor %}</div>
   {% elif szukano %}
+    {% if propozycja %}
+      <div class="komunikat komunikat--{% if propozycja.sposob == 'zadany' %}success{% else %}info{% endif %} kal-propozycja" role="status">
+        <p class="bez-marginesu"><strong>Proponowany termin: {{ propozycja.start|date:"l, d.m.Y H:i" }} – {{ propozycja.koniec|date:"H:i" }}</strong><br>
+          {% include "kalendarz/partials/sposob_terminu.html" with p=propozycja %}</p>
+        <a class="przycisk przycisk--maly" href="{{ adres_dodaj }}?start={{ propozycja.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ propozycja.koniec|date:'Y-m-d\TH:i' }}{{ parametry }}">Dodaj w tym terminie</a>
+      </div>
+    {% elif zadany %}
+      <p class="komunikat komunikat--warning">Nie ma miejsca ani {{ zadany|date:"d.m.Y" }}, ani w kolejnych dniach zakresu. Wydłuż zakres albo skróć czas trwania.</p>
+    {% endif %}
+    {% if regula %}<p class="tekst-2">{{ regula.opis }}: pokazane pory są wolne we wszystkich wystąpieniach serii (sprawdzamy do roku naprzód).</p>{% endif %}
     {% regroup sloty by start.date as dni %}
     {% for dzien in dni %}
       <h2>{{ dzien.grouper|date:"l, d.m.Y" }}</h2>
@@ -10,7 +22,7 @@
         {% for s in dzien.list %}
           <li>
             <span class="lista__glowne">{{ s.start|date:"H:i" }} – {{ s.koniec|date:"H:i" }} <small>({{ s.minuty }} min wolnego)</small></span>
-            <a class="przycisk przycisk--maly" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkugodzinne' %}?start={{ s.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ s.start|dodaj_minuty:czas_trwania|date:'Y-m-d\TH:i' }}">Wybierz {{ s.start|date:"H:i" }}</a>
+            <a class="przycisk przycisk--maly" href="{{ adres_dodaj }}?start={{ s.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ s.start|dodaj_minuty:czas_trwania|date:'Y-m-d\TH:i' }}{{ parametry }}">Wybierz {{ s.start|date:"H:i" }}</a>
           </li>
         {% endfor %}
       </ul>

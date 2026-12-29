@@ -1,0 +1,2 @@
+{% comment %}Fragment: skąd wziął się proponowany termin. Kontekst: p (WolnyTermin z propose_slot){% endcomment %}
+{% if p.sposob == "zadany" %}Wybrana godzina jest wolna.{% elif p.sposob == "po_ostatnim" %}Wybrana godzina jest zajęta. Ten sam dzień, 45 min po ostatnim wydarzeniu.{% elif p.sposob == "inna_godzina" %}Wybrana godzina jest niedostępna. Ten sam dzień, najbliższa wolna pora.{% elif p.sposob == "inny_dzien" %}Wybranego dnia nie ma już miejsca. Najbliższy wolny dzień.{% endif %}

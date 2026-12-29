@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django import forms
@@ -31,7 +31,18 @@ CZESTOTLIWOSCI = [
     ("co_tydzien", "co tydzień"),
     ("co_miesiac", "co miesiąc"),
     ("co_rok", "co rok"),
+    ("dni_robocze", "w dni robocze (pn–pt)"),
+    ("co_2_tygodnie", "co 2 tygodnie"),
+    ("co_kwartal", "co kwartał"),
+    ("co_pol_roku", "co pół roku"),
 ]
+# Skróty z listy zapisujemy jako zwykłą regułę: (częstotliwość, mnożnik interwału).
+SKROTY = {
+    "dni_robocze": ("co_tydzien", 1),
+    "co_2_tygodnie": ("co_tydzien", 2),
+    "co_kwartal": ("co_miesiac", 3),
+    "co_pol_roku": ("co_miesiac", 6),
+}
 DNI = [(str(i), n) for i, n in enumerate(["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"])]
 KONIEC_TYP = [("nigdy", "nigdy"), ("data", "w dniu"), ("liczba", "po liczbie powtórzeń")]
 DOZWOLONE_PLIKI = (".pdf", ".jpg", ".jpeg", ".png", ".heic", ".txt", ".ics", ".docx")
@@ -43,6 +54,16 @@ def _strefa(nazwa: str) -> ZoneInfo:
         return ZoneInfo(nazwa)
     except (ZoneInfoNotFoundError, ValueError):
         raise forms.ValidationError("Nieznana strefa czasowa.")
+
+
+def regula_z_danych(d: dict) -> mock.RegulaPowtarzania:
+    """Reguła z cleaned_data (formularz okresowego, podgląd reguły, wolne terminy)."""
+    czestotliwosc, mnoznik = SKROTY.get(d["czestotliwosc"], (d["czestotliwosc"], 1))
+    dni = list(d.get("dni_tygodnia") or []) if czestotliwosc == "co_tydzien" else []
+    if d["czestotliwosc"] == "dni_robocze":
+        dni = [0, 1, 2, 3, 4]
+    return mock.RegulaPowtarzania(czestotliwosc, (d.get("interwal") or 1) * mnoznik, dni,
+                                  d.get("koniec_typ") or "nigdy", d.get("koniec_data"), d.get("liczba_wystapien"))
 
 
 def _aware(dt: datetime, strefa: str) -> datetime:
@@ -97,6 +118,10 @@ class WspolnyFormularz(NFForm):
     def dane_z_terminem(cls, dane, start: datetime, koniec: datetime):
         """Kopia danych POST z nowym terminem (opcja „Przesuń” w oknie konfliktu)."""
         raise NotImplementedError
+
+    @classmethod
+    def dane_z_propozycja(cls, dane, propozycja: mock.WolnyTermin):
+        return cls.dane_z_terminem(dane, propozycja.start, propozycja.koniec)
 
     def _sprawdz_duplikaty(self):
         """Weryfikacja: ten sam tytuł i ten sam start = duplikat."""
@@ -157,6 +182,7 @@ class KilkugodzinneForm(WspolnyFormularz):
         dane["data"] = start.strftime("%Y-%m-%d")
         dane["godz_od"] = start.strftime("%H:%M")
         dane["godz_do"] = koniec.strftime("%H:%M")
+        dane["strefa"] = "Europe/Warsaw"  # godziny powyżej są już lokalne
         return dane
 
 
@@ -166,10 +192,10 @@ class OkresoweForm(KilkugodzinneForm):
     rodzaj = "okresowe"
     czestotliwosc = forms.ChoiceField(label="Powtarzaj", choices=CZESTOTLIWOSCI, initial="co_tydzien")
     interwal = forms.IntegerField(label="Co ile", min_value=1, max_value=99, initial=1,
-                                  help_text="Np. 2 = co drugi tydzień.")
+                                  help_text="1 = za każdym razem, 2 = co drugi raz (np. co drugi miesiąc).")
     dni_tygodnia = forms.TypedMultipleChoiceField(label="Dni tygodnia", choices=DNI, coerce=int, required=False,
                                                   widget=forms.CheckboxSelectMultiple,
-                                                  help_text="Wymagane przy „co tydzień”.")
+                                                  help_text="Wymagane przy powtarzaniu co tydzień i co 2 tygodnie.")
     koniec_typ = forms.ChoiceField(label="Koniec powtarzania", choices=KONIEC_TYP, initial="nigdy",
                                    widget=forms.RadioSelect)
     koniec_data = forms.DateField(label="Data końca", required=False, widget=DateInput())
@@ -183,7 +209,7 @@ class OkresoweForm(KilkugodzinneForm):
 
     def clean(self):
         dane = super().clean()
-        if dane.get("czestotliwosc") == "co_tydzien" and not dane.get("dni_tygodnia"):
+        if dane.get("czestotliwosc") in ("co_tydzien", "co_2_tygodnie") and not dane.get("dni_tygodnia"):
             self.add_error("dni_tygodnia", "Wybierz co najmniej jeden dzień tygodnia.")
         typ = dane.get("koniec_typ")
         if typ == "data":
@@ -197,9 +223,18 @@ class OkresoweForm(KilkugodzinneForm):
         return dane
 
     def regula(self) -> mock.RegulaPowtarzania:
-        d = self.cleaned_data
-        return mock.RegulaPowtarzania(d["czestotliwosc"], d["interwal"], list(d.get("dni_tygodnia") or []),
-                                      d["koniec_typ"], d.get("koniec_data"), d.get("liczba_wystapien"))
+        return regula_z_danych(self.cleaned_data)
+
+    @classmethod
+    def dane_z_propozycja(cls, dane, propozycja: mock.WolnyTermin):
+        """Jak dane_z_terminem, ale przy zmianie dnia przenosi też dni tygodnia serii."""
+        dane = cls.dane_z_terminem(dane, propozycja.start, propozycja.koniec)
+        r = propozycja.regula
+        if r and r.dni_tygodnia and r.dni_tygodnia != [0, 1, 2, 3, 4]:
+            if dane.get("czestotliwosc") == "dni_robocze":
+                dane["czestotliwosc"] = "co_tydzien"
+            dane.setlist("dni_tygodnia", [str(d) for d in r.dni_tygodnia])
+        return dane
 
 
 class KilkudnioweForm(WspolnyFormularz):
@@ -237,6 +272,7 @@ class KilkudnioweForm(WspolnyFormularz):
         dane = dane.copy()
         dane["start"] = timezone.localtime(start).strftime("%Y-%m-%dT%H:%M")
         dane["koniec"] = timezone.localtime(koniec).strftime("%Y-%m-%dT%H:%M")
+        dane["strefa"] = "Europe/Warsaw"
         return dane
 
 
@@ -404,10 +440,15 @@ class SzukajForm(NFForm):
 
 
 class WolneForm(NFForm):
+    rodzaj = forms.ChoiceField(label="Rodzaj", required=False, initial="kilkugodzinne",
+                               choices=[("kilkugodzinne", "jednodniowe"), ("okresowe", "okresowe")])
+    czestotliwosc = forms.ChoiceField(label="Powtarzaj", required=False, choices=CZESTOTLIWOSCI, initial="co_tydzien")
+    interwal = forms.IntegerField(label="Co ile", required=False, min_value=1, max_value=99, initial=1)
     od = forms.DateField(label="Od", widget=DateInput())
     do = forms.DateField(label="Do", widget=DateInput())
     czas_trwania = forms.TypedChoiceField(label="Czas trwania", coerce=int, initial=60,
                                           choices=[(30, "30 min"), (60, "1 h"), (90, "1,5 h"), (120, "2 h"), (180, "3 h")])
+    godzina = forms.TimeField(label="Preferowana godzina", required=False, widget=TimeInput())
     godz_od = forms.TimeField(label="Najwcześniej", initial=time(8), widget=TimeInput())
     godz_do = forms.TimeField(label="Najpóźniej", initial=time(22), widget=TimeInput())
 
@@ -421,7 +462,19 @@ class WolneForm(NFForm):
                 self.add_error("do", "Zakres najwyżej 31 dni.")
         if dane.get("godz_od") and dane.get("godz_do") and dane["godz_do"] <= dane["godz_od"]:
             self.add_error("godz_do", "Godzina końca musi być po godzinie początku.")
+        elif dane.get("godzina") and dane.get("godz_od") and dane.get("godz_do") and dane.get("czas_trwania"):
+            start = datetime.combine(date.min, dane["godzina"])
+            koniec = start + timedelta(minutes=dane["czas_trwania"])
+            if dane["godzina"] < dane["godz_od"] or koniec > datetime.combine(date.min, dane["godz_do"]):
+                self.add_error("godzina", "Wydarzenie musi mieścić się między „Najwcześniej” a „Najpóźniej”.")
         return dane
+
+    def regula(self) -> mock.RegulaPowtarzania | None:
+        """Reguła dla okresowych; dzień tygodnia wynika z dnia, od którego zaczyna się seria."""
+        d = self.cleaned_data
+        if d.get("rodzaj") != "okresowe":
+            return None
+        return regula_z_danych({**d, "czestotliwosc": d.get("czestotliwosc") or "co_tydzien"})
 
 
 class ZaproszenieForm(NFForm):

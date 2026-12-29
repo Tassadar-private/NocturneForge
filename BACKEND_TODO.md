@@ -241,9 +241,9 @@ koniec_typ: "nigdy"|"data"|"liczba", koniec_data: date|None, liczba_wystapien: i
 | `get_event(id)` | `str` | `Wydarzenie \| None` (None → 404) | `partials/wydarzenie.html` |
 | `get_events(ids)` | `list[str]` | `list[Wydarzenie]` w kolejności ids, nieznane pomijane | `akcja.html`, `partials/formularz_akcji.html`, `dialog_zakres.html`, `dialog_usun.html` |
 | `search_events(tekst, od, do, kategoria_id, limit=50)` | `str, date\|None, date\|None, int\|None` | `list[Wydarzenie]` | `szukaj.html`, `partials/wyniki.html` |
-| `find_free_slots(od, do, czas_min, godz_od, godz_do, limit=30)` | `date, date, int, time, time` | `list[WolnyTermin]`: `start, koniec: datetime`, `minuty: int` | `wolne.html`, `partials/sloty.html` |
-| `check_conflicts(start, koniec, pomin_ids)` | `datetime, datetime, list[str]` | `list[Konflikt]`: `wydarzenie: Wydarzenie, nakladanie_min: int` (pomija całodniowe i wstępne) | `partials/dialog_konflikt.html` |
-| `propose_slot(start, koniec, pomin_ids)` | jw. | `WolnyTermin \| None` — najbliższy wolny termin tej samej długości (opcja „Przesuń”) | `partials/formularz_wydarzenia.html` |
+| `find_free_slots(od, do, czas_min, godz_od, godz_do, limit=30, regula=None)` | `date, date, int, time, time, int, RegulaPowtarzania\|None` | `list[WolnyTermin]`: `start, koniec: datetime`, `minuty: int`; bez terminów z przeszłości; z regułą: pory wolne we wszystkich wystąpieniach serii zaczynającej się danego dnia | `wolne.html`, `partials/sloty.html` |
+| `check_conflicts(start, koniec, pomin_ids, regula=None)` | `datetime, datetime, list[str] (id albo seria_id), RegulaPowtarzania\|None` (z regułą: wystąpienia do roku naprzód, najwyżej 60) | `list[Konflikt]`: `wydarzenie: Wydarzenie, nakladanie_min: int` (pomija całodniowe i wstępne) | `partials/dialog_konflikt.html` |
+| `propose_slot(start, koniec, pomin_ids, regula=None, do_dnia=None, godz_od=7:00, godz_do=22:00)` | jw. + `date\|None, time, time` | `WolnyTermin \| None` z `sposob: "zadany"\|"po_ostatnim"\|"inna_godzina"\|"inny_dzien"` i `regula` (po zmianie dnia). Kolejność: żądany termin → ten sam dzień 45 min po ostatnim wydarzeniu → inna luka tego dnia (45 min odstępu) → kolejne dni (do 30; co tydzień: do 6) | `partials/formularz_wydarzenia.html`, `partials/sloty.html`, `partials/sposob_terminu.html` |
 | `find_duplicates(tytul, start)` | `str, datetime` | `list[Wydarzenie]` (ten sam tytuł i start) | walidacja w `forms.py` |
 | `parse_quick_text(tekst, szablon_id)` | `str, int\|None` | `WynikSzybkiegoDodania`: `tytul, rodzaj, start, koniec, miejsce, rozpoznane: list[str]` (tu reguły regex; docelowo np. Claude API w backendzie) | `partials/szybkie_wynik.html` |
 | `get_templates()` / `get_template(id)` | — / `int` | `list[SzablonWydarzenia]`: `id, nazwa, tytul, czas_trwania_min, kategoria_id, rodzaj` | `szybkie.html`, `forms.SzybkieForm` |
@@ -251,7 +251,8 @@ koniec_typ: "nigdy"|"data"|"liczba", koniec_data: date|None, liczba_wystapien: i
 | `get_categories()` | — | `wspolne.get_categories("kalendarz")` | siatki, formularze |
 | `get_home_location()` | — | `str` — domyślne miejsce z HomeBase | `forms.KilkugodzinneForm`, `parse_quick_text` |
 
-Rozwinięcie reguły do podglądu (`views._najblizsze`) to przybliżenie — w backendzie zastąpić RRULE.
+Rozwinięcie reguły: `RegulaPowtarzania.wystapienia(od, ile, do=None)` (jak RRULE: brakujące dni miesiąca są pomijane) — w backendzie zastąpić RRULE.
+Skróty z formularza (`dni_robocze`, `co_2_tygodnie`, `co_kwartal`, `co_pol_roku`) `form.regula()` zamienia na zwykłą regułę, więc backend dostaje tylko cztery częstotliwości powyżej.
 
 ### POST (wszystkie przez `_zapis_z_kontrola_konfliktu` → `zapis_stub`)
 
