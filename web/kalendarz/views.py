@@ -30,7 +30,7 @@ AKCJE = {"edytuj": "Edycja", "przesun": "Przesunięcie", "usun": "Usuwanie"}
 
 # ------------------------------------------------------------------ pomocnicze
 
-def _data(tekst: str | None, domyslna: date) -> date:
+def _data(tekst: str | None, domyslna: date | None) -> date | None:
     try:
         return date.fromisoformat(tekst) if tekst else domyslna
     except ValueError:
@@ -257,8 +257,75 @@ def jak_dzialac(request):
 # ------------------------------------------------------------------ dodawanie
 
 def dodaj(request):
-    """Dodawanie wydarzeń: wybór rodzaju."""
-    return render(request, "kalendarz/dodaj_wybor.html", {"rodzaje": mock.RODZAJE})
+    """Krok 1: tylko jeden wybór — jednodniowe albo dłuższe. ?dzien= (z siatki tygodnia) przechodzi dalej."""
+    dzien = _data(request.GET.get("dzien"), None)
+    return render(request, "kalendarz/dodaj_wybor.html", {"parametry": f"?dzien={dzien:%Y-%m-%d}" if dzien else ""})
+
+
+def krok(request, typ):
+    """Krok 2 (pytania dla wybranego typu) i krok 3 (?sprawdz=1: wynik i zapis).
+    Odpowiedzi są w adresie, więc „Wstecz” w przeglądarce niczego nie gubi."""
+    form_cls = f.KROKI.get(typ)
+    if form_cls is None:
+        raise Http404("Nieznany typ wydarzenia.")
+    ctx = {"typ": typ, "nazwa_typu": f.TYPY[typ]}
+    if not request.GET.get("sprawdz"):
+        dzien = request.GET.get("dzien", "")
+        init = {"data": dzien, "data_od": dzien} if _data(dzien, None) else {}
+        init.update({k: v for k, v in request.GET.items() if k in form_cls.base_fields})
+        return render(request, "kalendarz/krok_pytania.html", {**ctx, "form": form_cls(initial=init)})
+    form = form_cls(request.GET)
+    ctx["form"] = form
+    if not form.is_valid():
+        return render(request, "kalendarz/krok_pytania.html", ctx)
+    zmien = request.GET.copy()
+    zmien.pop("sprawdz")
+    ctx.update(tytul=form.cleaned_data["tytul"], zmien_url=f"{request.path}?{zmien.urlencode()}")
+    ctx.update(_wynik_jednodniowe(form) if typ == "jednodniowe" else _wynik_dluzsze(form))
+    return render(request, "kalendarz/krok_wynik.html", ctx)
+
+
+def _opcja(form, termin, kolizje, powtarzaj=None) -> dict:
+    """Termin do zapisania jednym przyciskiem: adres i ukryte pola pełnego formularza."""
+    rodzaj, pola = f.dane_do_zapisu(form.cleaned_data["tytul"], termin, powtarzaj)
+    if kolizje:  # użytkownik widzi listę kolizji nad przyciskiem, więc drugie okno konfliktu jest zbędne
+        pola.append(("decyzja_konfliktu", "mimo_to"))
+    szczegoly = {"start": f"{timezone.localtime(termin.start):%Y-%m-%dT%H:%M}",
+                 "koniec": f"{timezone.localtime(termin.koniec):%Y-%m-%dT%H:%M}", "tytul": form.cleaned_data["tytul"]}
+    if powtarzaj:
+        szczegoly["czestotliwosc"] = powtarzaj
+    url = reverse("kalendarz:dodaj_rodzaj", args=[rodzaj])
+    return {"termin": termin, "ostatni_dzien": timezone.localtime(termin.koniec) - timedelta(seconds=1),
+            "kolizje": kolizje, "url": url, "pola": pola, "szczegoly_url": f"{url}?{urlencode(szczegoly)}"}
+
+
+def _wynik_jednodniowe(form) -> dict:
+    start, koniec = form.termin()
+    regula, powtarzaj = form.regula(), form.cleaned_data["powtarzaj"]
+    if regula:
+        # „Dni robocze” od soboty zaczynają się w poniedziałek.
+        o = regula.wystapienia(start.date(), 1)[0] - start.date()
+        start, koniec = start + o, koniec + o
+    # TODO(backend): kalendarz.mock.check_conflicts(start, koniec, [], regula), propose_slot(start, koniec, None, regula)
+    kolizje = mock.check_conflicts(start, koniec, regula=regula)
+    propozycja = mock.propose_slot(start, koniec, regula=regula) if kolizje else None
+    return {
+        "regula": regula, "kolizje": kolizje,
+        "moj": _opcja(form, mock.WolnyTermin(start, koniec), kolizje, powtarzaj),
+        "propozycja": _opcja(form, propozycja, [], powtarzaj) if propozycja else None,
+    }
+
+
+def _wynik_dluzsze(form) -> dict:
+    start, koniec = form.termin()
+    kolizje = mock.check_conflicts(start, koniec)
+    propozycja = None
+    if kolizje:
+        # TODO(backend): kalendarz.mock.find_free_ranges(od, ile_dni)
+        termin, mniej = mock.find_free_ranges(start.date(), (koniec.date() - start.date()).days, 1, mock.SZUKAJ_DNI)[0]
+        if len(mniej) < len(kolizje):
+            propozycja = _opcja(form, termin, mniej)
+    return {"kolizje": kolizje, "moj": _opcja(form, mock.WolnyTermin(start, koniec), kolizje), "propozycja": propozycja}
 
 
 def dodaj_rodzaj(request, rodzaj):
@@ -470,26 +537,38 @@ def szukaj(request):
 
 
 def wolne(request):
+    """Wolne terminy: najpierw wybór ?typ=jednodniowe|dluzsze, potem pytania i lista terminów."""
+    typ = request.GET.get("typ") or ("jednodniowe" if request.GET.get("od") else "")
+    if typ not in f.TYPY:
+        return render(request, "kalendarz/wolne.html", {})
     dzis = timezone.localdate()
     dane = request.GET if request.GET.get("od") else None
-    form = f.WolneForm(dane, initial={"od": dzis, "do": dzis + timedelta(days=6)})
-    sloty, propozycja, regula, zadany, parametry = [], None, None, None, ""
+    form_cls = f.WolneForm if typ == "jednodniowe" else f.WolneDluzszeForm
+    form = form_cls(dane, initial={"od": dzis})
+    ctx = {"typ": typ, "nazwa_typu": f.TYPY[typ], "form": form, "szukano": bool(dane),
+           "krok_url": reverse("kalendarz:krok", args=[typ])}
     if dane and form.is_valid():
         d = form.cleaned_data
-        regula = form.regula()
-        # TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do, regula=regula)
-        sloty = mock.find_free_slots(d["od"], d["do"], d["czas_trwania"], d["godz_od"], d["godz_do"], regula=regula)
-        if regula:
-            parametry = "&" + urlencode({"czestotliwosc": d["czestotliwosc"] or "co_tydzien", "interwal": d["interwal"] or 1})
-        if d["godzina"]:
-            zadany = timezone.make_aware(datetime.combine(max(d["od"], dzis), d["godzina"]))
-            # TODO(backend): kalendarz.mock.propose_slot(start, koniec, pomin_ids, regula, do_dnia, godz_od, godz_do)
-            propozycja = mock.propose_slot(zadany, zadany + timedelta(minutes=d["czas_trwania"]), regula=regula,
-                                           do_dnia=d["do"], godz_od=d["godz_od"], godz_do=d["godz_do"])
-    ctx = {"form": form, "sloty": sloty, "szukano": bool(dane), "propozycja": propozycja, "zadany": zadany,
-           "regula": regula, "rodzaj_docelowy": "okresowe" if regula else "kilkugodzinne", "parametry": parametry,
-           "czas_trwania": form.cleaned_data.get("czas_trwania", 60) if dane and form.is_valid() else 60}
+        if typ == "dluzsze":
+            # TODO(backend): kalendarz.mock.find_free_ranges(od, ile_dni)
+            ctx["okresy"] = [{"termin": t, "ostatni_dzien": timezone.localtime(t.koniec) - timedelta(seconds=1), "kolizje": k}
+                             for t, k in mock.find_free_ranges(d["od"], d["ile_dni"])]
+        else:
+            ctx.update(_wolne_jednodniowe(form, d))
     return renderuj(request, "kalendarz/wolne.html", "kalendarz/partials/sloty.html", ctx)
+
+
+def _wolne_jednodniowe(form, d) -> dict:
+    regula, zadany, propozycja = form.regula(), None, None
+    # TODO(backend): kalendarz.mock.find_free_slots(od, do, czas_min, godz_od, godz_do, regula=regula)
+    sloty = mock.find_free_slots(d["od"], d["do"], d["czas_trwania"], d["godz_od"], d["godz_do"], regula=regula)
+    if d["godzina"]:
+        zadany = timezone.make_aware(datetime.combine(d["od"], d["godzina"]))
+        # TODO(backend): kalendarz.mock.propose_slot(start, koniec, pomin_ids, regula, do_dnia, godz_od, godz_do)
+        propozycja = mock.propose_slot(zadany, zadany + timedelta(minutes=d["czas_trwania"]), regula=regula,
+                                       do_dnia=d["do"], godz_od=d["godz_od"], godz_do=d["godz_do"])
+    return {"sloty": sloty, "zadany": zadany, "propozycja": propozycja, "regula": regula,
+            "parametry": "&" + urlencode({"czas_trwania": d["czas_trwania"], "powtarzaj": d["powtarzaj"]})}
 
 
 # ------------------------------------------------------------------ dla wszystkich (także niezalogowanych)

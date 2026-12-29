@@ -539,6 +539,24 @@ def _propozycja_wielodniowa(s: datetime, k: datetime, blokujace: list[Wydarzenie
     return None
 
 
+# TODO(backend): terminy dla wydarzeń dłuższych (kilka pełnych dni).
+def find_free_ranges(od: date, ile_dni: int, limit: int = 5, naprzod: int = 60) -> list[tuple[WolnyTermin, list[Konflikt]]]:
+    """Okresy po `ile_dni` pełnych dni, zaczynające się od `od` (nie wcześniej niż dziś) do `naprzod` dni dalej.
+    Kilka dni zupełnie bez wydarzeń zdarza się rzadko (np. stały trening), więc zwracane są najbliższe okresy
+    z najmniejszą liczbą kolizji, razem z listą tych kolizji. Pusta lista = okres całkiem wolny."""
+    blokujace = _blokujace()
+    od = max(od, _dzis())
+    okresy = []
+    for i in range(naprzod + 1):
+        d = od + timedelta(days=i)
+        a, b = _dt(d, 0), _dt(d + timedelta(days=ile_dni), 0)
+        kolizje = [Konflikt(e, int((min(b, e.koniec) - max(a, e.start)).total_seconds() // 60))
+                   for e in blokujace if a < e.koniec and e.start < b]
+        okresy.append((WolnyTermin(a, b), kolizje))
+    najmniej = min(len(k) for _, k in okresy)
+    return [o for o in okresy if len(o[1]) == najmniej][:limit]
+
+
 _GODZINA = re.compile(r"\b(\d{1,2}):(\d{2})\b")
 _ZAKRES = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})\b")
 _DATA = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b")

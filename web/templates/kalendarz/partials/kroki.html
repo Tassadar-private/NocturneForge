@@ -1,0 +1,6 @@
+{% comment %}Pasek kroków prostej ścieżki. Kontekst: krok (1–3), nazwa_typu{% endcomment %}
+<ol class="kroki" aria-label="Kroki">
+  <li{% if krok == 1 %} aria-current="step"{% else %} class="kroki--zrobione"{% endif %}>{% if krok == 1 %}Rodzaj{% else %}{{ nazwa_typu }}{% endif %}</li>
+  <li{% if krok == 2 %} aria-current="step"{% elif krok == 3 %} class="kroki--zrobione"{% endif %}>Co i kiedy</li>
+  <li{% if krok == 3 %} aria-current="step"{% endif %}>Sprawdź i zapisz</li>
+</ol>

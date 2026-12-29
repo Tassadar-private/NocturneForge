@@ -1,0 +1,6 @@
+{% comment %}Przycisk zapisu gotowego terminu. Kontekst: o (views._opcja), napis, drugorzedny{% endcomment %}
+<form method="post" action="{{ o.url }}">
+  {% csrf_token %}
+  {% for nazwa, wartosc in o.pola %}<input type="hidden" name="{{ nazwa }}" value="{{ wartosc }}">{% endfor %}
+  <button class="przycisk{% if drugorzedny %} przycisk--drugorzedny{% endif %}" type="submit">{{ napis }}</button>
+</form>

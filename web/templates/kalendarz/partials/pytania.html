@@ -1,0 +1,2 @@
+{% comment %}Pola pytań. Kontekst: pola [BoundField]{% endcomment %}
+{% for pole in pola %}<div class="pole{% if pole.errors %} pole--blad{% endif %}">{{ pole.as_field_group }}</div>{% endfor %}

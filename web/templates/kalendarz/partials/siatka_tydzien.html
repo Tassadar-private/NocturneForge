@@ -16,7 +16,7 @@ Kontekst:
             <time datetime="{{ dzien.data|date:'Y-m-d' }}">{{ dzien.data|date:"d.m" }}</time>
             {% if dzien.dzis %}<span class="etykieta etykieta--ok">dziś</span>{% endif %}
           </h3>
-          <a class="przycisk przycisk--ikona przycisk--maly" href="{% url 'kalendarz:dodaj_rodzaj' 'kilkugodzinne' %}?dzien={{ dzien.data|date:'Y-m-d' }}"
+          <a class="przycisk przycisk--ikona przycisk--maly" href="{% url 'kalendarz:dodaj' %}?dzien={{ dzien.data|date:'Y-m-d' }}"
              aria-label="Dodaj wydarzenie: {{ dzien.nazwa }} {{ dzien.data|date:'d.m' }}">+</a>
         </div>
         <ul class="kal-lista">

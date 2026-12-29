@@ -1,0 +1,5 @@
+{% comment %}Krótka lista kolizji. Kontekst: kolizje [Konflikt]{% endcomment %}
+<ul class="kal-kolizje">
+  {% for k in kolizje|slice:":3" %}<li><strong>{{ k.wydarzenie.tytul }}</strong>, {{ k.wydarzenie.start|date:"d.m.Y H:i" }}–{% if k.wydarzenie.start.date != k.wydarzenie.koniec.date %}{{ k.wydarzenie.koniec|date:"d.m.Y H:i" }}{% else %}{{ k.wydarzenie.koniec|date:"H:i" }}{% endif %}</li>{% endfor %}
+  {% if kolizje|length > 3 %}<li>i jeszcze {{ kolizje|length|add:"-3" }}</li>{% endif %}
+</ul>

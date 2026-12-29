@@ -1,0 +1,12 @@
+{% comment %}
+Pierwszy ekran: jedno pytanie, dwa duże przyciski. Kontekst: url_jednodniowe, url_dluzsze
+{% endcomment %}
+<h1>{{ pytanie }}</h1>
+<ul class="kal-wybor-typu">
+  <li><a href="{{ url_jednodniowe }}"><strong>Jednodniowe</strong>
+    <span>Zaczyna się i kończy tego samego dnia. Może się powtarzać.</span>
+    <small>np. dentysta, spotkanie, trening co tydzień</small></a></li>
+  <li><a href="{{ url_dluzsze }}"><strong>Dłuższe</strong>
+    <span>Trwa kilka dni.</span>
+    <small>np. wyjazd, urlop, szkolenie</small></a></li>
+</ul>

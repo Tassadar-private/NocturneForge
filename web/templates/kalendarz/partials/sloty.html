@@ -1,35 +1,46 @@
-{% comment %}Fragment: wolne terminy. Kontekst: sloty [WolnyTermin], szukano, form, czas_trwania (min),
-zadany (datetime|None), propozycja (WolnyTermin|None), regula (RegulaPowtarzania|None), rodzaj_docelowy, parametry (dopisek do adresu){% endcomment %}
-{% url 'kalendarz:dodaj_rodzaj' rodzaj_docelowy as adres_dodaj %}
+{% comment %}
+Fragment: wolne terminy. Kontekst: typ, szukano, form, krok_url (krok 2 dodawania) oraz
+  jednodniowe: sloty [WolnyTermin], zadany (datetime|None), propozycja (WolnyTermin|None), regula, parametry (dopisek do adresu)
+  dluzsze: okresy [{termin, ostatni_dzien, kolizje [Konflikt]}]
+{% endcomment %}
 <section id="sloty" aria-live="polite" aria-label="Wolne terminy">
   {% if form.errors %}
-    <div class="komunikat komunikat--error">Popraw zakres: {% for pole in form %}{% for b in pole.errors %}{{ pole.label }}: {{ b }} {% endfor %}{% endfor %}</div>
+    <div class="komunikat komunikat--error" role="alert">{% for pole in form %}{% for b in pole.errors %}<p class="bez-marginesu"><strong>{{ pole.label }}</strong> {{ b }}</p>{% endfor %}{% endfor %}</div>
+  {% elif szukano and typ == "dluzsze" %}
+    <h2>Najlepsze terminy</h2>
+    <ul class="lista karta">
+      {% for o in okresy %}
+        <li>
+          <span class="lista__glowne"><strong>{% include "kalendarz/partials/termin.html" with t=o.termin ostatni_dzien=o.ostatni_dzien %}</strong>
+            {% if o.kolizje %}<br><small>Masz wtedy:</small>{% include "kalendarz/partials/kolizje.html" with kolizje=o.kolizje %}{% else %}<br><small>Zupełnie wolne</small>{% endif %}</span>
+          <a class="przycisk przycisk--maly" href="{{ krok_url }}?data_od={{ o.termin.start|date:'Y-m-d' }}&amp;data_do={{ o.ostatni_dzien|date:'Y-m-d' }}">Wybierz</a>
+        </li>
+      {% endfor %}
+    </ul>
   {% elif szukano %}
     {% if propozycja %}
       <div class="komunikat komunikat--{% if propozycja.sposob == 'zadany' %}success{% else %}info{% endif %} kal-propozycja" role="status">
         <p class="bez-marginesu"><strong>Proponowany termin: {{ propozycja.start|date:"l, d.m.Y H:i" }} – {{ propozycja.koniec|date:"H:i" }}</strong><br>
           {% include "kalendarz/partials/sposob_terminu.html" with p=propozycja %}</p>
-        <a class="przycisk przycisk--maly" href="{{ adres_dodaj }}?start={{ propozycja.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ propozycja.koniec|date:'Y-m-d\TH:i' }}{{ parametry }}">Dodaj w tym terminie</a>
+        <a class="przycisk" href="{{ krok_url }}?data={{ propozycja.start|date:'Y-m-d' }}&amp;godzina={{ propozycja.start|date:'H:i' }}{{ parametry }}">Wybierz ten termin</a>
       </div>
     {% elif zadany %}
-      <p class="komunikat komunikat--warning">Nie ma miejsca ani {{ zadany|date:"d.m.Y" }}, ani w kolejnych dniach zakresu. Wydłuż zakres albo skróć czas trwania.</p>
+      <p class="komunikat komunikat--warning">Nie ma miejsca ani {{ zadany|date:"d.m.Y" }}, ani w kolejnych dniach. Wybierz krótszy czas albo późniejszy dzień.</p>
     {% endif %}
-    {% if regula %}<p class="tekst-2">{{ regula.opis }}: pokazane pory są wolne we wszystkich wystąpieniach serii (sprawdzamy do roku naprzód).</p>{% endif %}
+    {% if regula %}<p class="tekst-2">{{ regula.opis }}: te pory są wolne za każdym razem (sprawdzamy do roku naprzód).</p>{% endif %}
     {% regroup sloty by start.date as dni %}
     {% for dzien in dni %}
       <h2>{{ dzien.grouper|date:"l, d.m.Y" }}</h2>
       <ul class="lista karta">
         {% for s in dzien.list %}
           <li>
-            <span class="lista__glowne">{{ s.start|date:"H:i" }} – {{ s.koniec|date:"H:i" }} <small>({{ s.minuty }} min wolnego)</small></span>
-            <a class="przycisk przycisk--maly" href="{{ adres_dodaj }}?start={{ s.start|date:'Y-m-d\TH:i' }}&amp;koniec={{ s.start|dodaj_minuty:czas_trwania|date:'Y-m-d\TH:i' }}{{ parametry }}">Wybierz {{ s.start|date:"H:i" }}</a>
+            <span class="lista__glowne">Wolne od {{ s.start|date:"H:i" }} do {{ s.koniec|date:"H:i" }}</span>
+            <a class="przycisk przycisk--maly" href="{{ krok_url }}?data={{ s.start|date:'Y-m-d' }}&amp;godzina={{ s.start|date:'H:i' }}{{ parametry }}">Wybierz {{ s.start|date:"H:i" }}</a>
           </li>
         {% endfor %}
       </ul>
     {% empty %}
-      <p class="puste">Brak wolnych terminów w tym zakresie.</p>
+      <p class="puste">Brak wolnych terminów. Wybierz krótszy czas albo późniejszy dzień.</p>
     {% endfor %}
-  {% else %}
-    <p class="tekst-2">Ustaw zakres i kliknij „Sprawdź”.</p>
   {% endif %}
 </section>

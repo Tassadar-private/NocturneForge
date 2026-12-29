@@ -170,14 +170,12 @@ class WidokiTerminowTest(JakoWlascicielMixin, ZWydarzeniami):
 
     def test_wolne_terminy_z_godzina(self):
         self.ustaw(wyd("a", dt(PN, 9), dt(PN, 10)))
-        q = {"od": f"{PN}", "do": f"{PN}", "czas_trwania": "60", "godz_od": "08:00", "godz_do": "22:00", "godzina": "09:00"}
-        r = self.client.get(reverse("kalendarz:wolne"), q, **HX)
+        q = {"typ": "jednodniowe", "od": f"{PN}", "do": f"{PN}", "czas_trwania": "60", "godzina": "09:00"}
+        r = self.client.get(reverse("kalendarz:wolne"), {**q, "powtarzaj": "co_kwartal"}, **HX)
         self.assertContains(r, "45 min po ostatnim wydarzeniu")
-        self.assertContains(r, "/dodaj/kilkugodzinne/?start=2030-03-04T10:45")
-        r = self.client.get(reverse("kalendarz:wolne"), {**q, "rodzaj": "okresowe", "czestotliwosc": "co_kwartal"}, **HX)
-        self.assertContains(r, "/dodaj/okresowe/?start=2030-03-04T10:45&amp;koniec=2030-03-04T11:45&amp;czestotliwosc=co_kwartal")
+        self.assertContains(r, "/dodaj/krok/jednodniowe/?data=2030-03-04&amp;godzina=10:45&amp;czas_trwania=60&amp;powtarzaj=co_kwartal")
         r = self.client.get(reverse("kalendarz:wolne"), {**q, "godzina": "21:30"}, **HX)
-        self.assertContains(r, "Wydarzenie musi mieścić się")
+        self.assertContains(r, "Szukamy między 08:00 a 22:00")
 
     def test_formularz_z_adresu(self):
         r = self.client.get(reverse("kalendarz:dodaj_rodzaj", args=["okresowe"]),
@@ -192,3 +190,83 @@ class WidokiTerminowTest(JakoWlascicielMixin, ZWydarzeniami):
         r = self.client.post(reverse("kalendarz:akcja", args=["edytuj"]) + "?ids=s-0&zakres=wszystkie",
                              {**self.WSPOLNE, "godz_do": "11:00", "czestotliwosc": "co_tydzien", "dni_tygodnia": ["0"]}, **HX)
         self.assertContains(r, "Zapis niezaimplementowany")
+
+
+class KrokPoKrokuTest(JakoWlascicielMixin, ZWydarzeniami):
+    def krok(self, typ, **q):
+        return self.client.get(reverse("kalendarz:krok", args=[typ]), {"sprawdz": "1", "tytul": "Basen", **q})
+
+    def jednodniowe(self, **q):
+        return self.krok("jednodniowe", **{"data": f"{PN}", "godzina": "09:00", "czas_trwania": "60", "powtarzaj": "", **q})
+
+    def zapisz(self, opcja):
+        return self.client.post(opcja["url"], dict(opcja["pola"]), **HX)
+
+    def test_pierwszy_ekran_to_tylko_wybor(self):
+        for nazwa in ("kalendarz:dodaj", "kalendarz:wolne"):
+            r = self.client.get(reverse(nazwa))
+            self.assertContains(r, "Jednodniowe")
+            self.assertContains(r, "Dłuższe")
+            self.assertNotContains(r, 'name="czas_trwania"')
+            self.assertNotContains(r, 'name="ile_dni"')
+        self.assertContains(self.client.get(reverse("kalendarz:dodaj") + f"?dzien={PN}"), f"/dodaj/krok/dluzsze/?dzien={PN}")
+
+    def test_pytania_zalezne_od_typu(self):
+        j = self.client.get(reverse("kalendarz:krok", args=["jednodniowe"]), {"dzien": f"{PN}"})
+        self.assertContains(j, 'name="godzina"')
+        self.assertNotContains(j, 'name="data_do"')
+        self.assertEqual(j.context["form"]["data"].value(), f"{PN}")
+        d = self.client.get(reverse("kalendarz:krok", args=["dluzsze"]))
+        self.assertContains(d, 'name="data_do"')
+        self.assertNotContains(d, 'name="godzina"')
+        self.assertEqual(self.client.get(reverse("kalendarz:krok", args=["xyz"])).status_code, 404)
+
+    def test_wolny_termin_zapis(self):
+        self.ustaw()
+        for powtarzaj, _ in f.POWTARZAJ:
+            with self.subTest(powtarzaj=powtarzaj):
+                r = self.jednodniowe(powtarzaj=powtarzaj)
+                self.assertContains(r, "Ten termin jest wolny")
+                self.assertContains(self.zapisz(r.context["moj"]), "Zapis niezaimplementowany")
+
+    def test_zajety_termin_propozycja_i_mimo_to(self):
+        self.ustaw(wyd("Trening", dt(PN, 9), dt(PN, 10)))
+        r = self.jednodniowe()
+        self.assertContains(r, "Ten termin jest zajęty")
+        self.assertContains(r, "45 minut po ostatnim wydarzeniu")
+        z = self.zapisz(r.context["propozycja"])
+        self.assertContains(z, "10:45")
+        self.assertContains(self.zapisz(r.context["moj"]), "Zapis mimo konfliktu")
+
+    def test_seria_zmienia_dzien(self):
+        self.ustaw(wyd("a", dt(PN, 7), dt(PN, 21, 30)))
+        r = self.jednodniowe(powtarzaj="co_tydzien")
+        self.assertIn(("dni_tygodnia", "1"), r.context["propozycja"]["pola"])
+        self.assertContains(self.zapisz(r.context["propozycja"]), "Zapis niezaimplementowany")
+
+    def test_dni_robocze_od_soboty(self):
+        self.ustaw()
+        r = self.jednodniowe(data=f"{PN - timedelta(2)}", powtarzaj="dni_robocze")
+        self.assertEqual(timezone.localtime(r.context["moj"]["termin"].start), dt(PN, 9))
+
+    def test_dluzsze(self):
+        self.ustaw(wyd("a", dt(PN, 9), dt(PN, 10)))
+        r = self.krok("dluzsze", data_od=f"{PN}", data_do=f"{PN + timedelta(2)}")
+        self.assertContains(r, "W tych dniach masz już plany")
+        p = r.context["propozycja"]
+        self.assertEqual(dict(p["pola"])["data_od"], "2030-03-05")
+        self.assertEqual(dict(p["pola"])["data_do"], "2030-03-07")
+        self.assertContains(self.zapisz(p), "Zapis niezaimplementowany")
+        self.assertContains(self.zapisz(r.context["moj"]), "Zapis mimo konfliktu")
+
+    def test_wolne_dluzsze_najmniej_kolizji(self):
+        self.ustaw(*[wyd(f"x{i}", dt(PN + timedelta(i), 9), dt(PN + timedelta(i), 10)) for i in range(0, 90, 2)])
+        r = self.client.get(reverse("kalendarz:wolne"), {"typ": "dluzsze", "od": f"{PN}", "ile_dni": "3"}, **HX)
+        self.assertEqual([len(o["kolizje"]) for o in r.context["okresy"]], [1] * 5)
+        self.assertContains(r, "/dodaj/krok/dluzsze/?data_od=2030-03-05&amp;data_do=2030-03-07")
+
+    def test_zrozumiale_bledy(self):
+        self.assertContains(self.jednodniowe(data="2020-01-01"), "Ten dzień już minął")
+        self.assertContains(self.jednodniowe(godzina="23:30"), "nie zmieści się tego dnia")
+        self.assertContains(self.krok("dluzsze", data_od=f"{PN}", data_do=f"{PN}"), "To jeden dzień")
+        self.assertContains(self.krok("dluzsze", data_od="9999-12-30", data_do="9999-12-31"), "Najpóźniej")

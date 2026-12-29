@@ -439,42 +439,165 @@ class SzukajForm(NFForm):
         return dane
 
 
+# ---- prosta ścieżka krok po kroku: najpierw „jednodniowe” albo „dłuższe”, potem tylko potrzebne pytania
+
+TYPY = {"jednodniowe": "Jednodniowe", "dluzsze": "Dłuższe"}
+CZASY = [(30, "30 minut"), (60, "1 godzinę"), (90, "1,5 godziny"), (120, "2 godziny"), (180, "3 godziny"),
+         (240, "4 godziny"), (360, "6 godzin"), (480, "8 godzin")]
+POWTARZAJ = [("", "nie, tylko raz"), *CZESTOTLIWOSCI]
+MAKS_DNI = 60
+
+
+def _blad_dnia(d: date) -> str:
+    """Komunikat dla dnia, którego nie da się wybrać ("" = w porządku)."""
+    if d < timezone.localdate():
+        return "Ten dzień już minął. Wybierz dzisiejszy albo późniejszy."
+    if d.year > timezone.localdate().year + 10:
+        return "Sprawdź rok. Najpóźniej za 10 lat."
+    return ""
+
+
+def _regula_prosta(powtarzaj: str) -> mock.RegulaPowtarzania | None:
+    """Dzień tygodnia nie jest potrzebny: wynika z dnia, od którego zaczyna się seria."""
+    return regula_z_danych({"czestotliwosc": powtarzaj}) if powtarzaj else None
+
+
+class JednodnioweKrokForm(NFForm):
+    tytul = forms.CharField(label="Co planujesz?", max_length=200, widget=forms.TextInput(attrs={"placeholder": "np. Dentysta"}))
+    data = forms.DateField(label="Którego dnia?", widget=DateInput())
+    godzina = forms.TimeField(label="O której?", widget=TimeInput())
+    czas_trwania = forms.TypedChoiceField(label="Ile potrwa?", coerce=int, choices=CZASY, initial=60)
+    powtarzaj = forms.ChoiceField(label="Czy się powtarza?", required=False, choices=POWTARZAJ)
+
+    def clean(self):
+        d = super().clean()
+        if d.get("data") and _blad_dnia(d["data"]):
+            self.add_error("data", _blad_dnia(d["data"]))
+        elif d.get("data") and d.get("godzina"):
+            start = timezone.make_aware(datetime.combine(d["data"], d["godzina"]))
+            if start < timezone.now():
+                self.add_error("godzina", "Ta godzina już minęła. Wybierz późniejszą.")
+            elif d.get("czas_trwania") and (start + timedelta(minutes=d["czas_trwania"])).date() != d["data"]:
+                self.add_error("godzina", "Wydarzenie nie zmieści się tego dnia. Wybierz wcześniejszą godzinę albo krótszy czas.")
+        return d
+
+    def termin(self) -> tuple[datetime, datetime]:
+        d = self.cleaned_data
+        start = timezone.make_aware(datetime.combine(d["data"], d["godzina"]))
+        return start, start + timedelta(minutes=d["czas_trwania"])
+
+    def regula(self) -> mock.RegulaPowtarzania | None:
+        return _regula_prosta(self.cleaned_data["powtarzaj"])
+
+
+class DluzszeKrokForm(NFForm):
+    tytul = forms.CharField(label="Co planujesz?", max_length=200, widget=forms.TextInput(attrs={"placeholder": "np. Wyjazd w góry"}))
+    data_od = forms.DateField(label="Pierwszy dzień", widget=DateInput())
+    data_do = forms.DateField(label="Ostatni dzień", widget=DateInput())
+
+    def clean(self):
+        d = super().clean()
+        od, do = d.get("data_od"), d.get("data_do")
+        if od and _blad_dnia(od):
+            self.add_error("data_od", _blad_dnia(od))
+        if od and do:
+            if do < od:
+                self.add_error("data_do", "Ostatni dzień nie może być przed pierwszym.")
+            elif do == od:
+                self.add_error("data_do", "To jeden dzień. Wybierz późniejszy ostatni dzień albo wróć i wybierz „Jednodniowe”.")
+            elif (do - od).days >= MAKS_DNI:
+                self.add_error("data_do", f"Najwyżej {MAKS_DNI} dni.")
+        return d
+
+    def termin(self) -> tuple[datetime, datetime]:
+        d = self.cleaned_data
+        return (timezone.make_aware(datetime.combine(d["data_od"], time(0))),
+                timezone.make_aware(datetime.combine(d["data_do"] + timedelta(days=1), time(0))))
+
+
+KROKI = {"jednodniowe": JednodnioweKrokForm, "dluzsze": DluzszeKrokForm}
+
+
+def dane_do_zapisu(tytul: str, termin: mock.WolnyTermin, powtarzaj: str | None = None) -> tuple[str, list[tuple[str, str]]]:
+    """(rodzaj, pola POST) pełnego formularza z odpowiedzi z prostej ścieżki; reszta pól ma wartości domyślne.
+    powtarzaj: None = wydarzenie dłuższe (całodniowe), "" = jeden raz, inaczej klucz z CZESTOTLIWOSCI."""
+    rodzaj = "calodniowe" if powtarzaj is None else "okresowe" if powtarzaj else "kilkugodzinne"
+    form_cls = FORMULARZE[rodzaj]
+    pusty = form_cls()
+    dane = form_cls.dane_z_terminem({}, termin.start, termin.koniec)
+    dane.update(tytul=tytul, status="potwierdzone", kategoria=str(pusty.fields["kategoria"].choices[0][0]),
+                kalendarz=str(pusty.fields["kalendarz"].initial))
+    if powtarzaj is not None:
+        dane["miejsce"] = mock.get_home_location()
+    if powtarzaj:
+        dane.update(czestotliwosc=powtarzaj, interwal="1", koniec_typ="nigdy",
+                    dni_tygodnia=str(timezone.localtime(termin.start).weekday()))
+    return rodzaj, list(dane.items())
+
+
 class WolneForm(NFForm):
-    rodzaj = forms.ChoiceField(label="Rodzaj", required=False, initial="kilkugodzinne",
-                               choices=[("kilkugodzinne", "jednodniowe"), ("okresowe", "okresowe")])
-    czestotliwosc = forms.ChoiceField(label="Powtarzaj", required=False, choices=CZESTOTLIWOSCI, initial="co_tydzien")
-    interwal = forms.IntegerField(label="Co ile", required=False, min_value=1, max_value=99, initial=1)
-    od = forms.DateField(label="Od", widget=DateInput())
-    do = forms.DateField(label="Do", widget=DateInput())
-    czas_trwania = forms.TypedChoiceField(label="Czas trwania", coerce=int, initial=60,
-                                          choices=[(30, "30 min"), (60, "1 h"), (90, "1,5 h"), (120, "2 h"), (180, "3 h")])
-    godzina = forms.TimeField(label="Preferowana godzina", required=False, widget=TimeInput())
-    godz_od = forms.TimeField(label="Najwcześniej", initial=time(8), widget=TimeInput())
-    godz_do = forms.TimeField(label="Najpóźniej", initial=time(22), widget=TimeInput())
+    """Wolne terminy dla wydarzenia jednodniowego."""
+
+    od = forms.DateField(label="Od którego dnia szukać?", widget=DateInput())
+    czas_trwania = forms.TypedChoiceField(label="Ile potrwa?", coerce=int, initial=60, choices=CZASY)
+    powtarzaj = forms.ChoiceField(label="Czy się powtarza?", required=False, choices=POWTARZAJ)
+    godzina = forms.TimeField(label="O której najchętniej? (można pominąć)", required=False, widget=TimeInput())
+    do = forms.DateField(label="Szukaj do dnia", required=False, widget=DateInput(), help_text="Puste = tydzień.")
+    godz_od = forms.TimeField(label="Nie wcześniej niż", required=False, initial=time(8), widget=TimeInput())
+    godz_do = forms.TimeField(label="Nie później niż", required=False, initial=time(22), widget=TimeInput())
+
+    dodatkowe = ("do", "godz_od", "godz_do")  # schowane pod „Więcej opcji”
+
+    def glowne_pola(self):
+        return [self[n] for n in self.fields if n not in self.dodatkowe]
+
+    def dodatkowe_pola(self):
+        return [self[n] for n in self.dodatkowe]
+
+    def dodatkowe_z_bledem(self) -> bool:
+        return any(n in self.errors for n in self.dodatkowe)
 
     def clean(self):
         dane = super().clean()
-        od, do = dane.get("od"), dane.get("do")
-        if od and do:
-            if do < od:
-                self.add_error("do", "Koniec zakresu przed początkiem.")
-            elif (do - od).days > 31:
-                self.add_error("do", "Zakres najwyżej 31 dni.")
-        if dane.get("godz_od") and dane.get("godz_do") and dane["godz_do"] <= dane["godz_od"]:
-            self.add_error("godz_do", "Godzina końca musi być po godzinie początku.")
-        elif dane.get("godzina") and dane.get("godz_od") and dane.get("godz_do") and dane.get("czas_trwania"):
+        dane["godz_od"] = dane.get("godz_od") or time(8)
+        dane["godz_do"] = dane.get("godz_do") or time(22)
+        od = dane.get("od")
+        if od:
+            if _blad_dnia(od):
+                self.add_error("od", _blad_dnia(od))
+            elif "do" not in self.errors:
+                dane["do"] = dane.get("do") or od + timedelta(days=6)
+                if dane["do"] < od:
+                    self.add_error("do", "Ten dzień jest przed początkiem szukania.")
+                elif (dane["do"] - od).days > 31:
+                    self.add_error("do", "Najwyżej 31 dni od początku szukania.")
+        if dane["godz_do"] <= dane["godz_od"]:
+            self.add_error("godz_do", "Ta godzina musi być późniejsza niż „Nie wcześniej niż”.")
+        elif dane.get("godzina") and dane.get("czas_trwania"):
             start = datetime.combine(date.min, dane["godzina"])
             koniec = start + timedelta(minutes=dane["czas_trwania"])
             if dane["godzina"] < dane["godz_od"] or koniec > datetime.combine(date.min, dane["godz_do"]):
-                self.add_error("godzina", "Wydarzenie musi mieścić się między „Najwcześniej” a „Najpóźniej”.")
+                self.add_error("godzina", f"Szukamy między {dane['godz_od']:%H:%M} a {dane['godz_do']:%H:%M}. "
+                                          "Wybierz inną godzinę albo zmień to w „Więcej opcji”.")
         return dane
 
     def regula(self) -> mock.RegulaPowtarzania | None:
-        """Reguła dla okresowych; dzień tygodnia wynika z dnia, od którego zaczyna się seria."""
-        d = self.cleaned_data
-        if d.get("rodzaj") != "okresowe":
-            return None
-        return regula_z_danych({**d, "czestotliwosc": d.get("czestotliwosc") or "co_tydzien"})
+        return _regula_prosta(self.cleaned_data["powtarzaj"])
+
+
+class WolneDluzszeForm(NFForm):
+    """Wolne terminy dla wydarzenia dłuższego (kilka pełnych dni)."""
+
+    od = forms.DateField(label="Od którego dnia szukać?", widget=DateInput())
+    ile_dni = forms.IntegerField(label="Ile dni potrwa?", min_value=2, max_value=MAKS_DNI, initial=3)
+
+    def glowne_pola(self):
+        return list(self)
+
+    def clean_od(self):
+        if _blad_dnia(self.cleaned_data["od"]):
+            raise forms.ValidationError(_blad_dnia(self.cleaned_data["od"]))
+        return self.cleaned_data["od"]
 
 
 class ZaproszenieForm(NFForm):

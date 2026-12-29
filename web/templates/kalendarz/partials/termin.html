@@ -1,0 +1,2 @@
+{% comment %}Termin słownie. Kontekst: t (WolnyTermin), ostatni_dzien (datetime), typ{% endcomment %}
+{% if typ == "dluzsze" %}{{ t.start|date:"l, d.m.Y" }} – {{ ostatni_dzien|date:"l, d.m.Y" }}{% else %}{{ t.start|date:"l, d.m.Y" }}, {{ t.start|date:"H:i" }}–{{ t.koniec|date:"H:i" }}{% endif %}

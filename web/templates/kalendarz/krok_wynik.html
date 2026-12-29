@@ -1,0 +1,42 @@
+{% extends "kalendarz/base.html" %}
+{% block title %}Sprawdź i zapisz{% endblock %}
+{% block content %}
+{% comment %}
+Krok 3. Kontekst: typ, nazwa_typu, tytul, kolizje [Konflikt], moj / propozycja (views._opcja | None), regula, zmien_url
+TODO(backend): zapis przez dodaj_rodzaj (save_event)
+{% endcomment %}
+{% include "kalendarz/partials/kroki.html" with krok=3 %}
+{% if not kolizje %}
+  <h1>Ten termin jest wolny</h1>
+  <section class="karta kal-wynik kal-wynik--ok" aria-label="Termin">
+    <p class="kal-wynik__tytul">{{ tytul }}</p>
+    <p class="kal-wynik__termin">{% include "kalendarz/partials/termin.html" with t=moj.termin ostatni_dzien=moj.ostatni_dzien %}</p>
+    {% if regula %}<p>Powtarza się: {{ regula.opis|lower }}</p>{% endif %}
+    <div class="akcje">{% include "kalendarz/partials/zapisz_termin.html" with o=moj napis="Zapisz" %}</div>
+  </section>
+{% else %}
+  <h1>{% if typ == "dluzsze" %}W tych dniach masz już plany{% else %}Ten termin jest zajęty{% endif %}</h1>
+  <p class="bez-marginesu">{% if regula %}Seria nachodzi na:{% else %}Masz już wtedy:{% endif %}</p>
+  {% include "kalendarz/partials/kolizje.html" %}
+  {% if propozycja %}
+    <section class="karta kal-wynik kal-wynik--ok" aria-labelledby="h-propozycja">
+      <h2 id="h-propozycja">Proponujemy</h2>
+      <p class="kal-wynik__tytul">{{ tytul }}</p>
+      <p class="kal-wynik__termin">{% include "kalendarz/partials/termin.html" with t=propozycja.termin ostatni_dzien=propozycja.ostatni_dzien %}</p>
+      {% if typ == "jednodniowe" %}<p class="tekst-2">{% if propozycja.termin.sposob == "po_ostatnim" %}Ten sam dzień, 45 minut po ostatnim wydarzeniu.{% elif propozycja.termin.sposob == "inny_dzien" %}Wybranego dnia nie ma już miejsca, to najbliższy wolny dzień.{% else %}Ten sam dzień, najbliższa wolna pora.{% endif %}</p>
+      {% elif propozycja.kolizje %}<p class="bez-marginesu">Tu kolizji jest najmniej:</p>{% include "kalendarz/partials/kolizje.html" with kolizje=propozycja.kolizje %}
+      {% else %}<p class="tekst-2">Najbliższe dni bez żadnych wydarzeń.</p>{% endif %}
+      {% if regula %}<p>Powtarza się: {{ regula.opis|lower }}</p>{% endif %}
+      <div class="akcje">{% include "kalendarz/partials/zapisz_termin.html" with o=propozycja napis="Zapisz w tym terminie" %}</div>
+    </section>
+  {% else %}
+    <p class="komunikat komunikat--warning">Nie znaleźliśmy lepszego terminu w najbliższych dniach.</p>
+  {% endif %}
+  <section class="karta kal-wynik" aria-label="Twój termin">
+    <p>Wolisz swój termin? <strong>{% include "kalendarz/partials/termin.html" with t=moj.termin ostatni_dzien=moj.ostatni_dzien %}</strong></p>
+    <div class="akcje">{% include "kalendarz/partials/zapisz_termin.html" with o=moj napis="Zapisz mimo to" drugorzedny=True %}</div>
+  </section>
+{% endif %}
+<p class="kal-dalsze"><a href="{{ zmien_url }}">← Zmień odpowiedzi</a>
+  <a href="{% if propozycja %}{{ propozycja.szczegoly_url }}{% else %}{{ moj.szczegoly_url }}{% endif %}">Dodaj szczegóły (miejsce, przypomnienia, pliki)</a></p>
+{% endblock %}

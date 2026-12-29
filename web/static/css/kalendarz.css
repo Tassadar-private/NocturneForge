@@ -65,8 +65,26 @@
 .kal-zajety .kal-wyd__tytul { display: block; }
 
 /* Pola zależne od wyboru (bez JS): przeglądarka bez :has() pokazuje po prostu wszystkie. */
-.kal-wolne:has([name="rodzaj"] option[value="kilkugodzinne"]:checked) .pole:is(:has([name="czestotliwosc"]), :has([name="interwal"])),
 #formularz-wydarzenia:has([name="czestotliwosc"]):not(:has([name="czestotliwosc"] option:is([value="co_tydzien"], [value="co_2_tygodnie"]):checked)) .pole:has([name="dni_tygodnia"]),
 #formularz-wydarzenia:has([name="koniec_typ"]):not(:has([name="koniec_typ"][value="data"]:checked)) .pole:has([name="koniec_data"]),
 #formularz-wydarzenia:has([name="koniec_typ"]):not(:has([name="koniec_typ"][value="liczba"]:checked)) .pole:has([name="liczba_wystapien"]) { display: none; }
 .kal-propozycja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+
+/* Prosta ścieżka krok po kroku: jedno pytanie na ekran, duże przyciski. */
+.kal-wybor-typu { list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); max-width: 52rem; }
+.kal-wybor-typu a { height: 100%; display: grid; gap: .5rem; align-content: center; min-height: 11rem; padding: 1.5rem; text-align: center; text-decoration: none; color: var(--tekst); background: var(--pow); border: 2px solid var(--obr-pole); border-radius: var(--promien); }
+.kal-wybor-typu a:hover, .kal-wybor-typu a:focus-visible { border-color: var(--akcent); background: var(--pow-2); }
+.kal-wybor-typu strong { font-size: 1.6rem; color: var(--akcent); }
+.kal-wybor-typu small { color: var(--tekst-2); font-size: .95rem; }
+.kal-pytania { max-width: 34rem; }
+.kal-wiecej { margin: 1rem 0; max-width: 52rem; }
+.kal-wiecej summary { cursor: pointer; }
+.kal-wynik { max-width: 40rem; margin: 1rem 0; padding: 1.25rem; }
+.kal-wynik--ok { border: 2px solid var(--ok); }
+.kal-wynik h2 { margin-top: 0; }
+.kal-wynik__tytul { margin: 0; color: var(--tekst-2); }
+.kal-wynik__termin { margin: .25rem 0 .75rem; font-size: 1.35rem; font-weight: 700; }
+.kal-kolizje { margin: .35rem 0 1rem; }
+.kal-dalsze { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+/* Miejsce pod treścią, żeby stałe przyciski w rogu nie zasłaniały „Dalej” i „Zapisz” po przewinięciu do końca. */
+body.ma-dolne-akcje .tresc { padding-bottom: 10rem; }
