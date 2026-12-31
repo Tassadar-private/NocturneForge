@@ -4,7 +4,7 @@
 {% comment %}
 Kontekst: osoby [{osoba: Osoba, form: PrzyznaniaForm, dziala: [nazwy modułów działających teraz]}],
 zawsze [nazwy], do_przyznania [nazwy].
-TODO(backend): wspolne.mock.get_osoby_z_dostepem() — patrz BACKEND_TODO.md, sekcja „Dostęp”.
+z_baza: prawdziwe konta (login, hasło); bez bazy osoby są przykładowe.
 {% endcomment %}
 <div class="naglowek-strony flex miedzy">
   <div>
@@ -22,8 +22,12 @@ TODO(backend): wspolne.mock.get_osoby_z_dostepem() — patrz BACKEND_TODO.md, se
     <article class="karta osoba-dostep" aria-labelledby="os-{{ o.id }}">
       <div class="flex miedzy">
         <h2 id="os-{{ o.id }}" class="bez-marginesu">{{ o.nazwa }}</h2>
-        <span class="etykieta">{{ o.grupa }}</span>
+        <span class="etykieta">{{ o.grupa_nazwa }}</span>
       </div>
+      {% if z_baza %}
+      <p class="drobne">Login: <strong>{{ o.login }}</strong>
+        {% if not o.ma_haslo %}<span class="etykieta etykieta--blad">brak hasła, jeszcze się nie zaloguje</span>{% endif %}</p>
+      {% endif %}
       <p class="drobne">
         Ważne do: {% if o.wazne_do %}<time datetime="{{ o.wazne_do|date:'Y-m-d' }}">{{ o.wazne_do|date:"d.m.Y" }}</time>{% else %}bezterminowo{% endif %}
         {% if o.wygasla %}<span class="etykieta etykieta--blad">dostęp wygasł</span>{% endif %}
@@ -39,6 +43,10 @@ TODO(backend): wspolne.mock.get_osoby_z_dostepem() — patrz BACKEND_TODO.md, se
             <input type="hidden" name="next" value="{% url 'wspolne:index' %}">
             <button class="przycisk przycisk--drugorzedny przycisk--maly" type="submit">Podgląd jako {{ o.nazwa }}</button>
           </form>
+        {% endif %}
+        {% if z_baza %}
+          <a class="przycisk przycisk--maly{% if o.ma_haslo %} przycisk--drugorzedny{% endif %}" href="{% url 'wspolne:dostepy_haslo' o.id %}"
+             hx-get="{% url 'wspolne:dostepy_haslo' o.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{% if o.ma_haslo %}Zmień hasło{% else %}Ustaw hasło{% endif %}</a>
         {% endif %}
         <a class="przycisk przycisk--drugorzedny przycisk--maly" href="{% url 'wspolne:dostepy_usun' o.id %}"
            hx-get="{% url 'wspolne:dostepy_usun' o.id %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">Usuń</a>

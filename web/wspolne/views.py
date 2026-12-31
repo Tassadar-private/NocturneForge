@@ -3,16 +3,20 @@ from functools import lru_cache
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth import login as zaloguj_konto
+from django.contrib.auth import logout as wyloguj_konto
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.urls import get_resolver, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import dostep, konto, mock, postep
-from .forms import LogowanieForm, OsobaForm, PodgladRoliForm, PrzyznaniaForm
+from . import dostep, konto, mock, osoby, postep, services
+from .forms import HasloForm, KategoriaForm, LogowanieForm, OsobaForm, PodgladRoliForm, PrzyznaniaForm
+from .models import Kategoria, Lokalizacja
 from .nav import MODULY, MODULY_PO_APP
-from .utils import KOMUNIKAT_ZAPISU, zapis_stub, albo_404, buduj_drzewo, czy_htmx, dialog, fragment, renderuj
+from .utils import (KOMUNIKAT_ZAPISU, albo_404, buduj_drzewo, czy_htmx, dialog, formularz_w_dialogu, fragment, po_zapisie,
+                    renderuj, tylko_z_baza, usuwanie_w_dialogu, zapis_stub)
 
 
 def start(request):
@@ -67,13 +71,53 @@ def agent(request, slug):
 
 def lokalizacje(request):
     """Drzewo lokalizacji: wspólny fragment używany przez magazyn i homebase."""
-    lok = mock.get_locations()
     return renderuj(
         request,
         "wspolne/lokalizacje.html",
         "wspolne/partials/drzewo_lokalizacji.html",
-        {"drzewo": buduj_drzewo(lok)},
+        {"drzewo": buduj_drzewo(services.get_locations()), "poziomy": Lokalizacja.POZIOMY},
     )
+
+
+# ------------------------------------------------------------------ kategorie (tylko właściciel)
+
+def kategorie(request):
+    """Kategorie modułów. Z bazą można je dodawać, zmieniać i usuwać; bez bazy to przykładowa lista."""
+    ctx = {
+        "moduly_kategorii": [(modul, nazwa, services.get_categories(modul)) for modul, nazwa in Kategoria.MODULY.items()],
+        "z_baza": settings.NF_BAZA,
+    }
+    return render(request, "wspolne/kategorie.html", ctx)
+
+
+def kategorie_dodaj(request):
+    form = KategoriaForm(request.POST if request.method == "POST" else None,
+                         initial={"modul": request.GET.get("modul", "")})
+
+    def zapisz(d):
+        return f"Dodano kategorię: {Kategoria.objects.create(**d)}."
+
+    return formularz_w_dialogu(request, form, "Nowa kategoria", zapisz=zapisz, cel=reverse("wspolne:kategorie"))
+
+
+def kategorie_edytuj(request, id):
+    tylko_z_baza()
+    k = get_object_or_404(Kategoria, pk=id)
+    form = KategoriaForm(request.POST if request.method == "POST" else None, kategoria=k,
+                         initial={"nazwa": k.nazwa, "kolor": k.kolor})
+
+    def zapisz(d):
+        Kategoria.objects.filter(pk=k.pk).update(**d)
+        return f"Zapisano kategorię: {d['nazwa']}."
+
+    return formularz_w_dialogu(request, form, f"Kategoria: {k}", zapisz=zapisz, cel=reverse("wspolne:kategorie"))
+
+
+def kategorie_usun(request, id):
+    tylko_z_baza()
+    k = get_object_or_404(Kategoria, pk=id)
+    return usuwanie_w_dialogu(request, k, f"Usunąć kategorię {k}?",
+                              f"Zniknie z modułu {k.get_modul_display()}.", cel=reverse("wspolne:kategorie"))
 
 
 def _bezpieczny_cel(request, cel: str) -> str:
@@ -94,21 +138,36 @@ def _po_zmianie_konta(request, cel: str):
     return odp
 
 
+def _zaloguj(request, login: str, haslo: str, zapamietaj: bool) -> bool:
+    if not settings.NF_BAZA:
+        dane = konto.uwierzytelnij(login, haslo)
+        if dane:
+            konto.zaloguj(request, dane, zapamietaj)
+        return dane is not None
+    user = osoby.uwierzytelnij(request, login, haslo)
+    if user is None:
+        return False
+    zaloguj_konto(request, user)
+    request.session.set_expiry(60 * 60 * 24 * 30 if zapamietaj else 0)  # 30 dni albo do zamknięcia przeglądarki
+    return True
+
+
 def logowanie(request):
     """Panel logowania (szuflada w base.html; bez JS — pełna strona).
 
-    Sprawdza lokalne konto (wspolne/konto.py); po sukcesie rola trafia do podpisanej sesji.
-    Hasło nigdy nie wraca w odpowiedzi. TODO(backend): authenticate() + login(), limit prób (django-axes).
+    Z bazą: konta Django (authenticate() + login()) z limitem prób (django-axes).
+    Bez bazy: lokalne konto właściciela (wspolne/konto.py). Hasło nigdy nie wraca w odpowiedzi.
     """
     form = LogowanieForm(request.POST if request.method == "POST" else None,
                          initial={"next": request.GET.get("next", "")})
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
-        dane = konto.uwierzytelnij(d["login"], d["haslo"])
-        if dane:
-            konto.zaloguj(request, dane, d["zapamietaj"])
+        if _zaloguj(request, d["login"], d["haslo"], d["zapamietaj"]):
             return _po_zmianie_konta(request, _bezpieczny_cel(request, d.get("next") or ""))
-        form.add_error(None, "Nieprawidłowy login lub hasło.")
+        if settings.NF_BAZA and osoby.zablokowany(request, d["login"]):
+            form.add_error(None, osoby.KOMUNIKAT_BLOKADY)
+        else:
+            form.add_error(None, "Nieprawidłowy login lub hasło.")
     ctx = {"form": form}
     partial = "wspolne/partials/logowanie_form.html"
     if czy_htmx(request):
@@ -118,7 +177,10 @@ def logowanie(request):
 
 @require_POST
 def wylogowanie(request):
-    konto.wyloguj(request)
+    if settings.NF_BAZA:
+        wyloguj_konto(request)
+    else:
+        konto.wyloguj(request)
     return _po_zmianie_konta(request, "/")
 
 
@@ -129,12 +191,11 @@ def robots(request):
 
 @require_POST
 def podglad_roli(request):
-    """Przełącznik podglądu roli (makieta). Działa tylko przy settings.NF_PODGLAD_ROLI;
-    ustawia ciasteczka nf_rola / nf_osoba i wraca na poprzednią stronę.
-    TODO(backend): usunąć po podłączeniu prawdziwych kont (rola z request.user)."""
-    if not getattr(settings, "NF_PODGLAD_ROLI", False):
+    """Przełącznik podglądu roli. Działa tylko przy settings.NF_PODGLAD_ROLI (tryb DEBUG),
+    a z prawdziwymi kontami tylko dla właściciela. Ustawia ciasteczka nf_rola / nf_osoba."""
+    if not dostep.podglad_dozwolony(request):
         raise Http404
-    form = PodgladRoliForm(request.POST, osoby=mock.get_osoby_z_dostepem())
+    form = PodgladRoliForm(request.POST, osoby=osoby.wszystkie())
     if not form.is_valid():
         return HttpResponseBadRequest("Nieprawidłowy wybór podglądu.")
     wybor = form.cleaned_data["widok"]
@@ -154,28 +215,35 @@ def podglad_roli(request):
 def dostepy(request):
     """Ekran „Dostępy” (tylko właściciel): osoby, grupy, ważność i przyznane moduły."""
     _M = MODULY_PO_APP
-    osoby = []
-    for o in mock.get_osoby_z_dostepem():  # TODO(backend): wspolne.mock.get_osoby_z_dostepem()
+    wiersze = []
+    for o in osoby.wszystkie():
         form = PrzyznaniaForm(
             initial={"moduly": sorted(o.moduly_dodatkowe & dostep.DO_PRZYZNANIA),
                      "wazne_do": o.wazne_do},
             auto_id=f"os{o.id}-%s",
         )
-        osoby.append({"osoba": o, "form": form, "dziala": sorted(_M[a].nazwa for a in dostep.przyznane(o))})
+        wiersze.append({"osoba": o, "form": form, "dziala": sorted(_M[a].nazwa for a in dostep.przyznane(o))})
     ctx = {
-        "osoby": osoby,
+        "osoby": wiersze,
         "zawsze": [_M[a].nazwa for a in sorted(dostep.GOSC_ZAWSZE) if a in _M],
+        "z_baza": settings.NF_BAZA,
         "do_przyznania": [_M[a].nazwa for a in sorted(dostep.DO_PRZYZNANIA) if a in _M],
     }
     return render(request, "wspolne/dostepy.html", ctx)
 
 
+def _po_zapisie_dostepu(request, tekst: str):
+    return po_zapisie(request, tekst, reverse("wspolne:dostepy"))
+
+
 @require_POST
 def dostepy_zapisz(request, id):
     """Zapis przyznań osoby (moduły z DO_PRZYZNANIA + data ważności)."""
-    o = albo_404(mock.get_osoba(id))
+    o = albo_404(osoby.znajdz(id))
     form = PrzyznaniaForm(request.POST, auto_id=f"os{o.id}-%s")
-    # TODO(backend): zapisać przyznania osoby (moduły ∩ DO_PRZYZNANIA, wazne_do).
+    if settings.NF_BAZA and form.is_valid():
+        osoby.zapisz_dostep(o.id, form.cleaned_data["moduly"], form.cleaned_data["wazne_do"])
+        return _po_zapisie_dostepu(request, f"Zapisano dostęp: {o.nazwa}.")
     return zapis_stub(request, form, ctx={"osoba": o, "wroc_url": reverse("wspolne:dostepy")},
                       partial_formularza="wspolne/partials/przyznania_form.html", tytul=f"Dostęp: {o.nazwa}")
 
@@ -185,16 +253,39 @@ def dostepy_dodaj(request):
     form = OsobaForm(request.POST if request.method == "POST" else None)
     tytul = "Nowa osoba z dostępem"
     if request.method == "POST":
-        # TODO(backend): utworzyć osobę (zaproszenie, grupa, przyznania).
+        if settings.NF_BAZA and form.is_valid():
+            d = form.cleaned_data
+            osoby.dodaj(d["nazwa"], d["grupa"], login=d["login"], moduly=d["moduly"], wazne_do=d["wazne_do"])
+            return _po_zapisie_dostepu(
+                request, f"Dodano: {d['nazwa']}. Login: {d['login']}. Teraz kliknij „Ustaw hasło” przy tej osobie.")
         return zapis_stub(request, form, ctx={"w_dialogu": czy_htmx(request), "wroc_url": reverse("wspolne:dostepy")}, tytul=tytul)
     return dialog(request, "wspolne/partials/form_dialog.html", {"form": form, "tytul": tytul}, tytul)
 
 
+def dostepy_haslo(request, id):
+    """Dialog: ustawienie albo zmiana hasła osoby. Zmiana wylogowuje ją na wszystkich urządzeniach."""
+    if not settings.NF_BAZA:
+        raise Http404  # bez bazy nie ma kont
+    user = albo_404(osoby.uzytkownik(id))
+    form = HasloForm(request.POST if request.method == "POST" else None, user=user)
+    tytul = f"Hasło: {user.first_name}"
+    if request.method == "POST" and form.is_valid():
+        user.set_password(form.cleaned_data["haslo"])
+        user.save(update_fields=["password"])
+        return _po_zapisie_dostepu(request, f"Ustawiono hasło: {user.first_name}. Login: {user.get_username()}.")
+    if request.method == "POST":
+        return fragment(request, "wspolne/partials/formularz.html", {"form": form, "przycisk": "Ustaw hasło"}, tytul)
+    return dialog(request, "wspolne/partials/form_dialog.html",
+                  {"form": form, "tytul": tytul, "przycisk": "Ustaw hasło"}, tytul)
+
+
 def dostepy_usun(request, id):
     """Dialog: usunięcie osoby (potwierdzenie, POST zwraca komunikat zapisu)."""
-    o = albo_404(mock.get_osoba(id))
+    o = albo_404(osoby.znajdz(id))
     if request.method == "POST":
-        # TODO(backend): usunąć osobę i jej przyznania.
+        if settings.NF_BAZA:
+            osoby.usun(o.id)
+            return _po_zapisie_dostepu(request, f"Usunięto: {o.nazwa}. Ta osoba jest już wylogowana.")
         return fragment(request, "wspolne/partials/zapis_wynik.html",
                         {"komunikat": KOMUNIKAT_ZAPISU, "w_dialogu": czy_htmx(request),
                          "wroc_url": reverse("wspolne:dostepy")}, "Usuń osobę")

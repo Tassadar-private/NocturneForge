@@ -88,7 +88,7 @@ Kontekst: liczby {moduly, adresy, testy (None, gdy brak katalogu tests/), szablo
     <li><strong>Linki z tokenem.</strong> Lista prezentów dla gości działa przez podpisane, wygasające tokeny,
       z <code>Referrer-Policy: no-referrer</code>, żeby token nie wyciekł do sklepów.</li>
     <li><strong>Hasła i sesje.</strong> Hasła tylko jako hash (PBKDF2), nowa sesja po zalogowaniu, wylogowanie wyłącznie przez POST,
-      ochrona CSRF w każdym formularzu i żądaniu HTMX. Limit prób logowania (django-axes) — w backendzie.</li>
+      ochrona CSRF w każdym formularzu i żądaniu HTMX. Limit prób logowania (django-axes).</li>
     <li><strong>Bez indeksowania.</strong> <code>noindex</code> na każdej stronie i <code>robots.txt</code> blokujący roboty.</li>
   </ul>
 </section>
@@ -116,8 +116,8 @@ Kontekst: liczby {moduly, adresy, testy (None, gdy brak katalogu tests/), szablo
 
 <section class="sekcja" id="status" aria-labelledby="h-status">
   <h2 id="h-status">Stan prac</h2>
-  <p>Frontend wszystkich modułów jest gotowy i działa na danych przykładowych. Kolejny etap to backend:
-    modele i migracje, konta Django z grupami, API w FastAPI oraz integracje. Kontrakt między warstwami jest spisany
+  <p>Frontend wszystkich modułów jest gotowy i działa na danych przykładowych. Gotowe są też konta Django
+    z grupami i przydziałami modułów oraz wspólne kategorie, kontakty i lokalizacje w PostgreSQL. Kolejny etap to modele i migracje modułów, API w FastAPI oraz integracje. Kontrakt między warstwami jest spisany
     dla każdego modułu: funkcje do zastąpienia, kształt danych i pola formularzy.</p>
 </section>
 {% endblock %}

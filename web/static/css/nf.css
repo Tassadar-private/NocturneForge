@@ -205,6 +205,7 @@ table.tabela { width: 100%; border-collapse: collapse; background: var(--pow); }
 .lista > li { padding: .65rem 0; border-bottom: 1px solid var(--pow-3); display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; justify-content: space-between; }
 .lista > li:last-child { border-bottom: 0; }
 .lista__glowne { flex: 1 1 14rem; }
+.lista--zwarta .lista__glowne { flex-basis: 6rem; }
 .lista__meta { color: var(--tekst-2); font-size: .9rem; }
 .lista-def { display: grid; gap: .35rem 1rem; margin: .5rem 0; }
 .lista-def > div { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1rem; padding: .25rem 0; border-bottom: 1px dashed var(--pow-3); }
@@ -315,6 +316,9 @@ summary { cursor: pointer; font-weight: 700; padding: .25rem 0; }
 .drzewo { padding-left: 0; }
 .drzewo li { padding: .15rem 0; }
 .drzewo ul { border-left: 1px dashed var(--obr); margin-left: .4rem; }
+.drzewo__akcje { display: inline-flex; flex-wrap: wrap; gap: 0 .9rem; margin-left: .6rem; font-size: .85rem; }
+.drzewo__akcje a { padding: .3rem 0; }
+.kat-kropka { display: inline-block; width: .8rem; height: .8rem; margin-right: .3rem; border-radius: 50%; background: var(--kat, var(--szary)); }
 .slupki { display: grid; gap: .4rem; }
 .slupek { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .6rem; align-items: center; font-size: .92rem; }
 .slupek__pasek { height: .7rem; border-radius: 99px; background: var(--pow-3); overflow: hidden; }
@@ -569,11 +573,11 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, var(--akcent-2)
   .plaster--pelny .heks__nazwa { font-size: .85rem; }
 }
 
-/* Przycisk powrotu na start (każda strona poza startem) */
+/* Przycisk powrotu na start: w nagłówku, obok logo (każda strona poza startem) */
 .wroc-start {
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; gap: .5rem;
-  margin: 0 0 1rem; padding: .45rem 1.25rem .45rem 1rem;
+  flex: none; padding: .45rem 1.25rem .45rem 1rem;
   color: var(--akcent-ciemny); font-weight: 700; text-decoration: none; letter-spacing: .02em;
 }
 .wroc-start::before {
@@ -583,6 +587,11 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, var(--akcent-2)
 }
 .wroc-start:hover::before { background: linear-gradient(180deg, var(--zar-2), var(--zar)); }
 .wroc-start__ikona { width: 1.05rem; height: 1.05rem; }
+/* Telefon: gdy w nagłówku jest „Start”, z logo zostaje sam znak, żeby wszystko zmieściło się w jednym rzędzie. */
+@media (max-width: 30rem) {
+  .naglowek:has(.wroc-start) { gap: .6rem; }
+  .naglowek:has(.wroc-start) .logo__tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* =====================================================================
    Szuflada logowania — szafirowy granat ze złotem, przechodzący
@@ -687,19 +696,18 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, var(--akcent-2)
 .podglad-roli select { width: 100%; margin: .3rem 0 .6rem; background: var(--szafir-pole); border-color: var(--szafir-ramka); color: var(--tekst); }
 
 /* =====================================================================
-   Szuflada agentów — lustro szuflady logowania: uchwyt w lewym dolnym
+   Szuflada agentów — lustro szuflady logowania: uchwyt w prawym dolnym
    rogu, panel wysuwa się z lewej. Barwy motywu: zieleń i żar.
    Kontrasty: --tekst na #0f2618 14.6:1, --akcent na --pow 10.2:1,
    --zar-2 (tytuł) na #0f2618 10.1:1, obwódka uchwytu --zar na --pow 6.3:1.
    ===================================================================== */
-/* Stos w lewym dolnym rogu: „Start” nad uchwytem „Stan agentów”. */
+/* Stos w prawym dolnym rogu: uchwyty „Stan agentów” i „Plan budowy”. */
 .dolne-akcje {
   position: fixed; z-index: 40;
-  left: calc(.75rem + env(safe-area-inset-left));
+  right: calc(.75rem + env(safe-area-inset-right));
   bottom: calc(.75rem + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .5rem;
 }
-.dolne-akcje .wroc-start { margin: 0; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
 .uchwyt-agentow {
   display: inline-flex; align-items: center; gap: .4rem;
   padding: .35rem .7rem .35rem .5rem; text-decoration: none;

@@ -11,13 +11,13 @@ from django.contrib.auth.hashers import make_password
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
-from tests.pomocnicze import HX
+from tests.pomocnicze import BEZ_BAZY, HX
 
 HASLO = "Testowe-Haslo-42"
 SZYBKI_HASH = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
-@override_settings(PASSWORD_HASHERS=SZYBKI_HASH, NF_PODGLAD_ROLI=False)
+@override_settings(PASSWORD_HASHERS=SZYBKI_HASH, NF_PODGLAD_ROLI=False, **BEZ_BAZY)
 class KontoWlascicielaTest(SimpleTestCase):
     def setUp(self):
         super().setUp()

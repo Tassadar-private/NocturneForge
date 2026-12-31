@@ -174,8 +174,11 @@ class WidokiTerminowTest(JakoWlascicielMixin, ZWydarzeniami):
         r = self.client.get(reverse("kalendarz:wolne"), {**q, "powtarzaj": "co_kwartal"}, **HX)
         self.assertContains(r, "45 min po ostatnim wydarzeniu")
         self.assertContains(r, "/dodaj/krok/jednodniowe/?data=2030-03-04&amp;godzina=10:45&amp;czas_trwania=60&amp;powtarzaj=co_kwartal")
-        r = self.client.get(reverse("kalendarz:wolne"), {**q, "godzina": "21:30"}, **HX)
-        self.assertContains(r, "Szukamy między 08:00 a 22:00")
+        for godzina in ("07:00", "21:30"):  # poza domyślnym 8:00–22:00, ale podane wprost
+            r = self.client.get(reverse("kalendarz:wolne"), {**q, "godzina": godzina}, **HX)
+            self.assertContains(r, "Wybrana godzina jest wolna")
+        r = self.client.get(reverse("kalendarz:wolne"), {**q, "godzina": "23:30"}, **HX)
+        self.assertContains(r, "nie zmieści się tego dnia")
 
     def test_formularz_z_adresu(self):
         r = self.client.get(reverse("kalendarz:dodaj_rodzaj", args=["okresowe"]),
@@ -202,14 +205,24 @@ class KrokPoKrokuTest(JakoWlascicielMixin, ZWydarzeniami):
     def zapisz(self, opcja):
         return self.client.post(opcja["url"], dict(opcja["pola"]), **HX)
 
-    def test_pierwszy_ekran_to_tylko_wybor(self):
+    def test_lista_rozwijana_steruje_polami(self):
         for nazwa in ("kalendarz:dodaj", "kalendarz:wolne"):
-            r = self.client.get(reverse(nazwa))
-            self.assertContains(r, "Jednodniowe")
-            self.assertContains(r, "Dłuższe")
-            self.assertNotContains(r, 'name="czas_trwania"')
-            self.assertNotContains(r, 'name="ile_dni"')
-        self.assertContains(self.client.get(reverse("kalendarz:dodaj") + f"?dzien={PN}"), f"/dodaj/krok/dluzsze/?dzien={PN}")
+            for typ, sa, brak in (("", [], ["czas_trwania", "data_do"]), ("jednodniowe", ["czas_trwania"], ["data_do"]),
+                                  ("dluzsze", ["data_od", "data_do"], ["czas_trwania"])):
+                for hx in ({}, HX):
+                    with self.subTest(nazwa=nazwa, typ=typ, hx=bool(hx)):
+                        r = self.client.get(reverse(nazwa), {"typ": typ}, **hx)
+                        for pole in sa:
+                            self.assertContains(r, f'name="{pole}"')
+                        for pole in brak:
+                            self.assertNotContains(r, f'name="{pole}"')
+                        if not hx:
+                            self.assertContains(r, ">Kilkudniowe</option>")
+                            self.assertEqual(r.context["typ"], typ)
+
+    def test_zmiana_rodzaju_zachowuje_nazwe_i_dzien(self):
+        r = self.client.get(reverse("kalendarz:dodaj"), {"typ": "dluzsze", "tytul": "Narty", "data": f"{PN}"}, **HX)
+        self.assertEqual((r.context["form"]["tytul"].value(), r.context["form"]["data_od"].value()), ("Narty", f"{PN}"))
 
     def test_pytania_zalezne_od_typu(self):
         j = self.client.get(reverse("kalendarz:krok", args=["jednodniowe"]), {"dzien": f"{PN}"})
@@ -259,11 +272,18 @@ class KrokPoKrokuTest(JakoWlascicielMixin, ZWydarzeniami):
         self.assertContains(self.zapisz(p), "Zapis niezaimplementowany")
         self.assertContains(self.zapisz(r.context["moj"]), "Zapis mimo konfliktu")
 
-    def test_wolne_dluzsze_najmniej_kolizji(self):
+    def wolne_dluzsze(self, od, do):
+        return self.client.get(reverse("kalendarz:wolne"), {"typ": "dluzsze", "szukaj": "1", "data_od": od, "data_do": do}, **HX)
+
+    def test_wolne_dluzsze(self):
         self.ustaw(*[wyd(f"x{i}", dt(PN + timedelta(i), 9), dt(PN + timedelta(i), 10)) for i in range(0, 90, 2)])
-        r = self.client.get(reverse("kalendarz:wolne"), {"typ": "dluzsze", "od": f"{PN}", "ile_dni": "3"}, **HX)
-        self.assertEqual([len(o["kolizje"]) for o in r.context["okresy"]], [1] * 5)
+        r = self.wolne_dluzsze("2030-03-04", "2030-03-06")
+        self.assertContains(r, "W tych dniach masz już plany")
+        self.assertEqual([len(o["kolizje"]) for o in r.context["okresy"]], [2] + [1] * 5)
         self.assertContains(r, "/dodaj/krok/dluzsze/?data_od=2030-03-05&amp;data_do=2030-03-07")
+        self.ustaw()
+        self.assertContains(self.wolne_dluzsze("2030-03-04", "2030-03-06"), "Te dni są wolne")
+        self.assertContains(self.wolne_dluzsze("2030-03-04", ""), "To pole jest wymagane")
 
     def test_zrozumiale_bledy(self):
         self.assertContains(self.jednodniowe(data="2020-01-01"), "Ten dzień już minął")

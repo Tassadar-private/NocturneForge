@@ -1,4 +1,4 @@
-"""Wspólna baza testów stron (bez bazy danych).
+"""Wspólna baza testów stron. Działa bez bazy i z bazą (settings.NF_BAZA).
 
 Uruchamianie z katalogu głównego (PowerShell):
     $env:PYTHONPATH="web;."; $env:DJANGO_SETTINGS_MODULE="config.settings"; $env:DJANGO_DEBUG="1"
@@ -12,6 +12,14 @@ from django.test import SimpleTestCase, override_settings  # noqa: F401  (podkla
 from django.urls import reverse
 
 HX = {"HTTP_HX_REQUEST": "true"}
+
+# Testy stron sprawdzają tryb bez bazy (przykładowe osoby z mock.py) także wtedy, gdy baza jest
+# skonfigurowana. Prawdziwe konta testuje tests/wspolne/test_konta_baza.py.
+BEZ_BAZY = {
+    "NF_BAZA": False,
+    "NF_PODGLAD_TYLKO_WLASCICIEL": False,
+    "SESSION_ENGINE": "django.contrib.sessions.backends.signed_cookies",
+}
 
 
 def adres(spec) -> str:
@@ -39,7 +47,7 @@ class JakoWlascicielMixin:
 
     def setUp(self):
         super().setUp()
-        self.enterContext(override_settings(NF_PODGLAD_ROLI=True))
+        self.enterContext(override_settings(NF_PODGLAD_ROLI=True, **BEZ_BAZY))
         ustaw_role(self.client, self.rola_testu)
 
 

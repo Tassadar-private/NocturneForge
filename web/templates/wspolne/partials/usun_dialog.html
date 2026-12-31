@@ -1,0 +1,10 @@
+{% comment %}Potwierdzenie usunięcia rekordu. Kontekst: tytul, tresc, blokada (powód, dla którego nie można), w_dialogu.{% endcomment %}
+{% include "wspolne/partials/dialog_naglowek.html" %}
+<form id="usun" method="post" action="{{ request.path }}" hx-post="{{ request.path }}" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  {% if blokada %}<p class="komunikat komunikat--warning">{{ blokada }}</p>{% else %}<p>{{ tresc }}</p>{% endif %}
+  <div class="akcje">
+    {% if not blokada %}<button type="submit" class="przycisk przycisk--niebezpieczny">Usuń</button>{% endif %}
+    {% if w_dialogu %}<button type="button" class="przycisk przycisk--drugorzedny" data-nf-zamknij>{% if blokada %}Zamknij{% else %}Anuluj{% endif %}</button>{% endif %}
+  </div>
+</form>

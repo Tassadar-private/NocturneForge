@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from django.http import Http404
+from django.conf import settings
+from django.contrib import messages
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 
 KOMUNIKAT_ZAPISU = "Zapis niezaimplementowany (backend)"
@@ -96,6 +98,42 @@ def zapis_stub(
         )
         return fragment(request, "wspolne/partials/zapis_wynik.html", ctx, tytul or "Zapis")
     return fragment(request, partial_formularza, ctx, tytul or "Formularz")
+
+
+def po_zapisie(request, tekst: str, cel: str):
+    """Po prawdziwym zapisie: komunikat i przejście na adres `cel` (HTMX: HX-Redirect)."""
+    messages.success(request, tekst)
+    if czy_htmx(request):
+        odp = HttpResponse(status=200)
+        odp["HX-Redirect"] = cel
+        return odp
+    return HttpResponseRedirect(cel)
+
+
+def formularz_w_dialogu(request, form, tytul: str, *, zapisz=None, cel: str = ""):
+    """GET: okno z formularzem. POST z bazą: zapisz(cleaned_data) zwraca komunikat, potem przejście na `cel`.
+    POST bez bazy albo bez `zapisz`: atrapa zapisu. Błędy: ten sam formularz z komunikatami."""
+    if request.method != "POST":
+        return dialog(request, "wspolne/partials/form_dialog.html", {"form": form, "tytul": tytul}, tytul)
+    if zapisz and settings.NF_BAZA and form.is_valid():
+        return po_zapisie(request, zapisz(form.cleaned_data), cel)
+    return zapis_stub(request, form, ctx={"w_dialogu": czy_htmx(request)}, tytul=tytul)
+
+
+def usuwanie_w_dialogu(request, obiekt, tytul: str, tresc: str, *, cel: str, blokada: str = ""):
+    """GET: pytanie o potwierdzenie. POST: usuwa rekord z bazy. Niepusta `blokada` mówi, dlaczego nie można."""
+    if request.method == "POST" and not blokada:
+        nazwa = str(obiekt)
+        obiekt.delete()
+        return po_zapisie(request, f"Usunięto: {nazwa}.", cel)
+    return dialog(request, "wspolne/partials/usun_dialog.html",
+                  {"tytul": tytul, "tresc": tresc, "blokada": blokada}, tytul)
+
+
+def tylko_z_baza() -> None:
+    """404 bez bazy: przykładowych danych nie da się zmienić ani usunąć."""
+    if not settings.NF_BAZA:
+        raise Http404
 
 
 def albo_404(obiekt):

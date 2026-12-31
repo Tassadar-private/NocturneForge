@@ -2,10 +2,10 @@
 {% block title %}Sprawdź i zapisz{% endblock %}
 {% block content %}
 {% comment %}
-Krok 3. Kontekst: typ, nazwa_typu, tytul, kolizje [Konflikt], moj / propozycja (views._opcja | None), regula, zmien_url
+Krok 2. Kontekst: typ, tytul, kolizje [Konflikt], moj / propozycja (views._opcja | None), regula, zmien_url
 TODO(backend): zapis przez dodaj_rodzaj (save_event)
 {% endcomment %}
-{% include "kalendarz/partials/kroki.html" with krok=3 %}
+{% include "kalendarz/partials/kroki.html" with krok=2 %}
 {% if not kolizje %}
   <h1>Ten termin jest wolny</h1>
   <section class="karta kal-wynik kal-wynik--ok" aria-label="Termin">

@@ -2,26 +2,11 @@
 {% block title %}Wolne terminy{% endblock %}
 {% block content %}
 {% comment %}
-Wolne terminy: wybór typu → pytania → lista → krok 2 dodawania z wpisanym terminem. Kontekst bez typu: pusty.
-TODO(backend): kalendarz.mock.find_free_slots(...), propose_slot(...), find_free_ranges(...)
+Lista rozwijana → pola wybranego rodzaju → wynik, wszystko na jednej stronie.
+TODO(backend): kalendarz.mock.find_free_slots(...), propose_slot(...), check_conflicts(...), find_free_ranges(...)
 {% endcomment %}
-{% if not typ %}
-  {% include "kalendarz/partials/wybor_typu.html" with pytanie="Na jakie wydarzenie szukasz terminu?" url_jednodniowe="?typ=jednodniowe" url_dluzsze="?typ=dluzsze" %}
-{% else %}
-  <h1>Wolny termin: {{ nazwa_typu|lower }}</h1>
-  <p><a href="{% url 'kalendarz:wolne' %}">← Zmień rodzaj</a></p>
-  <form class="formularz kal-pytania" method="get" action="{% url 'kalendarz:wolne' %}" novalidate
-        hx-get="{% url 'kalendarz:wolne' %}" hx-target="#sloty" hx-swap="outerHTML" hx-push-url="true">
-    <input type="hidden" name="typ" value="{{ typ }}">
-    {% include "kalendarz/partials/pytania.html" with pola=form.glowne_pola %}
-    {% if typ == "jednodniowe" %}
-      <details class="kal-wiecej"{% if form.dodatkowe_z_bledem %} open{% endif %}>
-        <summary>Więcej opcji</summary>
-        {% include "kalendarz/partials/pytania.html" with pola=form.dodatkowe_pola %}
-      </details>
-    {% endif %}
-    <div class="akcje"><button class="przycisk" type="submit">Pokaż wolne terminy</button></div>
-  </form>
-  {% include "kalendarz/partials/sloty.html" %}
-{% endif %}
+<h1>Wolne terminy</h1>
+{% url 'kalendarz:wolne' as adres_wolne %}
+{% include "kalendarz/partials/wybor_typu.html" with adres=adres_wolne %}
+{% include "kalendarz/partials/pytania_wolne.html" %}
 {% endblock %}

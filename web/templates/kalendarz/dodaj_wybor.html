@@ -1,10 +1,12 @@
 {% extends "kalendarz/base.html" %}
 {% block title %}Dodaj wydarzenie{% endblock %}
 {% block content %}
-{% comment %}Krok 1. Kontekst: parametry ("?dzien=RRRR-MM-DD" | ""){% endcomment %}
+{% comment %}Krok 1: lista rozwijana i pola. Kontekst: typ, typy, dzien, form{% endcomment %}
 {% include "kalendarz/partials/kroki.html" with krok=1 %}
-{% url 'kalendarz:krok' 'jednodniowe' as url_j %}{% url 'kalendarz:krok' 'dluzsze' as url_d %}
-{% include "kalendarz/partials/wybor_typu.html" with pytanie="Jakie wydarzenie chcesz dodać?" url_jednodniowe=url_j|add:parametry url_dluzsze=url_d|add:parametry %}
+<h1>Dodaj wydarzenie</h1>
+{% url 'kalendarz:dodaj' as adres_dodaj %}
+{% include "kalendarz/partials/wybor_typu.html" with adres=adres_dodaj %}
+{% include "kalendarz/partials/pytania_dodaj.html" %}
 <details class="kal-wiecej">
   <summary>Inne sposoby dodania</summary>
   <ul>

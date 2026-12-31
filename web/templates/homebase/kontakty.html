@@ -1,17 +1,39 @@
 {% extends "homebase/base.html" %}
-{% block title %}Kontakty: serwis i administracja{% endblock %}
+{% block title %}Kontakty{% endblock %}
 {% block content %}
-{% comment %}Kontekst: kontakty [Kontakt]. W liście tylko skrócone dane. TODO(backend): homebase.mock.get_service_contacts(){% endcomment %}
+{% comment %}Kontekst: kontakty [Kontakt] z wspolne.services.get_contacts(), role {kod: nazwa}, rola (filtr), z_baza.
+W liście tylko skrócone dane; pełne są w oknie „Otwórz”.{% endcomment %}
 <div class="naglowek-sekcji">
   <h1>Kontakty</h1>
   <a class="przycisk" href="{% url 'homebase:kontakty_dodaj' %}" hx-get="{% url 'homebase:kontakty_dodaj' %}" hx-target="#nf-dialog-body" hx-swap="innerHTML">+ Dodaj kontakt</a>
 </div>
-<ul class="lista karta">
+<form class="pasek-narzedzi" method="get" action="{% url 'homebase:kontakty' %}">
+  <label for="f-rola">Pokaż</label>
+  <select id="f-rola" name="rola" style="max-width:14rem" hx-get="{% url 'homebase:kontakty' %}" hx-trigger="change"
+          hx-target="#kontakty-lista" hx-select="#kontakty-lista" hx-swap="outerHTML" hx-push-url="true">
+    <option value="">wszystkie</option>
+    {% for kod, nazwa in role.items %}<option value="{{ kod }}"{% if kod == rola %} selected{% endif %}>{{ nazwa }}</option>{% endfor %}
+  </select>
+  <noscript><button class="przycisk przycisk--maly" type="submit">Filtruj</button></noscript>
+</form>
+<div class="karta" id="kontakty-lista">
+<ul class="lista">
   {% for k in kontakty %}
     <li>
-      <span class="lista__glowne"><strong>{{ k|osoba_skrot }}</strong> <span class="etykieta">{{ k.rola }}</span></span>
+      <span class="lista__glowne"><strong>{{ k|osoba_skrot }}</strong> <span class="etykieta">{{ role|get_item:k.rola|default:k.rola }}</span></span>
       <span class="lista__meta">tel. {{ k.telefon|maskuj }}</span>
+      {% if z_baza %}
+        <span class="flex">
+          {% url 'homebase:kontakty_edytuj' k.id as url %}
+          {% include "wspolne/partials/przycisk_okna.html" with tekst="Otwórz" opis="Otwórz: "|add:k.imie %}
+          {% url 'homebase:kontakty_usun' k.id as url %}
+          {% include "wspolne/partials/przycisk_okna.html" with tekst="Usuń" opis="Usuń: "|add:k.imie %}
+        </span>
+      {% endif %}
     </li>
+  {% empty %}
+    <li class="puste">{% if rola %}Brak kontaktów z tą rolą.{% else %}Nie ma jeszcze żadnych kontaktów.{% endif %}</li>
   {% endfor %}
 </ul>
+</div>
 {% endblock %}

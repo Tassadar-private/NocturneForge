@@ -62,7 +62,7 @@ def _s(nazwa: str, *kroki: tuple[str, str]) -> Sekcja:
 
 ETAP_0 = [
     _s("Baza danych",
-       ("etap0.docker", "Docker Desktop zainstalowany i uruchomiony"),
+       ("etap0.docker", "Docker zainstalowany i uruchomiony"),
        ("etap0.compose", "docker/compose.dev.yml: PostgreSQL z rozszerzeniem pgvector"),
        ("etap0.zmienne", "Zmienne środowiskowe bazy (DB_*) lokalnie, bez .env w repo"),
        ("etap0.polaczenie", "Django łączy się z bazą (manage.py check --database default)"),

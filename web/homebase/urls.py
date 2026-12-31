@@ -16,6 +16,10 @@ urlpatterns = [
     path("smart/", views.smart, name="smart"),
     path("kontakty/", views.kontakty, name="kontakty"),
     path("kontakty/dodaj/", views.kontakty_dodaj, name="kontakty_dodaj"),
+    path("kontakty/<int:id>/edytuj/", views.kontakty_edytuj, name="kontakty_edytuj"),
+    path("kontakty/<int:id>/usun/", views.kontakty_usun, name="kontakty_usun"),
     path("pokoje/", views.pokoje, name="pokoje"),
     path("pokoje/dodaj/", views.pokoje_dodaj, name="pokoje_dodaj"),
+    path("pokoje/<int:id>/edytuj/", views.pokoje_edytuj, name="pokoje_edytuj"),
+    path("pokoje/<int:id>/usun/", views.pokoje_usun, name="pokoje_usun"),
 ]

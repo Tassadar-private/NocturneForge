@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Kategorie{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/kalendarz.css' %}?v=8">{% endblock %}
+{% block content %}
+{% comment %}Kontekst: moduly_kategorii [(modul, nazwa modułu, [Kategoria])], z_baza (bez bazy lista jest przykładowa).{% endcomment %}
+<div class="naglowek-strony">
+  <h1>Kategorie</h1>
+  <p>Każdy moduł ma własną listę. {% if z_baza %}Moduł zacznie z niej korzystać, gdy jego dane trafią do bazy.{% endif %}</p>
+</div>
+<div class="siatka siatka--2">
+  {% for modul, nazwa, kategorie in moduly_kategorii %}
+    <section class="karta" aria-labelledby="kat-{{ modul }}">
+      <div class="flex miedzy">
+        <h2 id="kat-{{ modul }}" class="bez-marginesu">{{ nazwa }}</h2>
+        {% url 'wspolne:kategorie_dodaj' as url_dodaj %}
+        {% with url=url_dodaj|add:'?modul='|add:modul opis='Dodaj kategorię: '|add:nazwa %}
+          {% include "wspolne/partials/przycisk_okna.html" with tekst="+ Dodaj" glowny=True %}
+        {% endwith %}
+      </div>
+      <ul class="lista lista--zwarta">
+        {% for k in kategorie %}
+          <li>
+            <span class="lista__glowne"><span class="kat-kropka kat--{{ k.kolor }}" aria-hidden="true"></span> {{ k.nazwa }}</span>
+            {% if z_baza %}
+              <span class="flex">
+                {% url 'wspolne:kategorie_edytuj' k.id as url %}
+                {% include "wspolne/partials/przycisk_okna.html" with tekst="Zmień" opis="Zmień: "|add:k.nazwa %}
+                {% url 'wspolne:kategorie_usun' k.id as url %}
+                {% include "wspolne/partials/przycisk_okna.html" with tekst="Usuń" opis="Usuń: "|add:k.nazwa %}
+              </span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="puste">Brak kategorii.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

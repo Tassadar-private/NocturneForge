@@ -1,0 +1,25 @@
+# Baza na laptopa: PostgreSQL 18 z pgvector. Uruchamia ją skrypty/baza.sh.
+# Port jest otwarty tylko dla tego komputera (127.0.0.1). Hasło pochodzi z lokalne/baza.env.
+name: nocturneforge-dev
+
+services:
+  baza:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?uruchom przez skrypty/baza.sh}
+      POSTGRES_USER: ${DB_USER:?uruchom przez skrypty/baza.sh}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?uruchom przez skrypty/baza.sh}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - dane:/var/lib/postgresql  # od PostgreSQL 18 katalog nadrzędny, nie .../data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dane:

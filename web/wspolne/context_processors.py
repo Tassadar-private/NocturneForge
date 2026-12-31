@@ -1,6 +1,4 @@
-from django.conf import settings
-
-from . import dostep, konto, mock
+from . import dostep, osoby
 from .forms import LogowanieForm, PodgladRoliForm
 from .nav import MODULY, MODULY_PO_APP
 
@@ -20,18 +18,18 @@ def nawigacja(request):
         "jest_wlascicielem": rola == dostep.WLASCICIEL,
         # Pusty formularz do szuflady logowania w base.html.
         "logowanie_form": LogowanieForm(initial={"next": request.get_full_path()}),
-        "zalogowany_jako": konto.zalogowany(request),
+        "zalogowany_jako": dostep.zalogowany(request),
         # Szuflada „Stan agentów” tylko dla właściciela.
         "pokaz_agentow": rola == dostep.WLASCICIEL,
         # Etykieta „Widoczne dla …” w nagłówku ekranów, które mają wersję gościa.
         "etykieta_widocznosci": dostep.etykieta_widocznosci(widok) if rola == dostep.WLASCICIEL else "",
-        "podglad_roli": bool(getattr(settings, "NF_PODGLAD_ROLI", False)),
+        "podglad_roli": dostep.podglad_dozwolony(request),
     }
     if ctx["podglad_roli"]:
         o = dostep.osoba(request)
         ctx["podglad_form"] = PodgladRoliForm(
             initial={"widok": f"gosc:{o.id}" if o else rola, "next": request.get_full_path()},
-            osoby=mock.get_osoby_z_dostepem(),
+            osoby=osoby.wszystkie(),
             auto_id="podglad-%s",
         )
     return ctx

@@ -1,6 +1,10 @@
 """Bazowe elementy formularzy NocturneForge."""
 
 from django import forms
+from django.conf import settings
+
+from .mock import GRUPY_GOSCI
+from .models import Kategoria
 
 
 class NFForm(forms.Form):
@@ -70,8 +74,8 @@ class SzukajForm(NFForm):
 
 
 class LogowanieForm(NFForm):
-    """Logowanie na lokalne konto (wspolne/konto.py). Hasło nigdy nie wraca do szablonu
-    (render_value=False). TODO(backend): konta Django + limit prób."""
+    """Logowanie: konta Django (z bazą) albo lokalne konto (bez bazy).
+    Hasło nigdy nie wraca do szablonu (render_value=False)."""
 
     login = forms.CharField(
         label="Login lub e-mail", max_length=150,
@@ -99,7 +103,7 @@ class PodgladRoliForm(forms.Form):
         wybory = [("wlasciciel", "Właściciel")]
         for o in osoby:
             dop = " — dostęp wygasł" if o.wygasla else ""
-            wybory.append((f"gosc:{o.id}", f"Gość: {o.nazwa} ({o.grupa}){dop}"))
+            wybory.append((f"gosc:{o.id}", f"Gość: {o.nazwa} ({o.grupa_nazwa}){dop}"))
         wybory += [("gosc", "Gość bez przyznanych modułów"), ("anonim", "Anonim (niezalogowany)")]
         self.fields["widok"].choices = wybory
 
@@ -108,7 +112,12 @@ class OsobaForm(NFForm):
     """Dodanie osoby z dostępem (dialog na ekranie „Dostępy”)."""
 
     nazwa = forms.CharField(label="Imię lub nick", max_length=80)
-    grupa = forms.ChoiceField(label="Grupa", choices=[("rodzina", "rodzina"), ("znajomi", "znajomi")])
+    grupa = forms.ChoiceField(label="Grupa", choices=list(GRUPY_GOSCI.items()))
+    login = forms.CharField(
+        label="Login", required=False, max_length=150,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "none", "spellcheck": "false"}),
+        help_text="Puste = utworzę go z imienia. Hasło ustawisz w następnym kroku.",
+    )
     moduly = forms.MultipleChoiceField(
         label="Dodatkowe moduły", required=False, widget=forms.CheckboxSelectMultiple,
         help_text="Tylko moduły z gotowym widokiem gościa. Prezenty i Kalendarz każdy gość widzi zawsze.",
@@ -118,6 +127,8 @@ class OsobaForm(NFForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not settings.NF_BAZA:
+            del self.fields["login"]  # bez bazy nie ma kont
         from .dostep import DO_PRZYZNANIA
         from .nav import MODULY_PO_APP
 
@@ -125,6 +136,21 @@ class OsobaForm(NFForm):
             ((app, MODULY_PO_APP[app].nazwa) for app in DO_PRZYZNANIA if app in MODULY_PO_APP),
             key=lambda w: w[1],
         )
+
+    def clean_nazwa(self):
+        return self.cleaned_data["nazwa"].strip()
+
+    def clean(self):
+        dane = super().clean()
+        if "login" in self.fields and dane.get("nazwa") and "login" not in self.errors:
+            from . import osoby
+
+            login = (dane.get("login") or "").strip().lower() or osoby.login_z_nazwy(dane["nazwa"])
+            blad = osoby.blad_loginu(login)
+            if blad:
+                self.add_error("login", blad)
+            dane["login"] = login
+        return dane
 
 
 class PrzyznaniaForm(OsobaForm):
@@ -134,3 +160,61 @@ class PrzyznaniaForm(OsobaForm):
         super().__init__(*args, **kwargs)
         del self.fields["nazwa"]
         del self.fields["grupa"]
+        self.fields.pop("login", None)
+
+
+class HasloForm(NFForm):
+    """Hasło osoby ustawiane przez właściciela (tylko z bazą). Hasło nigdy nie wraca do szablonu."""
+
+    haslo = forms.CharField(
+        label="Nowe hasło", max_length=128, strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}, render_value=False),
+        help_text="Co najmniej 8 znaków, nie same cyfry i nic oczywistego.",
+    )
+    powtorz = forms.CharField(
+        label="Powtórz hasło", max_length=128, strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}, render_value=False),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean(self):
+        from django.contrib.auth.password_validation import validate_password
+
+        dane = super().clean()
+        haslo = dane.get("haslo")
+        if haslo and dane.get("powtorz") and haslo != dane["powtorz"]:
+            self.add_error("powtorz", "Hasła nie są takie same.")
+        elif haslo:
+            try:
+                validate_password(haslo, self.user)
+            except forms.ValidationError as blad:
+                self.add_error("haslo", blad)
+        return dane
+
+
+class KategoriaForm(NFForm):
+    """Nowa albo zmieniana kategoria. Przy zmianie moduł zostaje ten sam."""
+
+    modul = forms.ChoiceField(label="Moduł", choices=list(Kategoria.MODULY.items()))
+    nazwa = forms.CharField(label="Nazwa", max_length=60)
+    kolor = forms.ChoiceField(label="Kolor", choices=list(Kategoria.KOLORY.items()))
+
+    def __init__(self, *args, kategoria=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.kategoria = kategoria
+        if kategoria:
+            del self.fields["modul"]
+
+    def clean(self):
+        from . import services
+
+        dane = super().clean()
+        modul = self.kategoria.modul if self.kategoria else dane.get("modul")
+        nazwa = dane.get("nazwa", "").casefold()
+        if modul and any(k.nazwa.casefold() == nazwa and k.id != getattr(self.kategoria, "id", None)
+                         for k in services.get_categories(modul)):
+            self.add_error("nazwa", "Taka kategoria już jest w tym module.")
+        return dane

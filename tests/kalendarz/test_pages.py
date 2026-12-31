@@ -32,7 +32,7 @@ class KalendarzStronyTest(StronyMixin, SimpleTestCase):
             ("kalendarz:krok", ["jednodniowe"], "?sprawdz=1"),
             ("kalendarz:krok", ["dluzsze"], "?sprawdz=1&tytul=Wyjazd&data_od=2030-03-04&data_do=2030-03-06"),
             ("kalendarz:wolne", [], "?typ=jednodniowe"),
-            ("kalendarz:wolne", [], "?typ=dluzsze&od=2030-03-04&ile_dni=3"),
+            ("kalendarz:wolne", [], "?typ=dluzsze&szukaj=1&data_od=2030-03-04&data_do=2030-03-06"),
             ("kalendarz:dodaj_rodzaj", ["kilkugodzinne"]),
             ("kalendarz:dodaj_rodzaj", ["okresowe"]),
             ("kalendarz:dodaj_rodzaj", ["kilkudniowe"]),
@@ -59,6 +59,9 @@ class KalendarzStronyTest(StronyMixin, SimpleTestCase):
         return [
             ("kalendarz:index", [], f"?od={_pn() + timedelta(days=7):%Y-%m-%d}"),
             ("kalendarz:miesiac", [], "?m=2027-01"),
+            ("kalendarz:dodaj", [], "?typ=jednodniowe"),
+            ("kalendarz:wolne", [], "?typ=dluzsze"),
+            ("kalendarz:wolne", [], "?typ="),
             ("kalendarz:wydarzenie", ["e1"]),
             ("kalendarz:wydarzenie", [_trening_id()]),
             ("kalendarz:wybierz", [], f"?akcja=przesun&od={_pn() - timedelta(days=7):%Y-%m-%d}"),

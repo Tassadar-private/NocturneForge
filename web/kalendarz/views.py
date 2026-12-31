@@ -256,28 +256,38 @@ def jak_dzialac(request):
 
 # ------------------------------------------------------------------ dodawanie
 
+def _pytania(request, typ, form=None) -> dict:
+    """Lista rozwijana z rodzajem i pola wybranego rodzaju. Bez wyboru: sama lista."""
+    ctx = {"typ": typ, "typy": f.TYPY, "dzien": _data(request.GET.get("dzien"), None)}
+    if typ in f.KROKI:
+        form_cls = f.KROKI[typ]
+        # Zmiana rodzaju nie gubi wpisanej nazwy ani dnia.
+        dzien = request.GET.get("dzien") or request.GET.get("data") or request.GET.get("data_od")
+        init = {"data": dzien, "data_od": dzien} if _data(dzien, None) else {}
+        init.update({k: v for k, v in request.GET.items() if v and k in form_cls.base_fields})
+        ctx["form"] = form or form_cls(initial=init)
+    return ctx
+
+
 def dodaj(request):
-    """Krok 1: tylko jeden wybór — jednodniowe albo dłuższe. ?dzien= (z siatki tygodnia) przechodzi dalej."""
-    dzien = _data(request.GET.get("dzien"), None)
-    return render(request, "kalendarz/dodaj_wybor.html", {"parametry": f"?dzien={dzien:%Y-%m-%d}" if dzien else ""})
+    """Krok 1: lista rozwijana, a pod nią pola wybranego rodzaju (HTMX podmienia tylko pola)."""
+    return renderuj(request, "kalendarz/dodaj_wybor.html", "kalendarz/partials/pytania_dodaj.html",
+                    _pytania(request, request.GET.get("typ", "")))
 
 
 def krok(request, typ):
-    """Krok 2 (pytania dla wybranego typu) i krok 3 (?sprawdz=1: wynik i zapis).
+    """Pytania dla typu; z ?sprawdz=1 krok 2: wynik i zapis.
     Odpowiedzi są w adresie, więc „Wstecz” w przeglądarce niczego nie gubi."""
     form_cls = f.KROKI.get(typ)
     if form_cls is None:
         raise Http404("Nieznany typ wydarzenia.")
-    ctx = {"typ": typ, "nazwa_typu": f.TYPY[typ]}
     if not request.GET.get("sprawdz"):
-        dzien = request.GET.get("dzien", "")
-        init = {"data": dzien, "data_od": dzien} if _data(dzien, None) else {}
-        init.update({k: v for k, v in request.GET.items() if k in form_cls.base_fields})
-        return render(request, "kalendarz/krok_pytania.html", {**ctx, "form": form_cls(initial=init)})
+        return render(request, "kalendarz/dodaj_wybor.html", _pytania(request, typ))
+    ctx = {"typ": typ}
     form = form_cls(request.GET)
     ctx["form"] = form
     if not form.is_valid():
-        return render(request, "kalendarz/krok_pytania.html", ctx)
+        return render(request, "kalendarz/dodaj_wybor.html", _pytania(request, typ, form))
     zmien = request.GET.copy()
     zmien.pop("sprawdz")
     ctx.update(tytul=form.cleaned_data["tytul"], zmien_url=f"{request.path}?{zmien.urlencode()}")
@@ -537,25 +547,28 @@ def szukaj(request):
 
 
 def wolne(request):
-    """Wolne terminy: najpierw wybór ?typ=jednodniowe|dluzsze, potem pytania i lista terminów."""
+    """Wolne terminy: lista rozwijana ?typ=jednodniowe|dluzsze, pod nią pola, a po „Sprawdź” (?szukaj=1) wynik."""
     typ = request.GET.get("typ") or ("jednodniowe" if request.GET.get("od") else "")
-    if typ not in f.TYPY:
-        return render(request, "kalendarz/wolne.html", {})
-    dzis = timezone.localdate()
-    dane = request.GET if request.GET.get("od") else None
-    form_cls = f.WolneForm if typ == "jednodniowe" else f.WolneDluzszeForm
-    form = form_cls(dane, initial={"od": dzis})
-    ctx = {"typ": typ, "nazwa_typu": f.TYPY[typ], "form": form, "szukano": bool(dane),
-           "krok_url": reverse("kalendarz:krok", args=[typ])}
-    if dane and form.is_valid():
-        d = form.cleaned_data
-        if typ == "dluzsze":
-            # TODO(backend): kalendarz.mock.find_free_ranges(od, ile_dni)
-            ctx["okresy"] = [{"termin": t, "ostatni_dzien": timezone.localtime(t.koniec) - timedelta(seconds=1), "kolizje": k}
-                             for t, k in mock.find_free_ranges(d["od"], d["ile_dni"])]
-        else:
-            ctx.update(_wolne_jednodniowe(form, d))
-    return renderuj(request, "kalendarz/wolne.html", "kalendarz/partials/sloty.html", ctx)
+    ctx = {"typ": typ, "typy": f.TYPY}
+    szukano = "szukaj" in request.GET or "od" in request.GET
+    if typ in f.TYPY:
+        form_cls = f.WolneForm if typ == "jednodniowe" else f.WolneDluzszeForm
+        form = form_cls(request.GET if szukano else None, initial={"od": timezone.localdate()})
+        ctx.update(form=form, szukano=szukano, krok_url=reverse("kalendarz:krok", args=[typ]))
+        if szukano and form.is_valid():
+            ctx.update(_wolne_dluzsze(form) if typ == "dluzsze" else _wolne_jednodniowe(form, form.cleaned_data))
+    partial = "sloty" if szukano and "form" in ctx else "pytania_wolne"
+    return renderuj(request, "kalendarz/wolne.html", f"kalendarz/partials/{partial}.html", ctx)
+
+
+def _wolne_dluzsze(form) -> dict:
+    start, koniec = form.termin()
+    # TODO(backend): kalendarz.mock.check_conflicts(start, koniec), find_free_ranges(od, ile_dni)
+    kolizje = mock.check_conflicts(start, koniec)
+    inne = mock.find_free_ranges(start.date(), (koniec.date() - start.date()).days) if kolizje else []
+    okresy = [(mock.WolnyTermin(start, koniec), kolizje)] + [o for o in inne if len(o[1]) < len(kolizje)]
+    return {"okresy": [{"termin": t, "ostatni_dzien": timezone.localtime(t.koniec) - timedelta(seconds=1), "kolizje": k}
+                       for t, k in okresy]}
 
 
 def _wolne_jednodniowe(form, d) -> dict:

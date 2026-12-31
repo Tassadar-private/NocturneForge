@@ -264,7 +264,7 @@ def get_upcoming_reminders(limit: int = 12) -> list[Przypomnienie]:
 # Osoby z dostępem (poziomy dostępu, ekran „Dostępy”)
 # ---------------------------------------------------------------------------
 
-GRUPY_GOSCI = {"rodzina": "rodzina", "znajomi": "znajomi"}
+GRUPY_GOSCI = {"rodzina": "rodzina", "znajomi": "znajomi i inni"}
 
 
 @dataclass(frozen=True)
@@ -277,13 +277,19 @@ class Osoba:
     grupa: str  # klucz GRUPY_GOSCI
     moduly_dodatkowe: frozenset[str] = frozenset()
     wazne_do: date | None = None  # None = bezterminowo
+    login: str = ""  # tylko z bazą
+    ma_haslo: bool = True  # False = konto czeka na hasło, nie da się zalogować
+
+    @property
+    def grupa_nazwa(self) -> str:
+        return GRUPY_GOSCI.get(self.grupa, self.grupa)
 
     @property
     def wygasla(self) -> bool:
         return self.wazne_do is not None and self.wazne_do < timezone.localdate()
 
 
-# TODO(backend): osoby z grupy rodzina/znajomi + ich przyznania (moduł, data ważności).
+# Przykładowe osoby dla trybu bez bazy; z bazą: wspolne/osoby.py.
 def get_osoby_z_dostepem() -> list[Osoba]:
     dzis = timezone.localdate()
     return [

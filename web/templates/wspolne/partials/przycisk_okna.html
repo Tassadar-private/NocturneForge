@@ -1,0 +1,3 @@
+{% comment %}Przycisk otwierający okno. Kontekst: url, tekst, opis (pełna nazwa dla czytników ekranu), glowny (bool).{% endcomment %}
+<a class="przycisk przycisk--maly{% if not glowny %} przycisk--drugorzedny{% endif %}" href="{{ url }}"{% if opis %} aria-label="{{ opis }}"{% endif %}
+   hx-get="{{ url }}" hx-target="#nf-dialog-body" hx-swap="innerHTML">{{ tekst }}</a>

@@ -63,7 +63,7 @@
       if (drugi && drugi.value !== e.target.value) drugi.value = e.target.value;
     });
 
-    // Wysuwane szuflady (logowanie: prawy górny róg, agenci: lewy dolny).
+    // Wysuwane szuflady (logowanie: prawy górny róg, agenci i plan budowy: prawy dolny).
     // Uchwyt [data-nf-szuflada] wskazuje szufladę przez aria-controls; bez JS to zwykły link.
     // Otwarcie jednej zamyka drugą; Esc i klik w tło zamykają; focus wraca na uchwyt.
     var tlo = document.querySelector(".szuflada-tlo");

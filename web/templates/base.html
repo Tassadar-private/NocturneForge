@@ -10,14 +10,14 @@
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'fonts/exo2-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/cinzel-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/nf.css' %}?v=22">
+  <link rel="stylesheet" href="{% static 'css/nf.css' %}?v=25">
   {% block css %}{% endblock %}
   {% htmx_script %}
   <script src="{% static 'js/nf.js' %}?v=4" defer></script>
 </head>
 {# htmx 2.0.x: hx-headers dziedziczy się w dół drzewa, więc wystarczy na <body>. #}
 {% with nf_widok=request.resolver_match.view_name %}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if nf_widok != 'wspolne:index' or pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem %} class="ma-dolne-akcje"{% endif %}>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem and nf_widok != 'wspolne:plan_budowy' %} class="ma-dolne-akcje"{% endif %}>
   <a class="pomin" href="#tresc">Przejdź do treści</a>
 
   <header class="naglowek">
@@ -39,6 +39,12 @@
       </svg>
       <span class="logo__tekst">Nocturne<span>Forge</span></span>
     </a>
+    {% if nf_widok != 'wspolne:index' %}
+      <a class="wroc-start" href="{% url 'wspolne:index' %}">
+        <svg class="wroc-start__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 6.5 8 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Start
+      </a>
+    {% endif %}
     <div class="naglowek__akcje">
     {% if nf_widok != 'wspolne:o_projekcie' %}
       {# Uchwyt szuflady „Dla rekrutera”. Bez JS to zwykły link do /o-projekcie/. #}
@@ -65,16 +71,9 @@
     </div>
   </header>
 
-  {% comment %}Lewy dolny róg: „Start” nad uchwytem szuflady „Stan agentów” (uchwyt tylko dla właściciela).
-  W DOM-ie zaraz po nagłówku, żeby „Start” był wcześnie w kolejności klawiatury.{% endcomment %}
-  {% if nf_widok != 'wspolne:index' or pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem %}
+  {# Prawy dolny róg: uchwyty szuflad „Stan agentów” i „Plan budowy” (tylko właściciel). „Start” jest w nagłówku. #}
+  {% if pokaz_agentow and nf_widok != 'wspolne:agenci' or jest_wlascicielem and nf_widok != 'wspolne:plan_budowy' %}
   <nav class="dolne-akcje" aria-label="Skróty">
-    {% if nf_widok != 'wspolne:index' %}
-      <a class="wroc-start" href="{% url 'wspolne:index' %}">
-        <svg class="wroc-start__ikona" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 6.5 8 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Start
-      </a>
-    {% endif %}
     {% if pokaz_agentow and nf_widok != 'wspolne:agenci' %}
       {# Szuflada „Stan agentów” (tylko właściciel). Bez JS uchwyt prowadzi do /agenci/. #}
       <a class="uchwyt-agentow" href="{% url 'wspolne:agenci' %}" data-nf-szuflada
@@ -178,6 +177,7 @@
       {% endif %}
       {% if jest_wlascicielem %}
         <p class="szuflada__stopka"><a href="{% url 'wspolne:dostepy' %}">Dostępy: kto widzi które moduły</a></p>
+        <p><a href="{% url 'wspolne:kategorie' %}">Kategorie modułów</a></p>
       {% endif %}
       {% if podglad_roli %}
         {# Tylko w trybie deweloperskim (settings.NF_PODGLAD_ROLI): podgląd jako inna rola. #}

@@ -19,7 +19,7 @@ Każde takie miejsce jest oznaczone w kodzie komentarzem `# TODO(backend): ...`
 - **Dane wrażliwe** (leki, najemcy, kontakty, finanse, dokumenty): w listach skracane filtrami `osoba_skrot`, `maskuj`;
   powiadomienia bez szczegółów (np. bez nazwy leku).
 - **Dostęp**: każde żądanie sprawdza `wspolne.middleware.DostepMiddleware` według rejestru w `wspolne/dostep.py`
-  („domyślnie odmów”). Zamiast `@login_required` backend podmienia `rola()`, `osoba()` i `moduly_dostepne()` — sekcja [Dostęp](#dostęp).
+  („domyślnie odmów”). Role i osoby pochodzą z bazy, gdy ustawiono `DB_NAME` (`settings.NF_BAZA`) — sekcja [Dostęp](#dostęp).
 - **Ustawienia**: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DB_ENGINE/DB_NAME/DB_USER/DB_PASSWORD/DB_HOST/DB_PORT`
   z os.environ. Sesje: `signed_cookies`, komunikaty: `cookie` — do zmiany po podłączeniu bazy, jeśli trzeba.
 
@@ -77,6 +77,13 @@ Encje: UZYTKOWNIK, KONTAKT, LOKALIZACJA, PRZYPOMNIENIE, DOKUMENT, KATEGORIA, REJ
 | `get_categories(modul)` | `modul: str` (app_name) | `list[Kategoria]`: `id: int, modul: str, nazwa: str, kolor: str` (kolor ∈ niebieski, zielony, zolty, czerwony, fioletowy, szary, pomaranczowy, turkusowy → klasy CSS `kat--<kolor>`) | kalendarz, finanse, rzeczy okresowe, magazyn |
 | `get_upcoming_reminders(limit=12)` | `limit: int` | `list[Przypomnienie]` posortowane rosnąco po `kiedy`, najwyżej `limit` pozycji: `id: int, modul: str, tytul: str (bez danych wrażliwych), kiedy: datetime, kanal: str` | `wspolne/start.html` |
 
+**Zrobione w bazie** (`wspolne/services.py`, modele `Kategoria`, `Kontakt`, `Lokalizacja`, migracje 0003 i 0004): `get_categories`, `get_contacts`,
+`get_locations`, a do tego `get_contact(id)`, `get_location(id)`, `sciezki_lokalizacji()`. Bez bazy te same funkcje zwracają dane z `mock.py`.
+Zmiany: `/kategorie/` (link w szufladzie konta), HomeBase › Kontakty, HomeBase › Pokoje i schowki. Bez bazy zmiana i usuwanie dają 404.
+- Moduł przechodzi z `wspolne.mock` na `wspolne.services` dopiero razem ze swoimi danymi: przykładowe dane wskazują numery przykładowych kontaktów, miejsc i kategorii.
+- Klucze obce z modułów: `on_delete=PROTECT`; wtedy okna usuwania w HomeBase i Kategoriach muszą pokazać blokadę zamiast błędu (`usuwanie_w_dialogu(blokada=…)`).
+- Nadal przykładowe: przypomnienia (nie mają źródła, dopóki moduły nie są w bazie; pierwszy będzie Kalendarz), dokumenty (potrzebują miejsca na pliki), agenci i rejestr hashy (etapy 3 i 4).
+
 Pomocnicze (nie backend): `sciezka_lokalizacji(lok_id)` — buduje „Mieszkanie › Kuchnia › …” z `get_locations()`.
 
 | `get_osoby_z_dostepem()` | — | `list[Osoba]`: `id: int, nazwa: str, grupa: "rodzina"\|"znajomi", moduly_dodatkowe: frozenset[str] (app_name), wazne_do: date\|None` (None = bezterminowo; `wygasla` liczone z daty) | `wspolne/dostepy.html`, przełącznik podglądu, etykieta „Widoczne dla: …” |
@@ -93,8 +100,8 @@ Widoki: `""` start (anonim: wizytówka `start_anonim.html`; gość: heksy dostę
 
 | Adres | Metoda | Formularz | Dziś (frontend) | Do zrobienia w backendzie |
 |---|---|---|---|---|
-| `/logowanie/` (`wspolne:logowanie`) | GET / POST (HTMX i bez) | `wspolne.forms.LogowanieForm`: `login` (≤150), `haslo` (≤128, nigdy nie wraca w odpowiedzi), `zapamietaj: bool`, `next` (ukryte) | Sprawdza **lokalne konto właściciela** (`wspolne/konto.py`): login + hash hasła z pliku `settings.NF_KONTO_PLIK` (domyślnie `lokalne/konto_wlasciciela.json`, poza Gitem). Sukces → rola w podpisanej sesji (`signed_cookies`), `zapamietaj` = 30 dni, inaczej do zamknięcia przeglądarki; powrót na bezpieczny `?next=` (HTMX: `HX-Redirect`). Błąd → „Nieprawidłowy login lub hasło.” | `authenticate()` + `login()` na kontach Django z grupami (sekcja Dostęp), **django-axes** (limit prób), usunąć `wspolne/konto.py` i plik konta |
-| `/wylogowanie/` (`wspolne:wylogowanie`) | POST | — | `session.flush()`, usuwa ciasteczka podglądu, przekierowanie na start | `logout()` |
+| `/logowanie/` (`wspolne:logowanie`) | GET / POST (HTMX i bez) | `wspolne.forms.LogowanieForm`: `login` (≤150), `haslo` (≤128, nigdy nie wraca w odpowiedzi), `zapamietaj: bool`, `next` (ukryte) | **Z bazą**: konta Django (`wspolne/osoby.py`: `authenticate()` + `login()`), login bez rozróżniania wielkości liter lub e-mail, sesja w bazie, django-axes: 5 błędnych prób na parę (login, adres) = 15 minut przerwy. **Bez bazy**: lokalne konto z pliku (`wspolne/konto.py`). `zapamietaj` = 30 dni, inaczej do zamknięcia przeglądarki; powrót na bezpieczny `?next=` (HTMX: `HX-Redirect`) | Usunąć `wspolne/konto.py`, gdy każde wdrożenie będzie miało bazę. Za Caddy ustawić prawdziwy adres klienta dla axes (etap 2) |
+| `/wylogowanie/` (`wspolne:wylogowanie`) | POST | — | `logout()` (bez bazy: `session.flush()`), usuwa ciasteczka podglądu, przekierowanie na start | — |
 
 Szablony: `base.html` (szuflada `#szuflada-logowania`, uchwyt `[data-nf-szuflada]` z loginem po zalogowaniu, przycisk „Wyloguj”), `wspolne/logowanie.html`, `wspolne/partials/logowanie_form.html`. Formularz trafia do każdej strony przez context processor `wspolne.context_processors.nawigacja` (`logowanie_form`, `zalogowany_jako`).
 
@@ -103,7 +110,7 @@ Szablony: `base.html` (szuflada `#szuflada-logowania`, uchwyt `[data-nf-szuflada
 ### wspolne — „Plan budowy” (tylko właściciel)
 
 `/plan-budowy/` (`wspolne:plan_budowy`; HTMX → sam formularz) i `/plan-budowy/zapisz/` (POST, `wspolne:plan_budowy_zapisz`, pole `zrobione` wielokrotne).
-Szuflada `#szuflada-planu` w lewym dolnym rogu (nad nią „Start”), treść ładowana przy każdym otwarciu.
+Szuflada `#szuflada-planu` (przycisk w prawym dolnym rogu), treść ładowana przy każdym otwarciu.
 Plan (etap 0, `wspolne`, moduły w kolejności `nav.MODULY`, etapy 2–4; ok. 750 kroków) definiuje `wspolne/postep.py`: kroki modułów powstają z kontraktu — każda dataclass i funkcja kontraktu z `mock.py` (z `TODO(backend)` albo `get_/search_/check_/find_/propose_/parse_`) i każdy `*Form` z `forms.py`, plus stałe kroki (services.py, migracje, admin, testy); etapy są spisane ręcznie. Zmiana nazwy funkcji zmienia id kroku, więc jej odhaczenie przepada; stan to zbiór id
 w pliku `settings.NF_POSTEP_PLIK` (domyślnie `lokalne/postep_budowy.json`, poza Gitem, zapis atomowy, nieznane id pomijane).
 TODO(backend): opcjonalnie przenieść stan do tabeli (np. `KrokPlanu(id, zrobione_at)`), gdy baza będzie gotowa.
@@ -136,18 +143,18 @@ Pliki: `web/wspolne/dostep.py` (rejestr + funkcje ról), `web/wspolne/middleware
 
 Odpowiedzi middleware: anonim na stronie chronionej → `302 /logowanie/?next=…` (HTMX: `200` + `HX-Redirect`); gość bez dostępu → `403` z `403.html` (bez szczegółów); gość z wygasłym dostępem = gość bez dodatkowych modułów.
 
-**Do podmiany w backendzie** (każda funkcja ma jeden `TODO(backend)`):
+**Etap 0 (zrobiony, tryb z bazą `settings.NF_BAZA`)**
 
-| Funkcja (`wspolne/dostep.py`) | Dziś (makieta) | Backend |
-|---|---|---|
-| `rola(request) -> str` | rola z podpisanej sesji po zalogowaniu na lokalne konto; w trybie podglądu (`settings.NF_PODGLAD_ROLI` = `DEBUG`) pierwszeństwo ma ciasteczko `nf_rola`; poza tym `anonim` | `request.user`: niezalogowany → `anonim`; konto właściciela (flaga/grupa „właściciel”) → `wlasciciel`; członek grupy `rodzina` lub `znajomi` → `gosc` |
-| `osoba(request) -> Osoba \| None` | ciasteczko `nf_osoba` → `mock.get_osoba(id)` | profil zalogowanego gościa z przyznaniami |
-| `moduly_dostepne(request) -> set[str]` | właściciel: wszystkie; gość: `GOSC_ZAWSZE ∪ (przyznane ∩ DO_PRZYZNANIA)` dopóki `wazne_do >= dziś`; anonim: ∅ | bez zmian w logice — tylko dane z bazy |
+- Baza na laptopie: `bash skrypty/baza.sh start` (PostgreSQL 18 + pgvector z `docker/compose.dev.yml`, hasło losowane do `lokalne/baza.env`, migracje, konto właściciela). Kopia: `kopia`, sprawdzenie kopii: `proba`, przywrócenie: `odtworz PLIK`. Strona: `strona` (port 8002).
+- Bez `DB_NAME` wszystko działa jak wcześniej: konto z pliku, przykładowe osoby z `mock.py`, POST-y tylko z komunikatem.
+- `dostep.rola()`: superuser → `wlasciciel`; członek grupy `rodzina` lub `znajomi` → `gosc`; konto bez grupy → `anonim`. Grupy tworzy migracja `wspolne/0002_grupy`.
+- `models.Osoba` (konto, `wazne_do`) i `models.Przydzial` (osoba, moduł); odczyt i zapis w `wspolne/osoby.py`. Widoki dostają nadal `mock.Osoba`.
+- Ekran „Dostępy” zapisuje: dodanie (konto bez hasła), przydziały, hasło (`/dostepy/<id>/haslo/`), usunięcie. Zmiana hasła i usunięcie wylogowują osobę wszędzie.
+- Kilka osób naraz: `python web/manage.py dodaj_osobe IMIĘ [IMIĘ ...] --grupa rodzina|znajomi`. Imion nie zapisujemy w repozytorium.
+- Podgląd roli: tylko `DEBUG`, a z bazą dodatkowo tylko dla zalogowanego właściciela.
+- Testy: tryb bez bazy zawsze, prawdziwe konta (`tests/wspolne/test_konta_baza.py`) gdy ustawiono `DB_NAME`.
 
-Do zrobienia:
-- **Grupy** `rodzina`, `znajomi` (`django.contrib.auth.Group`) i flaga właściciela; po podłączeniu kont usunąć tryb podglądu (`NF_PODGLAD_ROLI`, widok `podglad_roli`, przełącznik w szufladzie logowania).
-- **Przyznania osób**: tabela (osoba, moduł ∈ `DO_PRZYZNANIA`, `wazne_do` nullable) — zapisy z `/dostepy/<id>/zapisz/` (`PrzyznaniaForm`: `moduly`, `wazne_do`), dodawanie (`OsobaForm`: `nazwa`, `grupa`, `moduly`, `wazne_do` — zaproszenie/konto) i usuwanie (`/dostepy/<id>/usun/`). Dziś POST-y zwracają komunikat zapisu.
-- **Logowanie** (sekcja wyżej) + **django-axes** (limit nieudanych prób, blokada po IP/loginie); po zalogowaniu powrót na `?next=` (sprawdzić `url_has_allowed_host_and_scheme`).
+Zasada dla nowych modułów:
 - Nowy moduł dla gości: najpierw widok gościa (osobny szablon `templates/<modul>/gosc/…` i osobna funkcja mock z okrojoną dataclass), potem wpis w `WIDOKI_GOSCIA` i `DO_PRZYZNANIA`.
 
 Funkcje danych dla gości (pola prywatne nie trafiają do kontekstu szablonu):
@@ -274,7 +281,7 @@ Przepływ: formularz → walidacja (czas, strefa, duplikaty) → `check_conflict
 
 `zakres` ∈ `to` / `nastepne` / `wszystkie` (wymagany, gdy któreś wydarzenie jest cykliczne).
 
-Prosta ścieżka: `dodaj/` (wybór typu) → `dodaj/krok/jednodniowe|dluzsze/` (pytania) → `?sprawdz=1` (wynik). Zapis idzie zwykłym POST na
+Prosta ścieżka: `dodaj/?typ=jednodniowe|dluzsze` (lista rozwijana i pola) → `dodaj/krok/<typ>/?sprawdz=1` (wynik). Zapis idzie zwykłym POST na
 `dodaj/kilkugodzinne|okresowe|calodniowe/` z polami z `forms.dane_do_zapisu`, więc backend nie potrzebuje osobnego endpointu.
 
 Fragmenty GET: `?od=` (siatka tygodnia), `miesiac/?m=`, `wydarzenie/<id>/` (okno), `wybierz/?akcja=&od=`, `szukaj/?…` (`#wyniki`),
@@ -754,9 +761,9 @@ Mock: `web/homebase/mock.py`. Wszystkie funkcje bez efektów ubocznych; zastąpi
 | `get_chores()` | — | `[Obowiazek(id: int, nazwa: str, rodzaj: str, co_ile_dni: int, ostatnio: date, pokoj: str; @nastepny: date, @zalegly: bool)]` | homebase/obowiazki.html |
 | `get_network_devices()` | — | `[UrzadzenieSieci(id, nazwa, typ, adres_ip: str, status: "ok"|"uwaga"|"blad", uwagi: str)]` — bez haseł/kluczy | homebase/siec.html |
 | `get_smart_devices()` | — | `[UrzadzenieSmart(id, nazwa, pokoj, rodzaj, status, elektronika_id: int|None)]` (widok filtruje `?status=`) | homebase/smart.html, partials/smart_lista.html |
-| `get_service_contacts()` | — | `[wspolne.Kontakt]` z rolą `serwis`/`administracja` (w liście: `osoba_skrot`, `maskuj`) | homebase/kontakty.html |
 | `get_today_dashboard()` | — | `[PozycjaDashboardu(modul: app_name, tytul: str, szczegol: str, pilne: bool)]` | homebase/index.html |
-| `get_locations()` | — | `[wspolne.Lokalizacja]` → `buduj_drzewo` | homebase/pokoje.html + wspolne/partials/drzewo_lokalizacji.html |
+
+Kontakty (`kontakty.html`, filtr `?rola=`) i miejsca (`pokoje.html`) pochodzą z `wspolne.services` i z bazą zapisują się naprawdę.
 
 POST (wszystkie przez `zapis_stub`; okna przez `homebase/partials/form_dialog.html`):
 
@@ -766,8 +773,9 @@ POST (wszystkie przez `zapis_stub`; okna przez `homebase/partials/form_dialog.ht
 | `/homebase/miejsca/dodaj/` | `MiejscePobytuForm` | nazwa, typ, adres, od, do (do ≥ od; wyjazd wymaga od) |
 | `/homebase/obowiazki/dodaj/` | `ObowiazekForm` | nazwa, rodzaj, co_ile_dni (≥1), pokoj |
 | `/homebase/obowiazki/<id>/zrobione/` | `WykonanoForm` | obowiazek_id, data |
-| `/homebase/kontakty/dodaj/` | `KontaktForm` | nazwa, rola, telefon (regex), email; wymagany telefon albo e-mail |
-| `/homebase/pokoje/dodaj/` | `PokojForm` | nazwa, poziom, rodzic, kod_qr |
+| `/homebase/kontakty/dodaj/`, `kontakty/<id>/edytuj/` | `KontaktForm` | imie, nazwisko, rola, telefon (regex), email; wymagany telefon albo e-mail (**zapis w bazie**) |
+| `/homebase/pokoje/dodaj/` (`?w=<id>` podpowiada rodzica), `pokoje/<id>/edytuj/` | `PokojForm` | nazwa, poziom, rodzic (większy od poziomu; dom bez rodzica), kod_qr (unikalny) (**zapis w bazie**) |
+| `/homebase/kontakty/<id>/usun/`, `/homebase/pokoje/<id>/usun/` | — | potwierdzenie; miejsca z zawartością nie da się usunąć |
 
 ---
 

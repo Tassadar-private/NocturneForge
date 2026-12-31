@@ -1,4 +1,4 @@
-"""Poziomy dostępu NocturneForge (makieta bez bazy, z kontraktem dla backendu).
+"""Poziomy dostępu NocturneForge.
 
 Role: anonim < gosc (grupy rodzina / znajomi) < wlasciciel.
 Zasada: domyślnie odmów. Widok bez wpisu w rejestrze jest tylko dla właściciela.
@@ -10,8 +10,11 @@ Zasada: domyślnie odmów. Widok bez wpisu w rejestrze jest tylko dla właścici
   zostaje tylko dla właściciela.
 - DLA_WSZYSTKICH: widoki dostępne także dla anonima (każdy dostaje własną wersję).
 
-Rola pochodzi z podpisanej sesji po zalogowaniu na lokalne konto (wspolne/konto.py).
-W trybie podglądu (settings.NF_PODGLAD_ROLI) ciasteczka nf_rola / nf_osoba mają pierwszeństwo.
+Z bazą (settings.NF_BAZA) rola pochodzi z konta Django: superuser = właściciel,
+członek grupy rodzina lub znajomi = gość, konto bez grupy = anonim.
+Bez bazy: z podpisanej sesji po zalogowaniu na lokalne konto (wspolne/konto.py).
+W trybie podglądu (settings.NF_PODGLAD_ROLI) ciasteczka nf_rola / nf_osoba mają pierwszeństwo;
+gdy są prawdziwe konta, tylko dla zalogowanego właściciela.
 Bez sesji i bez podglądu każdy jest anonimem.
 """
 
@@ -19,7 +22,7 @@ from __future__ import annotations
 
 from django.conf import settings
 
-from . import konto, mock
+from . import konto, mock, osoby
 from .nav import MODULY
 
 POZIOMY = ("anonim", "gosc", "wlasciciel")
@@ -61,20 +64,41 @@ assert DO_PRZYZNANIA <= WIDOKI_GOSCIA.keys()
 assert GOSC_ZAWSZE <= WIDOKI_GOSCIA.keys()
 
 
-def _podglad() -> bool:
-    return bool(getattr(settings, "NF_PODGLAD_ROLI", False))
+def rola_konta(request) -> str:
+    """Rola wynikająca z zalogowanego konta, bez podglądu."""
+    if hasattr(request, "_nf_rola_konta"):
+        return request._nf_rola_konta
+    if settings.NF_BAZA:
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            wynik = ANONIM
+        elif user.is_superuser:
+            wynik = WLASCICIEL
+        else:
+            wynik = GOSC if osoby.dla_uzytkownika(user) else ANONIM
+    else:
+        wynik = konto.rola_z_sesji(request) or ANONIM
+    request._nf_rola_konta = wynik
+    return wynik
+
+
+def podglad_dozwolony(request) -> bool:
+    """Czy to żądanie może używać podglądu roli."""
+    if not getattr(settings, "NF_PODGLAD_ROLI", False):
+        return False
+    return not getattr(settings, "NF_PODGLAD_TYLKO_WLASCICIEL", False) or rola_konta(request) == WLASCICIEL
+
+
+def _w_podgladzie(request) -> bool:
+    return request.COOKIES.get(COOKIE_ROLA, "") in POZIOMY and podglad_dozwolony(request)
 
 
 def rola(request) -> str:
-    """Rola bieżącego żądania: anonim / gosc / wlasciciel.
-
-    TODO(backend): request.user + grupy rodzina/znajomi + uprawnienia osoby
-    (właściciel = konto z flagą właściciela, gość = członek grupy rodzina lub znajomi).
-    """
+    """Rola bieżącego żądania: anonim / gosc / wlasciciel."""
     if hasattr(request, "_nf_rola"):
         return request._nf_rola
-    wynik = konto.rola_z_sesji(request) or ANONIM  # zalogowany na lokalne konto (podpisana sesja)
-    if _podglad():
+    wynik = rola_konta(request)
+    if podglad_dozwolony(request):
         r = request.COOKIES.get(COOKIE_ROLA, "")
         if r in POZIOMY:
             wynik = r  # podgląd roli ma pierwszeństwo (tylko tryb deweloperski)
@@ -83,17 +107,31 @@ def rola(request) -> str:
 
 
 def osoba(request) -> mock.Osoba | None:
-    """Gość, który ogląda stronę (None dla właściciela, anonima i gościa bez wpisu).
+    """Gość, który ogląda stronę (None dla właściciela, anonima i gościa bez wpisu)."""
+    if rola(request) != GOSC:
+        return None
+    if hasattr(request, "_nf_osoba"):
+        return request._nf_osoba
+    wynik = None
+    if _w_podgladzie(request):
+        try:
+            wynik = osoby.znajdz(int(request.COOKIES.get(COOKIE_OSOBA, "")))
+        except ValueError:
+            pass
+    elif settings.NF_BAZA:
+        wynik = osoby.dla_uzytkownika(request.user)
+    request._nf_osoba = wynik
+    return wynik
 
-    TODO(backend): request.user + grupy rodzina/znajomi + uprawnienia osoby
-    (osoba = profil zalogowanego gościa z przyznaniami i datą ważności).
-    """
-    if rola(request) != GOSC or not _podglad():
+
+def zalogowany(request) -> str | None:
+    """Nazwa zalogowanej osoby do nagłówka (None = niezalogowany)."""
+    if not settings.NF_BAZA:
+        return konto.zalogowany(request)
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
         return None
-    try:
-        return mock.get_osoba(int(request.COOKIES.get(COOKIE_OSOBA, "")))
-    except ValueError:
-        return None
+    return user.first_name or user.get_username()
 
 
 def przyznane(o: mock.Osoba | None) -> frozenset[str]:
@@ -104,10 +142,7 @@ def przyznane(o: mock.Osoba | None) -> frozenset[str]:
 
 
 def moduly_dostepne(request) -> set[str]:
-    """app_name modułów, które bieżąca osoba może otworzyć.
-
-    TODO(backend): request.user + grupy rodzina/znajomi + uprawnienia osoby.
-    """
+    """app_name modułów, które bieżąca osoba może otworzyć."""
     r = rola(request)
     if r == WLASCICIEL:
         return {m.app for m in MODULY}
@@ -135,7 +170,7 @@ def dozwolone(request, view_name: str) -> bool:
 
 def osoby_z_dostepem_do(app: str) -> list[mock.Osoba]:
     """Kto (poza właścicielem) widzi moduł — do etykiety „Widoczne dla: …”."""
-    return [o for o in mock.get_osoby_z_dostepem() if app in przyznane(o)]
+    return [o for o in osoby.wszystkie() if app in przyznane(o)]
 
 
 OPIS_WIDOKU_GOSCIA = {

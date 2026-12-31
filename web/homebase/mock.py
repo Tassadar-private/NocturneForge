@@ -1,6 +1,6 @@
 """Dane przykładowe modułu homebase.
 
-HomeBase korzysta z encji WSPÓLNE (LOKALIZACJA, KONTAKT) z docs/ekrany_modulow.md.
+Kontakty i lokalizacje (encje WSPÓLNE) są w wspolne/services.py, nie tutaj.
 Każda funkcja publiczna = jedno miejsce do zastąpienia przez backend (BACKEND_TODO.md).
 """
 
@@ -10,8 +10,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from django.utils import timezone
-
-from wspolne import mock as wspolne_mock
 
 
 @dataclass
@@ -126,11 +124,6 @@ def get_smart_devices() -> list[UrzadzenieSmart]:
     ]
 
 
-# TODO(backend): kontakty serwis / administracja (KONTAKT; tylko potrzebne pola).
-def get_service_contacts():
-    return wspolne_mock.get_contacts("serwis") + wspolne_mock.get_contacts("administracja")
-
-
 # TODO(backend): skrót „dziś w domu” z innych modułów (kalendarz, jedzenie, obowiązki, urządzenia).
 def get_today_dashboard() -> list[PozycjaDashboardu]:
     zalegle = [o for o in get_chores() if o.zalegly]
@@ -141,9 +134,3 @@ def get_today_dashboard() -> list[PozycjaDashboardu]:
         PozycjaDashboardu("homebase", "Urządzenia", "Kamera wejście: brak połączenia", True),
         PozycjaDashboardu("rzeczy_okresowe", "Rzeczy okresowe", "Lek: dawka wieczorna"),
     ]
-
-
-def get_locations():
-    """Struktura dom › pokój › szafa › półka (wspólna z magazynem)."""
-    # TODO(backend): wspolne.mock.get_locations()
-    return wspolne_mock.get_locations()

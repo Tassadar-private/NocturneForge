@@ -1,12 +1,12 @@
-"""Lokalne konto właściciela (bez bazy danych).
+"""Lokalne konto właściciela — używane TYLKO w trybie bez bazy (settings.NF_BAZA = False).
 
 Plik settings.NF_KONTO_PLIK (domyślnie <repo>/lokalne/konto_wlasciciela.json, poza Gitem):
     {"login": "Owner", "rola": "wlasciciel", "haslo_hash": "<make_password(...)>"}
 Aplikacja zna tylko hash hasła. Po zalogowaniu rola trafia do podpisanej sesji
 (SESSION_ENGINE = signed_cookies), więc działa także bez trybu podglądu.
 
-TODO(backend): zastąpić kontami Django (authenticate() + login()) z grupami
-rodzina / znajomi i limitem prób (django-axes); ten moduł wtedy usunąć.
+Z bazą logowanie idzie przez konta Django (wspolne/osoby.py). Ten moduł można usunąć,
+gdy każde wdrożenie będzie miało bazę.
 """
 
 from __future__ import annotations

@@ -1,8 +1,14 @@
-"""Widoki HomeBase. Dane wyłącznie z homebase.mock (patrz BACKEND_TODO.md)."""
+"""Widoki HomeBase. Kontakty i miejsca: wspolne.services (baza). Reszta: homebase.mock (patrz BACKEND_TODO.md)."""
 
-from django.shortcuts import render
+from django.conf import settings
+from django.forms import model_to_dict
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 
-from wspolne.utils import buduj_drzewo, czy_htmx, dialog, renderuj, zapis_stub
+from wspolne import services
+from wspolne.models import Kontakt, Lokalizacja
+from wspolne.utils import (buduj_drzewo, czy_htmx, dialog, formularz_w_dialogu, renderuj, tylko_z_baza,
+                           usuwanie_w_dialogu, zapis_stub)
 
 from . import forms as f
 from . import mock
@@ -80,19 +86,81 @@ def smart(request):
 
 
 def kontakty(request):
-    # TODO(backend): homebase.mock.get_service_contacts()
-    return render(request, "homebase/kontakty.html", {"kontakty": mock.get_service_contacts()})
+    """Wszystkie kontakty (wspolne), z filtrem po roli."""
+    rola = request.GET.get("rola", "")
+    if rola not in Kontakt.ROLE:
+        rola = ""
+    return render(request, "homebase/kontakty.html", {
+        "kontakty": services.get_contacts(rola or None), "role": Kontakt.ROLE, "rola": rola, "z_baza": settings.NF_BAZA})
 
 
 def kontakty_dodaj(request):
-    return _formularz_w_dialogu(request, f.KontaktForm, "Nowy kontakt")
+    form = f.KontaktForm(request.POST if request.method == "POST" else None)
+
+    def zapisz(d):
+        return f"Dodano kontakt: {Kontakt.objects.create(**d)}."
+
+    return formularz_w_dialogu(request, form, "Nowy kontakt", zapisz=zapisz, cel=reverse("homebase:kontakty"))
+
+
+def kontakty_edytuj(request, id):
+    tylko_z_baza()
+    k = get_object_or_404(Kontakt, pk=id)
+    form = f.KontaktForm(request.POST if request.method == "POST" else None,
+                         initial=model_to_dict(k, exclude=["id"]))
+
+    def zapisz(d):
+        Kontakt.objects.filter(pk=k.pk).update(**d)
+        return f"Zapisano kontakt: {d['imie']} {d['nazwisko']}".strip() + "."
+
+    return formularz_w_dialogu(request, form, f"Kontakt: {k}", zapisz=zapisz, cel=reverse("homebase:kontakty"))
+
+
+def kontakty_usun(request, id):
+    tylko_z_baza()
+    k = get_object_or_404(Kontakt, pk=id)
+    return usuwanie_w_dialogu(request, k, f"Usunąć kontakt {k}?", "Telefon i e-mail tej osoby znikną z bazy.",
+                              cel=reverse("homebase:kontakty"))
 
 
 def pokoje(request):
-    # TODO(backend): homebase.mock.get_locations()
     return renderuj(request, "homebase/pokoje.html", "wspolne/partials/drzewo_lokalizacji.html",
-                    {"drzewo": buduj_drzewo(mock.get_locations())})
+                    {"drzewo": buduj_drzewo(services.get_locations()), "poziomy": Lokalizacja.POZIOMY,
+                     "edycja": settings.NF_BAZA})
 
 
 def pokoje_dodaj(request):
-    return _formularz_w_dialogu(request, f.PokojForm, "Nowe miejsce przechowywania")
+    """Nowe miejsce. ?w=<id> podpowiada, w czym leży, i o poziom mniejszy rozmiar."""
+    w_czym = request.GET.get("w", "")
+    rodzic = services.get_location(int(w_czym)) if w_czym.isdecimal() else None
+    poziomy = list(Lokalizacja.POZIOMY)
+    initial = {"poziom": "dom"}
+    if rodzic and rodzic.poziom != "polka":
+        initial = {"rodzic": rodzic.id, "poziom": poziomy[poziomy.index(rodzic.poziom) + 1]}
+    form = f.PokojForm(request.POST if request.method == "POST" else None, initial=initial)
+
+    def zapisz(d):
+        return f"Dodano miejsce: {Lokalizacja.objects.create(rodzic_id=d.pop('rodzic'), **d)}."
+
+    return formularz_w_dialogu(request, form, "Nowe miejsce", zapisz=zapisz, cel=reverse("homebase:pokoje"))
+
+
+def pokoje_edytuj(request, id):
+    tylko_z_baza()
+    m = get_object_or_404(Lokalizacja, pk=id)
+    form = f.PokojForm(request.POST if request.method == "POST" else None, miejsce=m,
+                       initial=model_to_dict(m, exclude=["id"]))
+
+    def zapisz(d):
+        Lokalizacja.objects.filter(pk=m.pk).update(**d)
+        return f"Zapisano miejsce: {d['nazwa']}."
+
+    return formularz_w_dialogu(request, form, f"Miejsce: {m}", zapisz=zapisz, cel=reverse("homebase:pokoje"))
+
+
+def pokoje_usun(request, id):
+    tylko_z_baza()
+    m = get_object_or_404(Lokalizacja, pk=id)
+    blokada = ("W środku są inne miejsca. Najpierw je usuń albo przenieś." if m.dzieci.exists() else "")
+    return usuwanie_w_dialogu(request, m, f"Usunąć miejsce {m}?", "Zniknie z listy pokoi i schowków.",
+                              cel=reverse("homebase:pokoje"), blokada=blokada)

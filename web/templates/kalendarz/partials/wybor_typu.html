@@ -1,12 +1,16 @@
 {% comment %}
-Pierwszy ekran: jedno pytanie, dwa duże przyciski. Kontekst: url_jednodniowe, url_dluzsze
+Lista rozwijana z rodzajem; zmiana podmienia #pytania-typu. Kontekst: adres, typ, typy {klucz: nazwa}, dzien (date|None)
 {% endcomment %}
-<h1>{{ pytanie }}</h1>
-<ul class="kal-wybor-typu">
-  <li><a href="{{ url_jednodniowe }}"><strong>Jednodniowe</strong>
-    <span>Zaczyna się i kończy tego samego dnia. Może się powtarzać.</span>
-    <small>np. dentysta, spotkanie, trening co tydzień</small></a></li>
-  <li><a href="{{ url_dluzsze }}"><strong>Dłuższe</strong>
-    <span>Trwa kilka dni.</span>
-    <small>np. wyjazd, urlop, szkolenie</small></a></li>
-</ul>
+<form class="formularz kal-pytania" method="get" action="{{ adres }}"
+      hx-get="{{ adres }}" hx-trigger="change, submit" hx-target="#pytania-typu" hx-swap="outerHTML" hx-push-url="true"
+      hx-include="#pytania-typu [name=tytul], #pytania-typu [name=data], #pytania-typu [name=data_od]">
+  {% if dzien %}<input type="hidden" name="dzien" value="{{ dzien|date:'Y-m-d' }}">{% endif %}
+  <div class="pole">
+    <label for="id_typ">Jakie to wydarzenie?</label>
+    <select name="typ" id="id_typ" autocomplete="off">
+      <option value="">— wybierz —</option>
+      {% for klucz, nazwa in typy.items %}<option value="{{ klucz }}"{% if klucz == typ %} selected{% endif %}>{{ nazwa }}</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><button class="przycisk" type="submit">Dalej</button></noscript>
+</form>

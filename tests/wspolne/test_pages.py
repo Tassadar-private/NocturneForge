@@ -110,26 +110,24 @@ class LogowanieTest(JakoWlascicielMixin, SimpleTestCase):
         self.assertContains(r, "Nieprawidłowy login lub hasło.")
 
 
-class DolneAkcjeTest(JakoWlascicielMixin, SimpleTestCase):
-    """„Start” stoi w lewym dolnym rogu, nad uchwytem szuflady „Stan agentów”."""
+class PrzyciskStartTest(JakoWlascicielMixin, SimpleTestCase):
+    """„Start” stoi w nagłówku; w prawym dolnym rogu są tylko uchwyty szuflad właściciela."""
 
-    def test_start_nad_uchwytem_agentow(self):
+    def test_start_w_naglowku_a_nie_w_rogu(self):
         html = self.client.get("/magazyn/").content.decode()
+        naglowek = html.split('<header class="naglowek"', 1)[1].split("</header>", 1)[0]
+        self.assertIn('class="wroc-start"', naglowek)
+        self.assertEqual(html.count('class="wroc-start"'), 1)
         stos = html.split('<nav class="dolne-akcje"', 1)[1].split("</nav>", 1)[0]
-        self.assertIn('class="wroc-start"', stos)
         self.assertIn('class="uchwyt-agentow"', stos)
-        self.assertLess(stos.index('class="wroc-start"'), stos.index('class="uchwyt-agentow"'))
-        main = html.split('<main id="tresc"', 1)[1]
-        self.assertNotIn('class="wroc-start"', main)
 
-    def test_bez_agentow_sam_start(self):
+    def test_gosc_ma_start_i_pusty_rog(self):
         from tests.pomocnicze import ustaw_role
 
         ustaw_role(self.client, "anonim")
-        html = self.client.get("/kalendarz/sprawdz/").content.decode()
-        stos = html.split('<nav class="dolne-akcje"', 1)[1].split("</nav>", 1)[0]
-        self.assertIn('class="wroc-start"', stos)
-        self.assertNotIn("uchwyt-agentow", stos)
+        r = self.client.get("/kalendarz/sprawdz/")
+        self.assertContains(r, 'class="wroc-start"', count=1)
+        self.assertNotContains(r, "dolne-akcje")
 
 
 class SzablonyTest(SimpleTestCase):

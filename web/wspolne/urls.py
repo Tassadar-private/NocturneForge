@@ -13,6 +13,10 @@ urlpatterns = [
     path("agenci/lista/", views.agenci_lista, name="agenci_lista"),
     path("agenci/<slug:slug>/", views.agent, name="agent"),
     path("lokalizacje/", views.lokalizacje, name="lokalizacje"),
+    path("kategorie/", views.kategorie, name="kategorie"),
+    path("kategorie/dodaj/", views.kategorie_dodaj, name="kategorie_dodaj"),
+    path("kategorie/<int:id>/edytuj/", views.kategorie_edytuj, name="kategorie_edytuj"),
+    path("kategorie/<int:id>/usun/", views.kategorie_usun, name="kategorie_usun"),
     path("logowanie/", views.logowanie, name="logowanie"),
     path("wylogowanie/", views.wylogowanie, name="wylogowanie"),
     path("robots.txt", views.robots, name="robots"),
@@ -20,5 +24,6 @@ urlpatterns = [
     path("dostepy/", views.dostepy, name="dostepy"),
     path("dostepy/dodaj/", views.dostepy_dodaj, name="dostepy_dodaj"),
     path("dostepy/<int:id>/zapisz/", views.dostepy_zapisz, name="dostepy_zapisz"),
+    path("dostepy/<int:id>/haslo/", views.dostepy_haslo, name="dostepy_haslo"),
     path("dostepy/<int:id>/usun/", views.dostepy_usun, name="dostepy_usun"),
 ]

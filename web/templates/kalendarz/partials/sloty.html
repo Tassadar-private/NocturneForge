@@ -1,22 +1,22 @@
 {% comment %}
 Fragment: wolne terminy. Kontekst: typ, szukano, form, krok_url (krok 2 dodawania) oraz
   jednodniowe: sloty [WolnyTermin], zadany (datetime|None), propozycja (WolnyTermin|None), regula, parametry (dopisek do adresu)
-  dluzsze: okresy [{termin, ostatni_dzien, kolizje [Konflikt]}]
+  dluzsze: okresy [{termin, ostatni_dzien, kolizje [Konflikt]}]: najpierw sprawdzany, potem lepsze
 {% endcomment %}
 <section id="sloty" aria-live="polite" aria-label="Wolne terminy">
   {% if form.errors %}
     <div class="komunikat komunikat--error" role="alert">{% for pole in form %}{% for b in pole.errors %}<p class="bez-marginesu"><strong>{{ pole.label }}</strong> {{ b }}</p>{% endfor %}{% endfor %}</div>
   {% elif szukano and typ == "dluzsze" %}
-    <h2>Najlepsze terminy</h2>
-    <ul class="lista karta">
-      {% for o in okresy %}
+    {% for o in okresy %}
+      {% if forloop.first %}<h2>{% if o.kolizje %}W tych dniach masz już plany{% else %}Te dni są wolne{% endif %}</h2><ul class="lista karta">
+      {% elif forloop.counter == 2 %}</ul><h2>Lepsze terminy</h2><ul class="lista karta">{% endif %}
         <li>
           <span class="lista__glowne"><strong>{% include "kalendarz/partials/termin.html" with t=o.termin ostatni_dzien=o.ostatni_dzien %}</strong>
             {% if o.kolizje %}<br><small>Masz wtedy:</small>{% include "kalendarz/partials/kolizje.html" with kolizje=o.kolizje %}{% else %}<br><small>Zupełnie wolne</small>{% endif %}</span>
-          <a class="przycisk przycisk--maly" href="{{ krok_url }}?data_od={{ o.termin.start|date:'Y-m-d' }}&amp;data_do={{ o.ostatni_dzien|date:'Y-m-d' }}">Wybierz</a>
+          <a class="przycisk przycisk--maly" href="{{ krok_url }}?data_od={{ o.termin.start|date:'Y-m-d' }}&amp;data_do={{ o.ostatni_dzien|date:'Y-m-d' }}">{% if forloop.first and o.kolizje %}Wybierz mimo to{% else %}Wybierz{% endif %}</a>
         </li>
-      {% endfor %}
-    </ul>
+      {% if forloop.last %}</ul>{% endif %}
+    {% endfor %}
   {% elif szukano %}
     {% if propozycja %}
       <div class="komunikat komunikat--{% if propozycja.sposob == 'zadany' %}success{% else %}info{% endif %} kal-propozycja" role="status">

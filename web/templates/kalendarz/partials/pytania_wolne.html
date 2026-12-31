@@ -1,0 +1,19 @@
+{% comment %}Fragment: pola wybranego rodzaju i wynik. Kontekst: typ, form (WolneForm | WolneDluzszeForm | brak) oraz jak w sloty.html{% endcomment %}
+<div id="pytania-typu">
+  {% if form %}
+  <form class="formularz kal-pytania" method="get" action="{% url 'kalendarz:wolne' %}" novalidate
+        hx-get="{% url 'kalendarz:wolne' %}" hx-target="#sloty" hx-swap="outerHTML" hx-push-url="true">
+    <input type="hidden" name="typ" value="{{ typ }}">
+    <input type="hidden" name="szukaj" value="1">
+    {% include "kalendarz/partials/pytania.html" with pola=form.glowne_pola %}
+    {% if typ == "jednodniowe" %}
+      <details class="kal-wiecej"{% if form.dodatkowe_z_bledem %} open{% endif %}>
+        <summary>Więcej opcji</summary>
+        {% include "kalendarz/partials/pytania.html" with pola=form.dodatkowe_pola %}
+      </details>
+    {% endif %}
+    <div class="akcje"><button class="przycisk" type="submit">Sprawdź</button></div>
+  </form>
+  {% include "kalendarz/partials/sloty.html" %}
+  {% endif %}
+</div>

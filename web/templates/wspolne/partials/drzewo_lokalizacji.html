@@ -1,6 +1,8 @@
-{% comment %}Drzewo lokalizacji. Kontekst: drzewo [{lok: Lokalizacja, dzieci: [...]}]{% endcomment %}
+{% comment %}Drzewo lokalizacji. Kontekst: drzewo [{lok: Lokalizacja, dzieci: [...]}], poziomy {kod: nazwa}, edycja (bool, linki zmian){% endcomment %}
 <ul class="drzewo" id="drzewo-lokalizacji">
   {% for wezel in drzewo %}
     {% include "wspolne/partials/drzewo_wezel.html" %}
+  {% empty %}
+    <li class="puste">Nie ma jeszcze żadnych miejsc. Zacznij od domu albo mieszkania.</li>
   {% endfor %}
 </ul>

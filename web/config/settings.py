@@ -1,14 +1,27 @@
 """Ustawienia Django dla NocturneForge (interfejs WWW).
 
-Frontend działa bez bazy danych: dane pochodzą z <modul>/mock.py,
-sesje są w podpisanych ciasteczkach, komunikaty w ciasteczkach.
-Bazę i sekrety konfiguruje backend przez zmienne środowiskowe.
+Dwa tryby, zależnie od zmiennej DB_NAME (NF_BAZA):
+- z bazą: konta Django, grupy, przydziały modułów, sesje oraz kategorie, kontakty i lokalizacje w PostgreSQL,
+- bez bazy: jak dotąd — lokalne konto z pliku, sesje w podpisanych ciasteczkach.
+Pozostałe dane modułów w obu trybach pochodzą jeszcze z <modul>/mock.py.
+Lokalnie zmienne DB_* tworzy skrypt skrypty/baza.sh w pliku lokalne/baza.env (poza Gitem).
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Lokalne dane bazy (poza Gitem). Zmienne już ustawione w środowisku mają pierwszeństwo.
+_BAZA_ENV = BASE_DIR.parent / "lokalne" / "baza.env"
+if _BAZA_ENV.is_file():
+    from dotenv import load_dotenv
+
+    load_dotenv(_BAZA_ENV, override=False)
+
+# Czy aplikacja używa bazy danych (konta, grupy, przydziały, sesje).
+NF_BAZA = bool(os.environ.get("DB_NAME"))
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -64,6 +77,8 @@ INSTALLED_APPS = [
     "django_htmx",
     *MODULY_APPS,
 ]
+if NF_BAZA:
+    INSTALLED_APPS.append("axes")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -79,11 +94,25 @@ MIDDLEWARE = [
     "wspolne.middleware.DostepMiddleware",
 ]
 
-# Podgląd ról z ciasteczek nf_rola / nf_osoba (makieta bez kont). Tylko w trybie deweloperskim;
-# poza nim każdy jest anonimem. TODO(backend): po podłączeniu logowania wyłączyć na stałe.
-NF_PODGLAD_ROLI = DEBUG
+AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
+if NF_BAZA:
+    # Limit prób logowania: 5 błędnych haseł do jednego konta z jednego adresu = 15 minut przerwy.
+    # Para (login, adres), żeby ktoś obcy nie mógł zablokować właściciela z innego komputera.
+    AUTHENTICATION_BACKENDS.insert(0, "axes.backends.AxesStandaloneBackend")
+    MIDDLEWARE.append("axes.middleware.AxesMiddleware")  # ostatni: podmienia odpowiedź po blokadzie
+    AXES_FAILURE_LIMIT = 5
+    AXES_COOLOFF_TIME = timedelta(minutes=15)
+    AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+    AXES_RESET_ON_SUCCESS = True
+    AXES_LOCKOUT_CALLABLE = "wspolne.osoby.odpowiedz_blokady"
+    AXES_VERBOSE = False
 
-# Lokalne konto właściciela (login + hash hasła), poza Gitem — patrz wspolne/konto.py.
+# Podgląd ról z ciasteczek nf_rola / nf_osoba: tylko w trybie deweloperskim.
+NF_PODGLAD_ROLI = DEBUG
+# Gdy są prawdziwe konta, podglądu może użyć tylko zalogowany właściciel.
+NF_PODGLAD_TYLKO_WLASCICIEL = NF_BAZA
+
+# Tylko tryb bez bazy: lokalne konto właściciela (login + hash hasła), poza Gitem — patrz wspolne/konto.py.
 NF_POSTEP_PLIK = Path(os.environ.get("NF_POSTEP_PLIK", BASE_DIR.parent / "lokalne" / "postep_budowy.json"))
 NF_KONTO_PLIK = Path(os.environ.get("NF_KONTO_PLIK", BASE_DIR.parent / "lokalne" / "konto_wlasciciela.json"))
 
@@ -108,8 +137,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Bazy nie konfigurujemy: wszystko z os.environ, domyślnie silnik PostgreSQL
-# i puste dane logowania. Frontend nie otwiera połączenia (brak zapytań).
+# Wszystko z os.environ; bez DB_NAME aplikacja nie otwiera połączenia (NF_BAZA = False).
 DATABASES = {
     "default": {
         "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.postgresql"),
@@ -121,8 +149,9 @@ DATABASES = {
     }
 }
 
-# Strony działają bez bazy.
-SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+# Z bazą sesje są w bazie: usunięcie osoby albo zmiana jej hasła wylogowuje ją na wszystkich urządzeniach.
+SESSION_ENGINE = ("django.contrib.sessions.backends.db" if NF_BAZA
+                  else "django.contrib.sessions.backends.signed_cookies")
 SESSION_COOKIE_HTTPONLY = True
 MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
 

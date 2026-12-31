@@ -12,7 +12,7 @@ from django.test import SimpleTestCase, override_settings
 from django.urls import NoReverseMatch, URLPattern, URLResolver, get_resolver, include, path, reverse
 from django.utils import timezone
 
-from tests.pomocnicze import HX, JakoWlascicielMixin, ustaw_role
+from tests.pomocnicze import BEZ_BAZY, HX, JakoWlascicielMixin, ustaw_role
 from wspolne import dostep
 from wspolne import mock as wmock
 from wspolne.nav import MODULY
@@ -74,7 +74,7 @@ DZIS = timezone.localdate()
 class _Baza(SimpleTestCase):
     def setUp(self):
         super().setUp()
-        self.enterContext(override_settings(NF_PODGLAD_ROLI=True))
+        self.enterContext(override_settings(NF_PODGLAD_ROLI=True, **BEZ_BAZY))
 
 
 # ---------------------------------------------------------------- macierz
@@ -283,6 +283,7 @@ class RejestrTest(_Baza):
         self.assertLessEqual(set(dostep.WIDOKI_GOSCIA), aplikacje)
 
 
+@override_settings(**BEZ_BAZY)
 class TrybPodgladuTest(SimpleTestCase):
     @override_settings(NF_PODGLAD_ROLI=False)
     def test_bez_trybu_podgladu_ciasteczko_nic_nie_daje(self):
